@@ -7,9 +7,15 @@ const routes: RouteRecordRaw[] = [
     children: [{ path: '', component: () => import('pages/Login/LoginPage.vue') }],
   },
   {
-    path: '/patients',
+    path: '/patients-page',
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/Patients/PatientsPage.vue') }],
+  },
+  {
+    path: '/route-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [{ path: '', name: 'RoutePage', component: () => import('pages/RoutePage.vue') }],
+    meta: { requireAuth: false },
   },
 
   // Always leave this as last one,

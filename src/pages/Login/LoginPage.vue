@@ -16,7 +16,12 @@
           type="password"
           lazy-rules
           :rules="[(val) => (val !== null && val !== '') || 'try again']"
-        /><q-btn color="primary" icon="check" label="Login" @click="clickLogin" />
+        /><q-btn
+          color="primary"
+          icon="check"
+          label="Login"
+          @click="(clickLogin, router.replace('/patients-page'))"
+        />
       </q-form>
     </div>
   </q-page>
@@ -24,9 +29,11 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 const email = ref('')
 const password = ref('')
+const router = useRouter()
 
 function clickLogin() {
   console.log('hi')
