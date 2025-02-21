@@ -32,8 +32,18 @@
             lazy-rules
             :rules="[(val) => !!val || 'Password is required']"
             prepend-icon="lock"
-          /> </q-form
-        ><q-btn color="secondary" label="Login" unelevated class="full-width" @click="btnLogin" />
+          />
+        </q-form>
+        <q-card-section class="q-pa-none" style="padding-top: 50px"
+          ><q-btn
+            color="secondary"
+            label="Login"
+            unelevated
+            class="full-width"
+            style="height: 40px"
+            @click="btnLogin"
+          />
+        </q-card-section>
       </q-card-section>
     </q-card>
   </q-page>
