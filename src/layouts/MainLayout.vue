@@ -6,7 +6,18 @@
 
         <q-toolbar-title> Quasar App </q-toolbar-title>
 
-        <div>Quasar v{{ $q.version }}</div>
+        <q-btn flat dense round icon="notifications" aria-label="Noti" @click="notificationOpen"
+          ><q-menu anchor="bottom right" self="top right">
+            <q-list style="min-width: 350px">
+              <q-item clickable v-close-popup>
+                <q-item-section>Notification 1</q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup>
+                <q-item-section>Notification 2</q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu></q-btn
+        >
       </q-toolbar>
     </q-header>
 
@@ -14,7 +25,7 @@
       <q-list>
         <q-item>
           <q-item-section avatar>
-            <q-avatar size="56px">
+            <q-avatar size="60px">
               <img :src="'https://cdn.quasar.dev/img/avatar.png'" />
             </q-avatar>
           </q-item-section>
@@ -48,7 +59,9 @@
 import { ref } from 'vue'
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 
+const authStore = useAuthStore()
 const router = useRouter()
 const linksList: EssentialLinkProps[] = [
   {
@@ -77,6 +90,10 @@ const leftDrawerOpen = ref(false)
 
 function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value
+}
+
+function notificationOpen() {
+  authStore.login()
 }
 
 async function btnLogout() {
