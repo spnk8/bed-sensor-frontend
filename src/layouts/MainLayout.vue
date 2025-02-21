@@ -12,13 +12,25 @@
 
     <q-drawer v-model="leftDrawerOpen" show-if-above bordered class="column fit">
       <q-list>
-        <q-item-label header> Name </q-item-label>
+        <q-item>
+          <q-item-section avatar>
+            <q-avatar size="56px">
+              <img :src="'https://cdn.quasar.dev/img/avatar.png'" />
+            </q-avatar>
+          </q-item-section>
+          <q-item-section>
+            <q-item-label>user.name</q-item-label>
+            <q-item-label caption>role</q-item-label>
+          </q-item-section>
+        </q-item>
+
+        <q-separator />
 
         <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
       </q-list>
       <q-space />
 
-      <q-item clickable v-ripple @click="(clickLogout, router.replace('/'))">
+      <q-item clickable v-ripple @click="btnLogout">
         <q-item-section avatar>
           <q-icon name="logout" />
         </q-item-section>
@@ -67,7 +79,7 @@ function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value
 }
 
-function clickLogout() {
-  console.log('logout')
+async function btnLogout() {
+  await router.replace('/')
 }
 </script>
