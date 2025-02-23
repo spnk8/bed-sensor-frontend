@@ -59,9 +59,9 @@
 import { ref } from 'vue'
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from 'src/stores/authStore/authStore'
+// import { useAuthStore } from 'src/stores/authStore/authStore'
 
-const authStore = useAuthStore()
+// const authStore = useAuthStore()
 const router = useRouter()
 const linksList: EssentialLinkProps[] = [
   {
@@ -92,9 +92,7 @@ function toggleLeftDrawer() {
   leftDrawerOpen.value = !leftDrawerOpen.value
 }
 
-function notificationOpen() {
-  authStore.login()
-}
+function notificationOpen() {}
 
 async function btnLogout() {
   await router.replace('/')

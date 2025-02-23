@@ -62,7 +62,7 @@ async function btnLogin() {
   if (test == true) {
     await router.replace('/patients-page')
   } else {
-    alert('Invalid credentials')
+    alert('password or email wrong')
   }
 }
 </script>
