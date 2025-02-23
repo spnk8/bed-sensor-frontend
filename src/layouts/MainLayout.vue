@@ -1,10 +1,10 @@
 <template>
-  <q-layout view="lHh Lpr lFf">
+  <q-layout view="hHh Lpr lFf">
     <q-header elevated>
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <!-- <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" /> -->
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+        <q-toolbar-title> 8bit App </q-toolbar-title>
 
         <q-btn flat dense round icon="notifications" aria-label="Noti" @click="notificationOpen"
           ><q-menu anchor="bottom right" self="top right">
@@ -30,7 +30,7 @@
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label>user.name</q-item-label>
+            <q-item-label>{{ authStore.currectUser?.name }}</q-item-label>
             <q-item-label caption>role</q-item-label>
           </q-item-section>
         </q-item>
@@ -59,10 +59,12 @@
 import { ref } from 'vue'
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 // import { useAuthStore } from 'src/stores/authStore/authStore'
 
 // const authStore = useAuthStore()
 const router = useRouter()
+const authStore = useAuthStore()
 const linksList: EssentialLinkProps[] = [
   {
     title: 'Patients',
@@ -88,13 +90,16 @@ const linksList: EssentialLinkProps[] = [
 
 const leftDrawerOpen = ref(false)
 
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
-}
+// function toggleLeftDrawer() {
+//   leftDrawerOpen.value = !leftDrawerOpen.value
+// }
 
 function notificationOpen() {}
 
 async function btnLogout() {
+  authStore.logout()
   await router.replace('/')
 }
 </script>
+
+<style scoped></style>

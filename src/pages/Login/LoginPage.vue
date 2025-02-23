@@ -12,7 +12,7 @@
       </q-card-section>
 
       <q-card-section>
-        <q-form class="q-gutter-md">
+        <q-form class="q-gutter-md" @submit.prevent="btnLogin">
           <q-input
             v-model="email"
             label="Email"
@@ -26,43 +26,56 @@
           <q-input
             v-model="password"
             label="Password"
-            type="password"
+            :type="hidePass ? 'password' : 'text'"
             outlined
             dense
             lazy-rules
             :rules="[(val) => !!val || 'Password is required']"
             prepend-icon="lock"
-          />
+          >
+            <template v-slot:append>
+              <q-icon
+                :name="hidePass ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                @click="hidePass = !hidePass"
+              />
+            </template>
+          </q-input>
+          <q-card-section class="q-pa-none" style="padding-top: 50px"
+            ><q-btn
+              color="secondary"
+              label="Login"
+              unelevated
+              type="summit"
+              class="full-width"
+              style="height: 40px"
+              @click="btnLogin()"
+            />
+          </q-card-section>
         </q-form>
-        <q-card-section class="q-pa-none" style="padding-top: 50px"
-          ><q-btn
-            color="secondary"
-            label="Login"
-            unelevated
-            class="full-width"
-            style="height: 40px"
-            @click="btnLogin"
-          />
-        </q-card-section>
       </q-card-section>
     </q-card>
   </q-page>
 </template>
 
 <script setup lang="ts">
+// import { useUserStore } from 'src/stores/userStore/userStore'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
+const router = useRouter()
 const email = ref('')
 const password = ref('')
-const router = useRouter()
-const test = true
+const authStore = useAuthStore()
+const hidePass = ref(true)
+// const userStore = useUserStore()
 
 async function btnLogin() {
-  if (test == true) {
-    await router.replace('/patients-page')
-  } else {
-    alert('password or email wrong')
+  if (email.value && password.value) {
+    if (authStore.login(email.value, password.value)) {
+      await router.replace('/patients-page')
+    }
   }
 }
 </script>
