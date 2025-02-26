@@ -146,8 +146,8 @@ const goToPatientForm = async () => {
     console.error('Navigation error:', error)
   }
 }
-const viewDetails = () => {
-  console.log('ดูข้อมูลเพิ่มเติม')
+const viewDetails = async () => {
+  await router.push('/patientinfo-page')
 }
 const editData = () => {
   console.log('edit')
@@ -196,14 +196,6 @@ const patients = ref([
     heartRate: 150,
   },
 ])
-
-async function clickMore() {
-  await router.push('/patientinfo-page')
-}
-
-function clickEdit() {}
-
-function clickDelete() {}
 </script>
 
 <style scoped>

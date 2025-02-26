@@ -65,13 +65,13 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import { useFormStore } from 'stores/formStore/formStore'
 
 // ใช้ store เก็บฟอร์ม
 const form = useFormStore()
-const route = useRoute()
+//const route = useRoute()
 const router = useRouter()
 
 const department = ref([
@@ -83,14 +83,12 @@ const department = ref([
 
 // โหลดข้อมูลผู้ป่วยจาก ID
 onMounted(async () => {
-  const patientId = route.params.id
-
+  //const patientId = route.params.id
   // สมมติวดึงข้อมูลจาก API
-  const response = await fetch(`https://api.example.com/patients/${patientId}`)
-  const data = await response.json()
-
+  //const response = await fetch(`https://api.example.com/patients/${patientId}`)
+  //const data = await response.json()
   // อัปเดตฟอร์มด้วยข้อมูลที่ดึงมา
-  form.patientForm = data
+  //form.patientForm = data
 })
 
 // ฟังก์ชันบันทึกข้อมูล
