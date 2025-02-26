@@ -16,7 +16,6 @@
 
       <q-card-section>
         <!-- ฟอร์มล็อกอิน -->
-        <div class="text-body2 text-black q-mt-sm">ชื่อบัญชีผู้ใช้ <br /><br /></div>
         <q-form class="q-gutter-md" @submit.prevent="btnLogin">
           <q-input
             v-model="email"
@@ -27,7 +26,6 @@
             :rules="[(val) => !!val || 'กรุณากรอกชื่อบัญชีผู้ใช้']"
             prepend-icon="person"
           />
-          <div class="text-body2 text-black q-mt-sm">รหัสผ่าน <br /></div>
           <q-input
             v-model="password"
             label="Password"
@@ -46,29 +44,17 @@
               />
             </template>
           </q-input>
-          <q-card-section class="q-pa-none" style="padding-top: 50px"
-            ><q-btn
-              color="secondary"
-              label="Login"
+          <q-card-section class="q-pa-none">
+            <q-btn
+              label="เข้าสู่ระบบ"
               unelevated
               type="summit"
-              class="full-width"
-              style="height: 40px"
-              @click="btnLogin()"
+              class="full-width login-btn"
+              style="background-color: #222d32; color: white"
+              @click="btnLogin"
             />
           </q-card-section>
         </q-form>
-      </q-card-section>
-
-      <!-- ปุ่มเข้าสู่ระบบ -->
-      <q-card-section class="q-pa-none">
-        <q-btn
-          label="เข้าสู่ระบบ"
-          unelevated
-          class="full-width login-btn"
-          style="background-color: #222d32; color: white"
-          @click="btnLogin"
-        />
       </q-card-section>
     </q-card>
   </q-page>
