@@ -65,24 +65,17 @@
             <q-icon v-if="patient.status === 'critical'" name="error" color="red" size="sm" />
             <q-space />
             <q-btn dense round flat icon="more_vert">
-              <q-menu anchor="bottom right" self="top right">
-                <q-list>
-                  <q-item clickable v-close-popup @click="clickMore()">
-                    <q-item-section>
-                      <q-item-label>More</q-item-label>
-                    </q-item-section>
+              <q-menu>
+                <q-list style="min-width: 150px">
+                  <q-item clickable v-close-popup @click="viewDetails">
+                    <q-item-section>ดูข้อมูลเพิ่มเติม</q-item-section>
                   </q-item>
-
-                  <q-item clickable v-close-popup @click="clickEdit()">
-                    <q-item-section>
-                      <q-item-label>Edit</q-item-label>
-                    </q-item-section>
+                  <!-- กดเพื่อเปิดแก้ไขฟอร์มตาม patient.id @click="editData(patient.id)-->
+                  <q-item clickable v-close-popup @click="editData()">
+                    <q-item-section>แก้ไขข้อมูล</q-item-section>
                   </q-item>
-
-                  <q-item clickable v-close-popup @click="clickDelete()">
-                    <q-item-section>
-                      <q-item-label>Delete</q-item-label>
-                    </q-item-section>
+                  <q-item clickable v-close-popup @click="confirmDelete">
+                    <q-item-section>ลบข้อมูล</q-item-section>
                   </q-item>
                 </q-list>
               </q-menu>
@@ -124,8 +117,28 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
+
+// router patientId เพื่อเปิด edit ฟอร์ม
+// const editData = (patientId: string) => {
+//   router.push(`/patientform-page/edit/${patientId}`)
+// }
+
+const dialogStore = useDialogStore()
+
+async function confirmDelete() {
+  const isConfirmed = await dialogStore.openDialog('คุณต้องการลบรายการที่เลือกใช่หรือไม่?')
+  if (isConfirmed) {
+    console.log('ลบข้อมูล')
+    // เพิ่มโค้ดลบข้อมูลที่นี่ เช่น API call
+  } else {
+    console.log('ยกเลิกการลบ')
+  }
+}
+
 onMounted(() => {})
 const router = useRouter()
+
 const goToPatientForm = async () => {
   try {
     await router.push('/patientform-page')
@@ -133,6 +146,16 @@ const goToPatientForm = async () => {
     console.error('Navigation error:', error)
   }
 }
+const viewDetails = () => {
+  console.log('ดูข้อมูลเพิ่มเติม')
+}
+const editData = () => {
+  console.log('edit')
+}
+
+// const deleteData = () => {
+//   console.log('ลบข้อมูล')
+// }
 
 const search = ref('')
 const patients = ref([
