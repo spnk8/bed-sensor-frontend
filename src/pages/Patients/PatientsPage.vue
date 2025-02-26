@@ -136,6 +136,7 @@ async function confirmDelete() {
   }
 }
 
+onMounted(() => {})
 const router = useRouter()
 
 const goToPatientForm = async () => {
@@ -195,7 +196,14 @@ const patients = ref([
     heartRate: 150,
   },
 ])
-onMounted(() => {})
+
+async function clickMore() {
+  await router.push('/patientinfo-page')
+}
+
+function clickEdit() {}
+
+function clickDelete() {}
 </script>
 
 <style scoped>

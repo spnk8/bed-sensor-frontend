@@ -2,22 +2,85 @@
   <q-layout view="hHh Lpr lFf">
     <q-header elevated>
       <q-toolbar>
-        <!-- <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" /> -->
+        <q-toolbar-title> Quasar App </q-toolbar-title>
 
-        <q-toolbar-title> 8bit App </q-toolbar-title>
+        <q-menu anchor="bottom right" self="top right">
+          <!-- <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" /> -->
+        </q-menu>
 
-        <q-btn flat dense round icon="notifications" aria-label="Noti" @click="notificationOpen"
-          ><q-menu anchor="bottom right" self="top right">
+        <q-btn flat dense round icon="notifications" aria-label="Noti">
+          <q-badge color="red" floating>2</q-badge>
+          <q-menu anchor="bottom right" self="top right">
             <q-list style="min-width: 350px">
-              <q-item clickable v-close-popup>
-                <q-item-section>Notification 1</q-item-section>
-              </q-item>
-              <q-item clickable v-close-popup>
-                <q-item-section>Notification 2</q-item-section>
-              </q-item>
+              <q-item-label
+                header
+                class="text-bold text-white q-pa-sm row justify-between items-center"
+                style="background-color: #222d32"
+              >
+                <span>การแจ้งเตือน</span>
+
+                <q-btn flat dense round icon="check" color="white" @click="confirmAll" />
+              </q-item-label>
+
+              <q-separator />
+              <q-list style="padding-bottom: 100px">
+                <q-item
+                  v-for="(noti, index) in notifications"
+                  :key="index"
+                  class="q-py-md full-width"
+                  style="
+                    border: 1px solid #ccc;
+                    border-left: 5px solid red;
+                    border-radius: 8px;
+                    min-height: 80px;
+                    width: 100%;
+                  "
+                  :style="{ borderLeft: `5px solid ${noti.type === 'red' ? 'red' : 'yellow'}` }"
+                >
+                  <!-- ส่วนข้อมูลหลัก -->
+                  <q-item-section>
+                    <div class="row justify-between">
+                      <!-- ข้อความหลัก -->
+                      <div>
+                        <q-item-label class="text-bold">{{ noti.title }}</q-item-label>
+                        <q-item-label caption>{{ noti.description }}</q-item-label>
+                      </div>
+                      <!-- ข้อความ "ห้อง 402/เตียง 3" อยู่ทางขวา -->
+                      <div class="text-right text-bold">ห้อง 402/เตียง 3</div>
+                    </div>
+
+                    <!-- แถวที่สอง: เวลา + ปุ่ม -->
+                    <div class="row justify-between items-center">
+                      <q-item-label caption>{{ noti.time }}</q-item-label>
+
+                      <div class="row items-center">
+                        <q-btn
+                          size="sm"
+                          flat
+                          dense
+                          label="ยืนยัน"
+                          :style="{ color: '#363636' }"
+                          @click="confirmNoti(index)"
+                        />
+                        <q-separator vertical class="q-mx-sm" />
+                        <q-btn
+                          size="sm"
+                          flat
+                          dense
+                          label="ดูรายละเอียด"
+                          :style="{ color: '#363636' }"
+                          @click="viewDetail(noti)"
+                        />
+                      </div>
+                    </div>
+                  </q-item-section>
+                </q-item>
+
+                <div style="height: 40px"></div>
+              </q-list>
             </q-list>
-          </q-menu></q-btn
-        >
+          </q-menu>
+        </q-btn>
       </q-toolbar>
     </q-header>
 
@@ -88,13 +151,41 @@ const linksList: EssentialLinkProps[] = [
   },
 ]
 
+const notifications = ref([
+  {
+    title: 'อัตราการเต้นหัวใจสูง',
+    description: 'คุณสมดี ใจดู',
+    time: 'เวลา 19:01:21 10 ธันวาคม 2566',
+    type: 'red', // ใช้สำหรับกำหนดสีแดง
+  },
+  {
+    title: 'ออกจากเตียง',
+    description: 'คุณบุญรอด ยั่งยืน',
+    time: 'เวลา 19:01:21 10 ธันวาคม 2566',
+    type: 'yellow', // ใช้สำหรับกำหนดสีเหลือง
+  },
+])
+
+function confirmAll() {
+  notifications.value = [] // เคลียร์ทั้งหมด
+}
+
+function confirmNoti(index: number) {
+  notifications.value.splice(index, 1) // ลบแจ้งเตือนที่ยืนยันแล้ว
+}
+
+function viewDetail(noti: unknown) {
+  console.log('เปิดรายละเอียด', noti)
+}
+
 const leftDrawerOpen = ref(false)
 
+// function notificationOpen() {
+//  authStore.login()
+// }
 // function toggleLeftDrawer() {
 //   leftDrawerOpen.value = !leftDrawerOpen.value
 // }
-
-function notificationOpen() {}
 
 async function btnLogout() {
   authStore.logout()
