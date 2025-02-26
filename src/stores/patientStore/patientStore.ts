@@ -1,57 +1,7 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { type Patient } from 'src/models'
 import { ref } from 'vue'
-
-export const usePatientStore = defineStore('patient', () => {
-  const patients = ref('')
-  const patient = ref(<Patient>{
-    id: 4,
-    bedID: 1,
-    roomID: 1,
-    name: 'มีบุญ',
-    birthDate: new Date(1979, 5, 15),
-    status: 'stable',
-    telFam: '0811110000',
-    image: '/bedicon/outofbed.jpeg',
-    condition: 'ไม่อยู่บนเตียง',
-    sex: 'male',
-    remark: '',
-    oxygen: 84,
-    heartRate: 150,
-  })
-
-  function calculateAge(birthDate: Date) {
-    const today = new Date()
-    let age = today.getFullYear() - birthDate.getFullYear()
-    const monthDiff = today.getMonth() - birthDate.getMonth()
-    const dayDiff = today.getDate() - birthDate.getDate()
-
-    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
-      age--
-    }
-
-    return age
-  }
-
-  return { patients, patient, calculateAge }
-})
-
-if (import.meta.hot) {
-  import.meta.hot.accept(acceptHMRUpdate(usePatientStore, import.meta.hot))
-}
 import axios from 'axios'
-
-// กำหนด Type ของ Patient
-export interface Patient {
-  id: null // แก้จาก `id?: number` เป็น `id: number | null`
-  name: string
-  sex: string
-  status: string
-  birthdate: string
-  admindate: string
-  created_date?: string
-  updated_date?: string
-}
 
 export const usePatientStore = defineStore('patientStore', () => {
   const patients = ref<Patient[]>([]) // เก็บข้อมูลผู้ป่วยทั้งหมด
@@ -115,13 +65,49 @@ export const usePatientStore = defineStore('patientStore', () => {
     }
   }
 
+  const patient = ref(<Patient>{
+    id: 4,
+    bedID: 1,
+    roomID: 1,
+    name: 'มีบุญ',
+    birthDate: new Date(1979, 5, 15),
+    status: 'stable',
+    telFam: '0811110000',
+    image: '/bedicon/outofbed.jpeg',
+    condition: 'ไม่อยู่บนเตียง',
+    sex: 'male',
+    remark: '',
+    oxygen: 84,
+    heartRate: 150,
+  })
+
+  //cal อายุเก็บเป็น Date
+  function calculateAge(birthDate: Date) {
+    const today = new Date()
+    let age = today.getFullYear() - birthDate.getFullYear()
+    const monthDiff = today.getMonth() - birthDate.getMonth()
+    const dayDiff = today.getDate() - birthDate.getDate()
+
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      age--
+    }
+
+    return age
+  }
+
   return {
     patients,
+    patient,
     patientData,
     fetchAllPatients,
     fetchPatientById,
     createPatient,
     updatePatient,
     deletePatient,
+    calculateAge,
   }
 })
+
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(usePatientStore, import.meta.hot))
+}
