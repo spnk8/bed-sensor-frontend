@@ -64,7 +64,29 @@
             <div class="col">NO.{{ patient.id }} {{ patient.name }}</div>
             <q-icon v-if="patient.status === 'critical'" name="error" color="red" size="sm" />
             <q-space />
-            <q-btn dense round flat icon="more_vert" />
+            <q-btn dense round flat icon="more_vert">
+              <q-menu anchor="bottom right" self="top right">
+                <q-list>
+                  <q-item clickable v-close-popup @click="clickMore()">
+                    <q-item-section>
+                      <q-item-label>More</q-item-label>
+                    </q-item-section>
+                  </q-item>
+
+                  <q-item clickable v-close-popup @click="clickEdit()">
+                    <q-item-section>
+                      <q-item-label>Edit</q-item-label>
+                    </q-item-section>
+                  </q-item>
+
+                  <q-item clickable v-close-popup @click="clickDelete()">
+                    <q-item-section>
+                      <q-item-label>Delete</q-item-label>
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+            </q-btn>
           </div>
 
           <!-- Content -->
@@ -102,7 +124,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-
+onMounted(() => {})
 const router = useRouter()
 const goToPatientForm = async () => {
   try {
@@ -151,7 +173,14 @@ const patients = ref([
     heartRate: 150,
   },
 ])
-onMounted(() => {})
+
+async function clickMore() {
+  await router.push('/patientinfo-page')
+}
+
+function clickEdit() {}
+
+function clickDelete() {}
 </script>
 
 <style scoped>
