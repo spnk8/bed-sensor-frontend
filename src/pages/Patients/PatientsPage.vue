@@ -30,7 +30,13 @@
       </q-input>
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
+        <q-btn
+          @click="goToPatientForm"
+          color="primary"
+          label="เพิ่มผู้ป่วย"
+          icon="add"
+          class="q-mr-sm"
+        />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
             <q-item clickable v-close-popup>
@@ -95,6 +101,16 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const goToPatientForm = async () => {
+  try {
+    await router.push('/patientform-page')
+  } catch (error) {
+    console.error('Navigation error:', error)
+  }
+}
 
 const search = ref('')
 const patients = ref([
