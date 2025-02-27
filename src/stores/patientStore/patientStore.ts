@@ -13,6 +13,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     try {
       const response = await axios.get<Patient[]>(apiUrl)
       patients.value = response.data
+      console.log('data', patients.value)
     } catch (err) {
       console.error('Error fetching all patients:', err)
     }
@@ -64,18 +65,20 @@ export const usePatientStore = defineStore('patientStore', () => {
       console.error('Error deleting patient:', err)
     }
   }
-
-  const patient = ref(<Patient>{
+  //exam
+  const patient = ref<Patient>({
     id: 4,
     bedID: 1,
     roomID: 1,
+    departmentID: 1,
     name: 'มีบุญ',
     birthDate: new Date(1979, 5, 15),
-    status: 'stable',
+    admitDate: new Date(1979, 5, 15),
+    status: 1,
     telFam: '0811110000',
     image: '/bedicon/outofbed.jpeg',
-    condition: 'ไม่อยู่บนเตียง',
-    sex: 'male',
+    condition: 2,
+    sex: 'M',
     remark: '',
     oxygen: 84,
     heartRate: 150,
@@ -94,8 +97,51 @@ export const usePatientStore = defineStore('patientStore', () => {
 
     return age
   }
+  //เพศ
+  function getSexLabel(sex: 'M' | 'F'): string {
+    return sex === 'M' ? 'ชาย' : 'หญิง'
+  }
+
+  //แปลง Condition
+  function getConditionLabel(condition: number, status: number): string {
+    if (status === 1) {
+      return 'ต้องการความช่วยเหลือ'
+    }
+    const conditions: Record<number, string> = {
+      1: 'ไม่อยู่บนเตียง',
+      2: 'นั่งอยู่บนเตียง',
+      3: 'กลาง',
+      4: 'ซ้าย',
+      5: 'ขวา',
+    }
+    return conditions[condition] || 'ไม่ทราบสถานะ' // ถ้าไม่ตรงเงื่อนไข ให้แสดง "ไม่ทราบสถานะ"
+  }
+
+  //แปลง status
+  function getStatusLabel(status: number): string {
+    return status === 0 ? 'Stable' : 'Critical'
+  }
+
+  //แปลงรูป Condition
+  function getImageCondition(condition: number): string {
+    const conditionImages: Record<number, string> = {
+      1: '/bedicon/outofbed.jpeg',
+      2: '/bedicon/sit.png',
+      3: '/bedicon/center.png',
+      4: '/bedicon/left.png',
+      5: '/bedicon/right.png',
+    }
+    return conditionImages[condition] || '/outofbed/default.png'
+  }
+
+  //test ดึงค่าจาก backend
+  fetchAllPatients().catch((err) => console.error('Error fetching patients:', err))
 
   return {
+    getImageCondition,
+    getStatusLabel,
+    getConditionLabel,
+    getSexLabel,
     patients,
     patient,
     patientData,

@@ -15,7 +15,7 @@
               <div class="text-h6">คุณ {{ patientStore.patient.name }}</div>
               <div class="text-subtitle2">หมายเลขประจำตัว {{ patientStore.patient.id }}</div>
               <div>
-                เพศ: {{ patientStore.patient.sex }} | อายุ:
+                เพศ: {{ patientStore.getSexLabel(patientStore.patient.sex) }} | อายุ:
                 {{ patientStore.calculateAge(patientStore.patient.birthDate) }} ปี
               </div>
               <div>
@@ -35,11 +35,7 @@
         <q-card class="q-pa-md flex flex-center" style="height: 275px">
           <q-card-section>
             <div class="text-h3 q-ml-sm">
-              {{ patientStore.patient.heartRate }} bpm<q-icon
-                name="favorite"
-                color="red"
-                size="xl"
-              />
+              {{ patientStore.patient.heartRate }} bpm<q-icon name="favorite" color="red" size="xl" />
             </div>
           </q-card-section>
         </q-card>
@@ -47,10 +43,7 @@
     </div>
     <q-separator />
 
-    <div
-      class="row q-col-gutter-md q-pa-md"
-      style="max-width: 100%; height: 300px; margin-top: 30px"
-    >
+    <div class="row q-col-gutter-md q-pa-md" style="max-width: 100%; height: 300px; margin-top: 30px">
       <!-- ข้อมูลผู้ป่วย -->
       <div class="col-4">
         <q-card-section class="bg-dark text-white q-pa-sm">
