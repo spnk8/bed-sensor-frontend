@@ -1,26 +1,47 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useUserStore } from '../userStore/userStore'
 import type { User } from 'src/models'
 
 export const useAuthStore = defineStore('auth', () => {
   const userStore = useUserStore()
-  const isLogin = ref(false)
-  const currectUser = ref<User>()
-
+  const currectUser = ref<User | null>(null)
+  loadLocalStorage()
   function login(email: string, password: string): boolean {
-    currectUser.value = userStore.getUserByEmail(email)
-    if (currectUser.value && currectUser.value.password === password) {
-      console.log(currectUser.value)
-      isLogin.value = true
+    const user = userStore.getUserByEmail(email)
+    if (user && user.password === password) {
+      console.log(user)
+      currectUser.value = { ...user, password: '' }
+      saveLocalStorage()
       return true
     }
     return false
   }
 
+  const isLogin = computed(() => {
+    return currectUser.value !== null
+  })
+
   function logout() {
-    isLogin.value = false
+    clearLocalStorage()
+    currectUser.value = null
   }
+
+  function clearLocalStorage() {
+    localStorage.removeItem('currentUser')
+  }
+
+  function loadLocalStorage() {
+    const strUser = localStorage.getItem('currentUser')
+    if (strUser) {
+      currectUser.value = JSON.parse(strUser)
+    }
+  }
+
+  function saveLocalStorage() {
+    localStorage.setItem('currentUser', JSON.stringify(currectUser.value))
+  }
+
   return { login, logout, isLogin, currectUser }
 })
 
