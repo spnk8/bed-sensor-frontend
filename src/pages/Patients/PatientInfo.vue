@@ -12,15 +12,17 @@
               <img src="https://cdn.quasar.dev/img/avatar.png" />
             </q-avatar>
             <div>
-              <div class="text-h6">คุณ {{ patientStore.patient.name }}</div>
-              <div class="text-subtitle2">หมายเลขประจำตัว {{ patientStore.patient.id }}</div>
+              <div class="text-h6">คุณ {{ patient?.name }}</div>
+              <div class="text-subtitle2">หมายเลขประจำตัว {{ patient?.id }}</div>
               <div>
-                เพศ: {{ patientStore.patient.sex }} | อายุ:
+                เพศ: <span v-if="patient?.sex === 'F'">หญิง</span>
+                <span v-else-if="patient?.sex === 'M'">ชาย</span>
+                | อายุ:
                 {{ patientStore.calculateAge(patientStore.patient.birthDate) }} ปี
               </div>
               <div>
-                ประวัติแพ้ยา: {{ patientStore.patient.remark }} | เบอร์ติดต่อ:
-                {{ patientStore.patient.telFam }}
+                ประวัติแพ้ยา: {{ patient?.remark }} | เบอร์ติดต่อ:
+                {{ patient?.telFam }}
               </div>
             </div>
           </q-card-section>
@@ -101,9 +103,25 @@
 </template>
 
 <script setup lang="ts">
+import { type Patient } from 'src/models'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 
 const patientStore = usePatientStore()
+const route = useRoute()
+const patient = ref<Patient | null>(null)
+
+onMounted(async () => {
+  console.log('hiee')
+  const Id = Number(route.params.id)
+  console.log(Id)
+  if (!patientStore.patients.length) {
+    await patientStore.fetchAllPatients()
+  }
+  patient.value = patientStore.patients.find((p) => p.id == Id) || null
+  console.log(patient.value)
+})
 </script>
 <style scoped>
 .patient-container {

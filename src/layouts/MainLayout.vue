@@ -132,7 +132,7 @@ const linksList: EssentialLinkProps[] = [
   {
     title: 'Patients',
     icon: 'bed',
-    link: 'patients-page',
+    link: '/patients-page',
   },
   {
     title: 'Sensor Management',

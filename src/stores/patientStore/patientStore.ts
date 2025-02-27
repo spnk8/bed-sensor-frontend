@@ -8,7 +8,7 @@ export const usePatientStore = defineStore('patientStore', () => {
   const patientData = ref<Patient | null>(null) // เก็บข้อมูลผู้ป่วยที่เลือก
   const apiUrl = 'http://localhost:3000/patient' // URL Backend
 
-  // ✅ ดึงข้อมูลผู้ป่วยทั้งหมด (Read All)
+  // ดึงข้อมูลผู้ป่วยทั้งหมด
   async function fetchAllPatients() {
     try {
       const response = await axios.get<Patient[]>(apiUrl)
@@ -18,7 +18,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     }
   }
 
-  // ✅ ดึงข้อมูลผู้ป่วยตาม ID (Read One)
+  //  ดึงข้อมูลผู้ป่วยตาม ID
   async function fetchPatientById(id: number) {
     try {
       const response = await axios.get<Patient>(`${apiUrl}/${id}`)
@@ -28,7 +28,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     }
   }
 
-  // ✅ สร้างผู้ป่วยใหม่ (Create)
+  // สร้างผู้ป่วยใหม่
   async function createPatient(newPatient: Patient) {
     try {
       const response = await axios.post<Patient>(apiUrl, newPatient)
@@ -38,7 +38,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     }
   }
 
-  // ✅ อัปเดตข้อมูลผู้ป่วย (Update)
+  //  อัปเดตข้อมูลผู้ป่วย
   async function updatePatient(updatedPatient: Patient) {
     try {
       await axios.put(`${apiUrl}/${updatedPatient.id}`, updatedPatient)
@@ -54,7 +54,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     }
   }
 
-  // ✅ ลบข้อมูลผู้ป่วย (Delete)
+  // ลบข้อมูลผู้ป่วย
   async function deletePatient(id: number) {
     try {
       await axios.delete(`${apiUrl}/${id}`)
@@ -75,14 +75,17 @@ export const usePatientStore = defineStore('patientStore', () => {
     telFam: '0811110000',
     image: '/bedicon/outofbed.jpeg',
     condition: 'ไม่อยู่บนเตียง',
-    sex: 'male',
+    sex: 'm',
     remark: '',
     oxygen: 84,
     heartRate: 150,
   })
 
   //cal อายุเก็บเป็น Date
-  function calculateAge(birthDate: Date) {
+  function calculateAge(birthDate: Date | undefined) {
+    if (!birthDate) {
+      throw new Error('Invalid birth date')
+    }
     const today = new Date()
     let age = today.getFullYear() - birthDate.getFullYear()
     const monthDiff = today.getMonth() - birthDate.getMonth()
