@@ -12,16 +12,16 @@
               <img src="https://cdn.quasar.dev/img/avatar.png" />
             </q-avatar>
             <div>
-              <div class="text-h6">คุณ {{ patient?.name }}</div>
-              <div class="text-subtitle2">หมายเลขประจำตัว {{ patient?.id }}</div>
-              <div>
+              <div class="text-h3">คุณ {{ patient?.name }}</div>
+              <div class="text-h5">หมายเลขประจำตัว {{ patient?.id }}</div>
+              <div class="text-h5">
                 เพศ: <span v-if="patient?.sex === 'F'">หญิง</span>
                 <span v-else-if="patient?.sex === 'M'">ชาย</span>
                 | อายุ:
                 {{ patientStore.calculateAge(patientStore.patient.birthDate) }} ปี
               </div>
-              <div>
-                ประวัติแพ้ยา: {{ patient?.remark }} | เบอร์ติดต่อ:
+              <div class="text-h5">
+                หมายเหตุ: {{ patient?.remark }} | เบอร์ญาติ:
                 {{ patient?.telFam }}
               </div>
             </div>
@@ -37,17 +37,12 @@
         <q-card class="q-pa-md flex flex-center" style="height: 275px">
           <q-card-section>
             <div class="text-h3 q-ml-sm">
-              {{ patientStore.patient.heartRate }} bpm<q-icon
-                name="favorite"
-                color="red"
-                size="xl"
-              />
+              {{ patient?.heartRate }} bpm<q-icon name="favorite" color="red" size="xl" />
             </div>
           </q-card-section>
         </q-card>
       </div>
     </div>
-    <q-separator />
 
     <div
       class="row q-col-gutter-md q-pa-md"
@@ -68,7 +63,7 @@
       <div class="col col-2">
         <div style="margin-bottom: 12px">
           <q-card-section class="bg-dark text-white q-pa-sm">
-            <strong class="center">Blood Oxygen</strong>
+            <strong class="center">Status</strong>
           </q-card-section>
           <q-card class="q-pa-md flex flex-center" style="height: 150px">
             <q-icon name="check_circle" color="green" size="xl"></q-icon>
@@ -82,7 +77,7 @@
           </q-card-section>
           <q-card class="q-pa-md" style="height: 150px">
             <div class="text-subtitle1">%SpO2</div>
-            <div class="text-h3">{{ patientStore.patient.oxygen }}</div>
+            <div class="text-h3">{{ patient?.oxygen }}</div>
           </q-card>
         </div>
       </div>
