@@ -24,6 +24,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     try {
       const response = await axios.get<Patient>(`${apiUrl}/${id}`)
       patientData.value = response.data
+      console.log('data by ID', patientData.value)
     } catch (err) {
       console.error('Error fetching patient:', err)
     }
@@ -85,11 +86,13 @@ export const usePatientStore = defineStore('patientStore', () => {
   })
 
   //cal อายุเก็บเป็น Date
-  function calculateAge(birthDate: Date) {
+  function calculateAge(birthDate: Date | string) {
+    const birth = new Date(birthDate)
     const today = new Date()
-    let age = today.getFullYear() - birthDate.getFullYear()
-    const monthDiff = today.getMonth() - birthDate.getMonth()
-    const dayDiff = today.getDate() - birthDate.getDate()
+
+    let age = today.getFullYear() - birth.getFullYear()
+    const monthDiff = today.getMonth() - birth.getMonth()
+    const dayDiff = today.getDate() - birth.getDate()
 
     if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
       age--
@@ -97,6 +100,7 @@ export const usePatientStore = defineStore('patientStore', () => {
 
     return age
   }
+
   //เพศ
   function getSexLabel(sex: 'M' | 'F'): string {
     return sex === 'M' ? 'ชาย' : 'หญิง'

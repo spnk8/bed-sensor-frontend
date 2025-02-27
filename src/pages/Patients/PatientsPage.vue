@@ -47,7 +47,7 @@
             <q-btn dense round flat icon="more_vert">
               <q-menu>
                 <q-list style="min-width: 150px">
-                  <q-item clickable v-close-popup @click="viewDetails">
+                  <q-item clickable v-close-popup @click="viewDetails(patient.id)">
                     <q-item-section>ดูข้อมูลเพิ่มเติม</q-item-section>
                   </q-item>
                   <q-item clickable v-close-popup @click="editData()">
@@ -149,9 +149,14 @@ const goToPatientForm = async () => {
     console.error('Navigation error:', error)
   }
 }
-const viewDetails = async () => {
-  await router.push('/patientinfo-page')
+const viewDetails = async (id: number) => {
+  try {
+    await router.push(`/patientinfo-page/${id}`) // ส่ง `id` ไปยัง URL
+  } catch (error) {
+    console.error('Navigation error:', error)
+  }
 }
+
 const editData = () => {
   console.log('edit')
 }
