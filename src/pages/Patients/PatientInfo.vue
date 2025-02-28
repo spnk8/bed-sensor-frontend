@@ -15,7 +15,9 @@
               <div class="text-h6">คุณ {{ displayedPatient?.name }}</div>
               <div class="text-subtitle2">หมายเลขประจำตัว {{ displayedPatient?.id }}</div>
               <div>
-                เพศ: {{ displayedPatient?.sex ? patientStore.getSexLabel(patientStore.patient.sex) : 'ไม่ระบุ' }} |
+                เพศ: {{ patientStore.patientData?.sex ? patientStore.getSexLabel(patientStore.patientData.sex ?? 'M') :
+                  'ไม่ระบุ' }}
+
                 อายุ:
                 {{ displayedPatient?.age }} ปี
               </div>
