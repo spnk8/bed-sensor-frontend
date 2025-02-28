@@ -15,8 +15,8 @@ export interface Patient {
   roomID: number | null
   departmentID: number | null
   name: string
-  birthDate: Date
-  admitDate: Date
+  birthDate: Date | null
+  admitDate: Date | null
   status: 0 | 1
   telFam: string
   image: string
@@ -25,8 +25,8 @@ export interface Patient {
   remark: string | null
   oxygen: number
   heartRate: number
-  created_date: Date
-  updated_date: Date
+  created_date: Date | null
+  updated_date: Date | null
 }
 
 export interface Role {

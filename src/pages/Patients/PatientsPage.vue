@@ -50,9 +50,10 @@
                   <q-item clickable v-close-popup @click="viewDetails(patient.id)">
                     <q-item-section>ดูข้อมูลเพิ่มเติม</q-item-section>
                   </q-item>
-                  <q-item clickable v-close-popup @click="editData()">
+                  <q-item clickable @click="editData(patient.id)">
                     <q-item-section>แก้ไขข้อมูล</q-item-section>
                   </q-item>
+
                   <q-item clickable v-close-popup @click="confirmDelete(patient.id)">
                     <q-item-section>ลบข้อมูล</q-item-section>
                   </q-item>
@@ -157,9 +158,15 @@ const viewDetails = async (id: number) => {
   }
 }
 
-const editData = () => {
-  console.log('edit')
-}
+const editData = async (id: number) => {
+  try {
+    await router.push(`/patientform-page/${id}`);
+  } catch (error) {
+    console.error('Navigation error:', error);
+  }
+};
+
+
 
 // const deleteData = () => {
 //   console.log('ลบข้อมูล')

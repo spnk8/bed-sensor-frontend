@@ -103,24 +103,46 @@ export default {
 
     const submitForm = async () => {
       if (!patientData.value) {
-        console.error('patientData.value เป็น null หรือ undefined!');
+        console.error('❌ patientData.value เป็น null หรือ undefined!');
         return;
       }
 
-      //payload
+
+      const newId = isEditMode.value ? patientData.value.id : await patientStore.getLastPatientId();
+
+
       const payload: Patient = {
-        ...patientData.value,
+        id: newId,
+        name: patientData.value.name || '',
+        sex: patientData.value.sex ?? null,
         birthDate: birthDateModel.value ? new Date(birthDateModel.value) : new Date(),
-        admitDate: admitDateModel.value ? new Date(admitDateModel.value) : new Date()
+        admitDate: admitDateModel.value ? new Date(admitDateModel.value) : new Date(),
+        departmentID: patientData.value.departmentID ?? null,
+        roomID: patientData.value.roomID ?? null,
+        bedID: patientData.value.bedID ?? null,
+        telFam: patientData.value.telFam || '',
+        remark: patientData.value.remark ?? null,
+        condition: patientData.value.condition ?? 1,
+        oxygen: patientData.value.oxygen ?? 90,
+        heartRate: patientData.value.heartRate ?? 70,
+        status: patientData.value.status ?? 0,
+        image: patientData.value.image || '',
+        created_date: new Date(),
+        updated_date: new Date(),
       };
 
       if (isEditMode.value) {
-        await patientStore.updatePatient(payload);
+        await patientStore.updatePatient(payload.id, payload);
       } else {
         await patientStore.createPatient(payload);
       }
+
       await router.push('/patients-page');
     };
+
+
+
+
 
     const cancelForm = async () => {
       await router.push('/patients-page');

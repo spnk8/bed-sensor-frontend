@@ -25,10 +25,14 @@ export const usePatientStore = defineStore('patientStore', () => {
       const response = await axios.get<Patient>(`${apiUrl}/${id}`)
       patientData.value = {
         ...response.data,
-        birthDate: new Date(response.data.birthDate),
-        admitDate: new Date(response.data.admitDate),
-        created_date: new Date(response.data.created_date),
-        updated_date: new Date(response.data.updated_date),
+        birthDate: response.data.birthDate ? new Date(response.data.birthDate) : null,
+        admitDate: response.data.admitDate ? new Date(response.data.admitDate) : null,
+        created_date: response.data.created_date
+          ? new Date(response.data.created_date)
+          : new Date(),
+        updated_date: response.data.updated_date
+          ? new Date(response.data.updated_date)
+          : new Date(),
       }
       console.log('📌 ดึงข้อมูลผู้ป่วยตาม ID:', patientData.value)
     } catch (err) {
@@ -50,16 +54,28 @@ export const usePatientStore = defineStore('patientStore', () => {
   }
 
   // Update
-  async function updatePatient(updatedPatient: Patient) {
+  async function updatePatient(id: number, updatedFields: Partial<Patient>) {
     try {
-      updatedPatient.updated_date = new Date()
-      await axios.put(`${apiUrl}/${updatedPatient.id}`, updatedPatient)
-      patientData.value = updatedPatient
-      const index = patients.value.findIndex((p) => p.id === updatedPatient.id)
-      if (index !== -1) {
-        patients.value[index] = updatedPatient
+      console.log(`📌 Patching patient at: ${apiUrl}/${id}`, updatedFields)
+      const payload = { ...updatedFields, updated_date: new Date().toISOString() }
+      delete payload.created_date
+
+      const response = await axios.patch(`${apiUrl}/${id}`, payload)
+
+      console.log('📌 Payload sent (without created_date):', payload)
+      const index = patients.value.findIndex((p) => p.id === id)
+      if (index === -1) {
+        console.warn(`⚠️ ไม่พบผู้ป่วยที่มี ID ${id}`)
+        return
       }
-      console.log('✅ อัปเดตข้อมูลผู้ป่วยสำเร็จ:', updatedPatient)
+      if (!patients.value[index]) {
+        console.warn(`⚠️ patients.value[${index}] เป็น undefined!`)
+        return
+      }
+
+      Object.assign(patients.value[index], payload)
+      console.log('✅ อัปเดตข้อมูลสำเร็จ:', response.data)
+      return response.data
     } catch (err) {
       console.error('❌ Error updating patient:', err)
     }
@@ -107,7 +123,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       image: '',
       condition: Math.floor(Math.random() * 5 + 1) as 1 | 2 | 3 | 4 | 5, //สุ่ม
       sex: null,
-      remark: '',
+      remark: null,
       oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
       heartRate: Math.floor(Math.random() * (120 - 60 + 1)) + 60, //สุ่ม
       created_date: new Date(),
@@ -115,10 +131,13 @@ export const usePatientStore = defineStore('patientStore', () => {
     }
   }
   // calculateAge
-  function calculateAge(birthDate: Date | string) {
+  function calculateAge(birthDate: Date | string | null): number {
+    if (!birthDate) return 0
     const birth = new Date(birthDate)
+    if (isNaN(birth.getTime())) return 0
     const today = new Date()
     let age = today.getFullYear() - birth.getFullYear()
+
     if (
       today.getMonth() < birth.getMonth() ||
       (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())
@@ -179,6 +198,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     deletePatient,
     calculateAge,
     getEmptyPatient,
+    getLastPatientId,
   }
 })
 
