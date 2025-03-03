@@ -1,10 +1,25 @@
 <template>
-  <q-page class="q-pa-md" style="margin: 25px">
+  <q-page class="q-pa-md full-height">
+    <div class="justify-between q-mb-md no-wrap">
+      <q-btn @click="router.push('/patients-page')">Back</q-btn>
+    </div>
     <div class="row q-col-gutter-md q-pa-md" style="max-width: 100%; height: 300px">
-      <!-- ข้อมูลผู้ป่วย -->
+      <!-- Info -->
       <div class="col-9">
-        <q-card-section class="bg-dark text-white q-pa-sm">
-          <strong class="center">ข้อมูลผู้ป่วย</strong>
+        <q-card-section class="bg-dark text-white q-pa-sm row justify-between">
+          <strong class="center">ข้อมูลผู้ป่วย</strong
+          ><q-btn dense round flat icon="more_vert" size="sm">
+            <q-menu>
+              <q-list style="min-width: 150px">
+                <q-item clickable v-close-popup>
+                  <q-item-section>แก้ไขข้อมูล</q-item-section>
+                </q-item>
+                <q-item clickable v-close-popup>
+                  <q-item-section>ลบข้อมูล</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
         </q-card-section>
         <q-card class="q-pa-md" style="height: 275px">
           <q-card-section class="row items-center">
@@ -18,7 +33,7 @@
                 เพศ: <span v-if="patient?.sex === 'F'">หญิง</span>
                 <span v-else-if="patient?.sex === 'M'">ชาย</span>
                 | อายุ:
-                {{ patientStore.calculateAge(patientStore.patient.birthDate) }} ปี
+                {{ patientStore.calculateAge(birthDate) }} ปี
               </div>
               <div class="text-h5">
                 หมายเหตุ: {{ patient?.remark }} | เบอร์ญาติ:
@@ -29,7 +44,7 @@
         </q-card>
       </div>
 
-      <!-- อัตราการเต้นหัวใจ -->
+      <!-- HeartRate -->
       <div class="col-3">
         <q-card-section class="bg-dark text-white q-pa-sm">
           <strong class="center">อัตราการเต้นหัวใจ</strong>
@@ -48,29 +63,36 @@
       class="row q-col-gutter-md q-pa-md"
       style="max-width: 100%; height: 300px; margin-top: 30px"
     >
-      <!-- ข้อมูลผู้ป่วย -->
+      <!-- Position -->
       <div class="col-4">
         <q-card-section class="bg-dark text-white q-pa-sm">
-          <strong class="center">Status</strong>
+          <strong class="center">Position</strong>
         </q-card-section>
         <q-card class="q-pa-md" style="height: 350px">
           <q-icon name="hotel" size="xl" />
-          <div class="text-subtitle1">ไม่อยู่เตียง</div>
+          <div class="text-subtitle1">{{ positionPatient }}</div>
         </q-card>
       </div>
 
-      <!-- อัตราการเต้นหัวใจ -->
+      <!-- Status -->
       <div class="col col-2">
         <div style="margin-bottom: 12px">
           <q-card-section class="bg-dark text-white q-pa-sm">
             <strong class="center">Status</strong>
           </q-card-section>
           <q-card class="q-pa-md flex flex-center" style="height: 150px">
-            <q-icon name="check_circle" color="green" size="xl"></q-icon>
-            <div class="text-h3">Safe</div>
+            <q-icon
+              :name="patient?.status === '1' ? 'error' : 'check_circle'"
+              :color="patient?.status === '1' ? 'red' : 'green'"
+              size="xl"
+            ></q-icon>
+            <div class="text-h3">
+              {{ patient?.status === '1' ? 'Critical' : 'Normal' }}
+            </div>
           </q-card>
         </div>
 
+        <!-- Blood Oxygen -->
         <div>
           <q-card-section class="bg-dark text-white q-pa-sm">
             <strong class="center">Blood Oxygen</strong>
@@ -82,6 +104,7 @@
         </div>
       </div>
 
+      <!-- Chart -->
       <div class="col col-6">
         <div class="col-4">
           <q-card-section class="bg-dark text-white q-pa-sm">
@@ -100,12 +123,14 @@
 <script setup lang="ts">
 import { type Patient } from 'src/models'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 const patientStore = usePatientStore()
 const route = useRoute()
 const patient = ref<Patient | null>(null)
+const birthDate = ref<Date>()
+const router = useRouter()
 
 onMounted(async () => {
   console.log('hiee')
@@ -115,9 +140,31 @@ onMounted(async () => {
     await patientStore.fetchAllPatients()
   }
   patient.value = patientStore.patients.find((p) => p.id == Id) || null
-  console.log(patient.value)
+  if (patient.value?.birthDate) {
+    birthDate.value = new Date(patient.value.birthDate)
+  } else {
+    return
+  }
+})
+
+const positionPatient = computed(() => {
+  switch (patient.value?.condition) {
+    case '1':
+      return 'ไม่อยู่เตียง'
+    case '2':
+      return 'นั่งอยู่เตียง'
+    case '3':
+      return 'นอนตรงกลาง'
+    case '4':
+      return 'นอนตะแคงซ้าย'
+    case '5':
+      return 'นอนตะแคงขวา'
+    default:
+      return 'ไม่ทราบสถานะ'
+  }
 })
 </script>
+
 <style scoped>
 .patient-container {
   border: 1px solid #ddd;

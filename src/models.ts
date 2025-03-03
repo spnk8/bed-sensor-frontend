@@ -13,9 +13,11 @@ export interface Patient {
   id: number
   bedID: number
   roomID: number
+  departmentID: number
   name: string
   telFam: string
   image: string
+  admitDate: Date
   birthDate: Date
   sex: string
   remark: string

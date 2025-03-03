@@ -83,8 +83,9 @@ export const usePatientStore = defineStore('patientStore', () => {
 
   //cal อายุเก็บเป็น Date
   function calculateAge(birthDate: Date | undefined) {
+    console.log(birthDate)
     if (!birthDate) {
-      throw new Error('Invalid birth date')
+      return
     }
     const today = new Date()
     let age = today.getFullYear() - birthDate.getFullYear()
