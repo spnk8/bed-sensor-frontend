@@ -15,7 +15,12 @@
             :rules="[(val) => !!val || 'กรุณาใส่ชื่อนาม-สกุล']"
           />
 
-          <q-field label="เพศโดยกำเนิด" class="q-mb-md">
+          <q-field
+            label="เพศโดยกำเนิด"
+            class="q-mb-md"
+            :error="!!sexError"
+            :error-message="sexError"
+          >
             <q-option-group
               v-model="patientData.sex"
               :options="[
@@ -45,6 +50,8 @@
             emit-value
             map-options
             class="q-mb-md"
+            :error="!!departmentError"
+            :error-message="departmentError"
           />
           <q-input
             filled
@@ -166,6 +173,10 @@ export default {
       }
     })
 
+    const sexError = ref('')
+
+    const departmentError = ref('')
+
     const submitForm = async () => {
       if (!patientData.value) {
         console.error('❌ patientData.value เป็น null หรือ undefined!')
@@ -194,6 +205,20 @@ export default {
         updated_date: new Date(),
       }
 
+      if (!patientData.value?.sex) {
+        console.error('❌ กรุณาเลือกเพศโดยกำเนิด')
+        sexError.value = 'กรุณาเลือกเพศโดยกำเนิด'
+        return
+      }
+      sexError.value = '' // ล้าง error message
+
+      if (!patientData.value?.departmentID) {
+        console.error('❌ กรุณาเลือกแผนก')
+        departmentError.value = 'กรุณาเลือกแผนก'
+        return
+      }
+      departmentError.value = '' // ล้าง error ถ้าเลือกแล้ว
+
       if (isEditMode.value) {
         await patientStore.updatePatient(payload.id, payload)
       } else {
@@ -215,6 +240,8 @@ export default {
       cancelForm,
       department,
       isEditMode,
+      sexError,
+      departmentError,
     }
   },
 }
