@@ -22,7 +22,7 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
-    path: '/patientinfo-page/:id',
+    path: '/patientinfo-page',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
