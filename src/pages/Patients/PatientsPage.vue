@@ -2,21 +2,41 @@
   <q-page padding>
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center">
-        <q-icon name="info" class="text-h5 q-mr-sm" style="display: inline-block; vertical-align: middle" />
-        <h4 class="q-mb-none text-h5" style="display: inline-block; vertical-align: middle; line-height: 1">
+        <q-icon
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
+        <h4
+          class="q-mb-none text-h5"
+          style="display: inline-block; vertical-align: middle; line-height: 1"
+        >
           ข้อมูลผู้ป่วย
         </h4>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input outlined dense v-model="search" placeholder="กรอกรหัสผู้ป่วย" class="q-mx-md" style="max-width: 250px">
+      <q-input
+        outlined
+        dense
+        v-model="search"
+        placeholder="กรอกรหัสผู้ป่วย"
+        class="q-mx-md"
+        style="max-width: 250px"
+      >
         <template v-slot:append>
           <q-icon name="search" />
         </template>
       </q-input>
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn @click="goToPatientForm" color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
+        <q-btn
+          @click="goToPatientForm"
+          color="primary"
+          label="เพิ่มผู้ป่วย"
+          icon="add"
+          class="q-mr-sm"
+        />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
             <q-item clickable v-close-popup>
@@ -89,7 +109,6 @@
         </div>
       </div>
     </div>
-
   </q-page>
 </template>
 
@@ -120,7 +139,6 @@ async function confirmDelete(patientId: number) {
   }
 }
 
-
 onMounted(() => {
   patientStore.fetchAllPatients().catch((error) => {
     console.error('Error fetching patients:', error)
@@ -139,9 +157,8 @@ const displayedPatients = computed(() =>
     conditionImage: patientStore.getImageCondition(patient.condition),
     oxygen: patient.oxygen,
     heartRate: patient.heartRate,
-  }))
+  })),
 )
-
 
 const goToPatientForm = async () => {
   try {
@@ -152,21 +169,21 @@ const goToPatientForm = async () => {
 }
 const viewDetails = async (id: number) => {
   try {
+    console.log(id)
     await router.push(`/patientinfo-page/${id}`) // ส่ง `id` ไปยัง URL
   } catch (error) {
+    console.log('hi')
     console.error('Navigation error:', error)
   }
 }
 
 const editData = async (id: number) => {
   try {
-    await router.push(`/patientform-page/${id}`);
+    await router.push(`/patientform-page/${id}`)
   } catch (error) {
-    console.error('Navigation error:', error);
+    console.error('Navigation error:', error)
   }
-};
-
-
+}
 
 // const deleteData = () => {
 //   console.log('ลบข้อมูล')

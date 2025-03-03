@@ -12,7 +12,7 @@
         unelevated
         label="Go Home"
         no-caps
-        @click="$router.replace('/')"
+        @click="$router.replace('/patients-page')"
       />
     </div>
   </div>

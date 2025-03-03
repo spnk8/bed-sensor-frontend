@@ -161,9 +161,9 @@ export const usePatientStore = defineStore('patientStore', () => {
     const conditions: Record<'1' | '2' | '3' | '4' | '5', string> = {
       '1': 'ไม่อยู่บนเตียง',
       '2': 'นั่งอยู่บนเตียง',
-      '3': 'กลาง',
-      '4': 'ซ้าย',
-      '5': 'ขวา',
+      '3': 'นอนกลาง',
+      '4': 'นอนตะแคงซ้าย',
+      '5': 'นอนตะแคงขวา',
     }
 
     return conditions[condition as '1' | '2' | '3' | '4' | '5'] || 'ไม่ทราบสถานะ'
@@ -171,7 +171,7 @@ export const usePatientStore = defineStore('patientStore', () => {
 
   // แปลงสถานะ
   function getStatusLabel(status: string): string {
-    return status === '0' ? 'Stable' : 'Critical'
+    return status === '0' ? 'Normal' : 'Critical'
   }
 
   // แปลงรูปอาการ
