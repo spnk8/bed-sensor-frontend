@@ -4,100 +4,195 @@ import { ref } from 'vue'
 import axios from 'axios'
 
 export const usePatientStore = defineStore('patientStore', () => {
-  const patients = ref<Patient[]>([]) // เก็บข้อมูลผู้ป่วยทั้งหมด
-  const patientData = ref<Patient | null>(null) // เก็บข้อมูลผู้ป่วยที่เลือก
+  const patients = ref<Patient[]>([]) // read all
+  const patientData = ref<Patient | null>(null) // read one
   const apiUrl = 'http://localhost:3000/patient' // URL Backend
 
-  // ✅ ดึงข้อมูลผู้ป่วยทั้งหมด (Read All)
+  //Read All
   async function fetchAllPatients() {
     try {
       const response = await axios.get<Patient[]>(apiUrl)
       patients.value = response.data
+      console.log('📌 ดึงข้อมูลผู้ป่วยทั้งหมด:', patients.value)
     } catch (err) {
-      console.error('Error fetching all patients:', err)
+      console.error('❌ Error fetching all patients:', err)
     }
   }
 
-  // ✅ ดึงข้อมูลผู้ป่วยตาม ID (Read One)
+  // Read One
   async function fetchPatientById(id: number) {
     try {
       const response = await axios.get<Patient>(`${apiUrl}/${id}`)
-      patientData.value = response.data
+      patientData.value = {
+        ...response.data,
+        birthDate: response.data.birthDate ? new Date(response.data.birthDate) : null,
+        admitDate: response.data.admitDate ? new Date(response.data.admitDate) : null,
+        created_date: response.data.created_date
+          ? new Date(response.data.created_date)
+          : new Date(),
+        updated_date: response.data.updated_date
+          ? new Date(response.data.updated_date)
+          : new Date(),
+      }
+      console.log('📌 ดึงข้อมูลผู้ป่วยตาม ID:', patientData.value)
     } catch (err) {
-      console.error('Error fetching patient:', err)
+      console.error('❌ Error fetching patient:', err)
     }
   }
 
-  // ✅ สร้างผู้ป่วยใหม่ (Create)
+  // Create
   async function createPatient(newPatient: Patient) {
     try {
+      newPatient.created_date = new Date()
+      newPatient.updated_date = new Date()
       const response = await axios.post<Patient>(apiUrl, newPatient)
-      patients.value.push(response.data) // เพิ่มลงใน list ของผู้ป่วย
+      patients.value.push(response.data)
+      console.log('✅ เพิ่มผู้ป่วยสำเร็จ:', response.data)
     } catch (err) {
-      console.error('Error creating patient:', err)
+      console.error('❌ Error creating patient:', err)
     }
   }
 
-  // ✅ อัปเดตข้อมูลผู้ป่วย (Update)
-  async function updatePatient(updatedPatient: Patient) {
+  // Update
+  async function updatePatient(id: number, updatedFields: Partial<Patient>) {
     try {
-      await axios.put(`${apiUrl}/${updatedPatient.id}`, updatedPatient)
-      patientData.value = updatedPatient
+      console.log(`📌 Patching patient at: ${apiUrl}/${id}`, updatedFields)
+      const payload = { ...updatedFields, updated_date: new Date().toISOString() }
+      delete payload.created_date
 
-      // อัปเดตใน List ถ้ามีข้อมูลอยู่
-      const index = patients.value.findIndex((p) => p.id === updatedPatient.id)
-      if (index !== -1) {
-        patients.value[index] = updatedPatient
+      const response = await axios.patch(`${apiUrl}/${id}`, payload)
+
+      console.log('📌 Payload sent (without created_date):', payload)
+      const index = patients.value.findIndex((p) => p.id === id)
+      if (index === -1) {
+        console.warn(`⚠️ ไม่พบผู้ป่วยที่มี ID ${id}`)
+        return
       }
+      if (!patients.value[index]) {
+        console.warn(`⚠️ patients.value[${index}] เป็น undefined!`)
+        return
+      }
+
+      Object.assign(patients.value[index], payload)
+      console.log('✅ อัปเดตข้อมูลสำเร็จ:', response.data)
+      return response.data
     } catch (err) {
-      console.error('Error updating patient:', err)
+      console.error('❌ Error updating patient:', err)
     }
   }
 
-  // ✅ ลบข้อมูลผู้ป่วย (Delete)
+  // Delete
   async function deletePatient(id: number) {
     try {
       await axios.delete(`${apiUrl}/${id}`)
-      patientData.value = null // ล้างข้อมูลที่เลือก
-      patients.value = patients.value.filter((p) => p.id !== id) // ลบจาก List
+      patientData.value = null
+      patients.value = patients.value.filter((p) => p.id !== id)
+      console.log(`🗑️ ลบผู้ป่วย ID ${id} สำเร็จ`)
     } catch (err) {
-      console.error('Error deleting patient:', err)
+      console.error('❌ Error deleting patient:', err)
     }
   }
 
-  const patient = ref(<Patient>{
-    id: 4,
-    bedID: 1,
-    roomID: 1,
-    name: 'มีบุญ',
-    birthDate: new Date(1979, 5, 15),
-    status: 'stable',
-    telFam: '0811110000',
-    image: '/bedicon/outofbed.jpeg',
-    condition: 'ไม่อยู่บนเตียง',
-    sex: 'male',
-    remark: '',
-    oxygen: 84,
-    heartRate: 150,
-  })
+  // getLastID
+  async function getLastPatientId(): Promise<number> {
+    try {
+      await fetchAllPatients() // ✅ ดึงข้อมูลใหม่ก่อน เพื่อให้ได้ ID ล่าสุด
+      if (patients.value.length === 0) return 1 // ถ้าไม่มีผู้ป่วย ให้เริ่มจาก 1
 
-  //cal อายุเก็บเป็น Date
-  function calculateAge(birthDate: Date) {
+      const lastPatient = patients.value.reduce((max, p) => (p.id > max ? p.id : max), 0)
+      return lastPatient + 1 // ✅ +1 จาก ID สูงสุดที่มีในระบบ
+    } catch (error) {
+      console.error('❌ ไม่สามารถดึง ID ล่าสุดได้:', error)
+      return 1 // ถ้าเกิดข้อผิดพลาดให้เริ่มที่ 1
+    }
+  }
+
+  // createEmptyPatient
+  async function getEmptyPatient(): Promise<Patient> {
+    const newId = await getLastPatientId()
+    return {
+      id: newId,
+      bedID: null,
+      roomID: null,
+      departmentID: null,
+      name: '',
+      birthDate: new Date(),
+      admitDate: new Date(),
+      status: (Math.random() > 0.5 ? 1 : 0).toString() as '0' | '1',
+      telFam: '',
+      image: '',
+      condition: Math.floor(Math.random() * 5 + 1).toString() as '1' | '2' | '3' | '4' | '5',
+      sex: null,
+      remark: null,
+      oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
+      heartRate: Math.floor(Math.random() * (120 - 60 + 1)) + 60, //สุ่ม
+      created_date: new Date(),
+      updated_date: new Date(),
+    }
+  }
+  // calculateAge
+  function calculateAge(birthDate: Date | string | null): number {
+    if (!birthDate) return 0
+    const birth = new Date(birthDate)
+    if (isNaN(birth.getTime())) return 0
     const today = new Date()
-    let age = today.getFullYear() - birthDate.getFullYear()
-    const monthDiff = today.getMonth() - birthDate.getMonth()
-    const dayDiff = today.getDate() - birthDate.getDate()
+    let age = today.getFullYear() - birth.getFullYear()
 
-    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+    if (
+      today.getMonth() < birth.getMonth() ||
+      (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())
+    ) {
       age--
     }
-
     return age
   }
 
+  //  แปลงเพศ
+  function getSexLabel(sex: 'M' | 'F' | null): string {
+    if (sex === 'M') return 'ชาย'
+    if (sex === 'F') return 'หญิง'
+    return 'ไม่ระบุ' //
+  }
+
+  //  แปลงระดับอาการ
+  function getConditionLabel(condition: string, status: string): string {
+    if (status === '1') return 'ต้องการความช่วยเหลือ'
+
+    const conditions: Record<'1' | '2' | '3' | '4' | '5', string> = {
+      '1': 'ไม่อยู่บนเตียง',
+      '2': 'นั่งอยู่บนเตียง',
+      '3': 'นอนกลาง',
+      '4': 'นอนตะแคงซ้าย',
+      '5': 'นอนตะแคงขวา',
+    }
+
+    return conditions[condition as '1' | '2' | '3' | '4' | '5'] || 'ไม่ทราบสถานะ'
+  }
+
+  // แปลงสถานะ
+  function getStatusLabel(status: string): string {
+    return status === '0' ? 'Normal' : 'Critical'
+  }
+
+  // แปลงรูปอาการ
+  function getImageCondition(condition: string): string {
+    const conditionImages: Record<'1' | '2' | '3' | '4' | '5', string> = {
+      '1': '/bedicon/outofbed.jpeg',
+      '2': '/bedicon/sit.png',
+      '3': '/bedicon/center.png',
+      '4': '/bedicon/left.jpeg',
+      '5': '/bedicon/right.png',
+    }
+
+    return conditionImages[condition as '1' | '2' | '3' | '4' | '5'] || '/bedicon/outofbed.jpeg'
+  }
+
   return {
+    getImageCondition,
+    getStatusLabel,
+    getConditionLabel,
+    getSexLabel,
     patients,
-    patient,
     patientData,
     fetchAllPatients,
     fetchPatientById,
@@ -105,6 +200,8 @@ export const usePatientStore = defineStore('patientStore', () => {
     updatePatient,
     deletePatient,
     calculateAge,
+    getEmptyPatient,
+    getLastPatientId,
   }
 })
 
