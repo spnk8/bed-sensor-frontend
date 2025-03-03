@@ -22,7 +22,7 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
-    path: '/patientinfo-page',
+    path: '/patientinfo-page/:id',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
@@ -37,30 +37,19 @@ const routes: RouteRecordRaw[] = [
     path: '/patientform-page',
     component: () => import('layouts/MainLayout.vue'),
     children: [
-      { path: '', name: 'PatientsForm', component: () => import('pages/Patients/PatientForm.vue') },
+      {
+        path: '',
+        name: 'PatientsForm',
+        component: () => import('pages/Patients/PatientForm.vue'),
+      },
+      {
+        path: ':id',
+        name: 'EditPatient',
+        component: () => import('pages/Patients/PatientForm.vue'),
+      },
     ],
     meta: { requireAuth: true },
   },
-  // {
-  //   path: '/patientform-page',
-  //   component: () => import('layouts/MainLayout.vue'),
-  //   children: [
-  //     {
-  //       path: '',
-  //       name: 'PatientsForm',
-  //       component: () => import('pages/Patients/PatientForm.vue'),
-  //     },
-  //     {
-  //       path: 'edit/:id',
-  //       name: 'EditPatient',
-  //       component: () => import('pages/Patients/EditPatientForm.vue'),
-  //     },
-  //   ],
-  //   meta: { requireAuth: true },
-  // },
-
-  // Always leave this as last one,
-  // but you can also remove it
   {
     path: '/:catchAll(.*)*',
     component: () => import('pages/Permission/ErrorNotFound.vue'),

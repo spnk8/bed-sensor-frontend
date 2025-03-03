@@ -24,7 +24,7 @@
         <q-card class="q-pa-md" style="height: 275px">
           <q-card-section class="row items-center">
             <q-avatar size="100px" class="q-mr-md">
-              <img src="https://cdn.quasar.dev/img/avatar.png" />
+              <img :src="patient?.image || 'https://cdn.quasar.dev/img/avatar.png'" />
             </q-avatar>
             <div>
               <div class="text-h3">คุณ {{ patient?.name }}</div>
@@ -112,7 +112,7 @@
           </q-card-section>
           <q-card class="q-pa-md" style="height: 350px">
             <div class="text-subtitle1">%SpO2</div>
-            <div class="text-h5">99</div>
+            <div class="text-h5">{{ patient?.oxygen }}</div>
           </q-card>
         </div>
       </div>
@@ -129,17 +129,19 @@ import { useRoute, useRouter } from 'vue-router'
 const patientStore = usePatientStore()
 const route = useRoute()
 const patient = ref<Patient | null>(null)
-const birthDate = ref<Date>()
+const birthDate = ref<Date | null>(null)
 const router = useRouter()
 
-onMounted(async () => {
+onMounted(() => {
   console.log('hiee')
-  const Id = Number(route.params.id)
-  console.log(Id)
-  if (!patientStore.patients.length) {
-    await patientStore.fetchAllPatients()
+  const patientId = Number(route.params.id)
+  if (patientId) {
+    patientStore.fetchPatientById(patientId).catch((err) => {
+      console.error('Error fetching patient:', err)
+    })
+    patient.value = patientStore.patients.find((p) => p.id == patientId) || null
   }
-  patient.value = patientStore.patients.find((p) => p.id == Id) || null
+
   if (patient.value?.birthDate) {
     birthDate.value = new Date(patient.value.birthDate)
   }

@@ -11,20 +11,22 @@ export interface User {
 
 export interface Patient {
   id: number
-  bedID: number
-  roomID: number
-  departmentID: number
+  bedID: number | null
+  roomID: number | null
+  departmentID: number | null
   name: string
+  birthDate: Date | null
+  admitDate: Date | null
+  status: '0' | '1'
   telFam: string
   image: string
-  admitDate: Date
-  birthDate: Date
-  sex: string
-  remark: string
-  status: string
-  condition: string
+  condition: '1' | '2' | '3' | '4' | '5'
+  sex: 'F' | 'M' | null
+  remark: string | null
   oxygen: number
   heartRate: number
+  created_date: Date | null
+  updated_date: Date | null
 }
 
 export interface Role {
