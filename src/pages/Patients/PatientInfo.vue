@@ -98,11 +98,11 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute } from 'vue-router' // ✅ ใช้ useRoute
+import { useRoute } from 'vue-router'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { onMounted, computed } from 'vue'
 
-const route = useRoute()  // ✅ ใช้ useRoute() เพื่อดึงข้อมูลจาก URL 
+const route = useRoute()
 const patientStore = usePatientStore()
 
 onMounted(() => {

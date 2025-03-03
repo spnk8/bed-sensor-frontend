@@ -118,10 +118,10 @@ export const usePatientStore = defineStore('patientStore', () => {
       name: '',
       birthDate: new Date(),
       admitDate: new Date(),
-      status: Math.random() > 0.5 ? 1 : 0, //สุ่ม
+      status: (Math.random() > 0.5 ? 1 : 0).toString() as '0' | '1',
       telFam: '',
       image: '',
-      condition: Math.floor(Math.random() * 5 + 1) as 1 | 2 | 3 | 4 | 5, //สุ่ม
+      condition: Math.floor(Math.random() * 5 + 1).toString() as '1' | '2' | '3' | '4' | '5',
       sex: null,
       remark: null,
       oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
@@ -155,33 +155,36 @@ export const usePatientStore = defineStore('patientStore', () => {
   }
 
   //  แปลงระดับอาการ
-  function getConditionLabel(condition: number, status: number): string {
-    if (status === 1) return 'ต้องการความช่วยเหลือ'
-    const conditions: Record<number, string> = {
-      1: 'ไม่อยู่บนเตียง',
-      2: 'นั่งอยู่บนเตียง',
-      3: 'กลาง',
-      4: 'ซ้าย',
-      5: 'ขวา',
+  function getConditionLabel(condition: string, status: string): string {
+    if (status === '1') return 'ต้องการความช่วยเหลือ'
+
+    const conditions: Record<'1' | '2' | '3' | '4' | '5', string> = {
+      '1': 'ไม่อยู่บนเตียง',
+      '2': 'นั่งอยู่บนเตียง',
+      '3': 'กลาง',
+      '4': 'ซ้าย',
+      '5': 'ขวา',
     }
-    return conditions[condition] || 'ไม่ทราบสถานะ'
+
+    return conditions[condition as '1' | '2' | '3' | '4' | '5'] || 'ไม่ทราบสถานะ'
   }
 
   // แปลงสถานะ
-  function getStatusLabel(status: number): string {
-    return status === 0 ? 'Stable' : 'Critical'
+  function getStatusLabel(status: string): string {
+    return status === '0' ? 'Stable' : 'Critical'
   }
 
   // แปลงรูปอาการ
-  function getImageCondition(condition: number): string {
-    const conditionImages: Record<number, string> = {
-      1: '/bedicon/outofbed.jpeg',
-      2: '/bedicon/sit.png',
-      3: '/bedicon/center.png',
-      4: '/bedicon/left.png',
-      5: '/bedicon/right.png',
+  function getImageCondition(condition: string): string {
+    const conditionImages: Record<'1' | '2' | '3' | '4' | '5', string> = {
+      '1': '/bedicon/outofbed.jpeg',
+      '2': '/bedicon/sit.png',
+      '3': '/bedicon/center.png',
+      '4': '/bedicon/left.jpeg',
+      '5': '/bedicon/right.png',
     }
-    return conditionImages[condition] || '/outofbed/default.png'
+
+    return conditionImages[condition as '1' | '2' | '3' | '4' | '5'] || '/bedicon/outofbed.jpeg'
   }
 
   return {
