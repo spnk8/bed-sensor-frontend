@@ -142,8 +142,6 @@ onMounted(async () => {
   patient.value = patientStore.patients.find((p) => p.id == Id) || null
   if (patient.value?.birthDate) {
     birthDate.value = new Date(patient.value.birthDate)
-  } else {
-    return
   }
 })
 
