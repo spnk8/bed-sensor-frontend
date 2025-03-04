@@ -118,11 +118,13 @@ import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useRoute, useRouter } from 'vue-router'
 import { computed, onMounted } from 'vue'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
+import { useWebSocket } from 'src/composables/useWebSocket'
 
 const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
 const route = useRoute()
 const router = useRouter()
+const { patientVitals } = useWebSocket()
 
 onMounted(async () => {
   await patientStore.fetchPatientById(Number(route.params.id))
@@ -132,9 +134,16 @@ onMounted(async () => {
 const patientInfo = computed(() => {
   const patient = patientStore.patientData
   if (!patient) return null
+  const liveVitals = patientVitals.value.find(p => p.id === patient.id) ?? {
+    heartRate: patient.heartRate,
+    oxygen: patient.oxygen,
+  }
+
 
   return {
     ...patient,
+    heartRate: liveVitals.heartRate ?? patient.heartRate,
+    oxygen: liveVitals.oxygen ?? patient.oxygen,
     conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
     conditionImage: patientStore.getImageCondition(patient.condition),
     statusLabel: patientStore.getStatusLabel(patient.status),

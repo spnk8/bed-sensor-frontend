@@ -97,11 +97,13 @@ import { onMounted, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
+import { useWebSocket } from 'src/composables/useWebSocket'
 
 const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
 const router = useRouter()
 const search = ref('')
+const { patientVitals } = useWebSocket()
 
 onMounted(async () => {
   await patientStore.fetchAllPatients()
@@ -109,17 +111,25 @@ onMounted(async () => {
 
 
 const displayedPatients = computed(() => {
-  return patientStore.patients.map(patient => ({
-    ...patient,
-    conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
-    conditionImage: patientStore.getImageCondition(patient.condition),
-    statusLabel: patientStore.getStatusLabel(patient.status),
-    sexLabel: patientStore.getSexLabel(patient.sex),
-    age: patientStore.calculateAge(patient.birthDate)
-  }))
+  return patientStore.patients.map(patient => {
+    const liveVitals = patientVitals.value.find(p => p.id === patient.id) ?? {
+      heartRate: patient.heartRate,
+      oxygen: patient.oxygen,
+      condition: patient.condition,
+    }
+
+    return {
+      ...patient,
+      heartRate: liveVitals.heartRate,
+      oxygen: liveVitals.oxygen,
+      conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
+      conditionImage: patientStore.getImageCondition(patient.condition),
+      statusLabel: patientStore.getStatusLabel(patient.status),
+      sexLabel: patientStore.getSexLabel(patient.sex),
+      age: patientStore.calculateAge(patient.birthDate)
+    }
+  })
 })
-
-
 
 //ไปหน้าเพิ่ม
 const goToPatientForm = () => router.push('/patientform-page')
