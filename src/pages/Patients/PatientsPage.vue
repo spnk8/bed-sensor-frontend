@@ -2,21 +2,41 @@
   <q-page padding>
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center">
-        <q-icon name="info" class="text-h5 q-mr-sm" style="display: inline-block; vertical-align: middle" />
-        <h4 class="q-mb-none text-h5" style="display: inline-block; vertical-align: middle; line-height: 1">
-          ข้อมูลผู้ป่วย
-        </h4>
+        <div>
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
+        </div>
+        <q-toolbar-title style="vertical-align: middle"> ข้อมูลผู้ป่วย </q-toolbar-title>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input outlined dense v-model="search" placeholder="กรอกรหัสผู้ป่วย" class="q-mx-md" style="max-width: 250px">
+      <q-input
+        outlined
+        dense
+        v-model="search"
+        placeholder="กรอกรหัสผู้ป่วย"
+        class="q-mx-md"
+        style="max-width: 250px"
+      >
         <template v-slot:append>
           <q-icon name="search" />
         </template>
       </q-input>
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn @click="goToPatientForm" color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
+        <q-btn
+          @click="goToPatientForm"
+          color="primary"
+          label="เพิ่มผู้ป่วย"
+          icon="add"
+          class="q-mr-sm"
+        />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
             <q-item clickable v-close-popup>
@@ -107,19 +127,16 @@ onMounted(async () => {
   await patientStore.fetchAllPatients()
 })
 
-
 const displayedPatients = computed(() => {
-  return patientStore.patients.map(patient => ({
+  return patientStore.patients.map((patient) => ({
     ...patient,
     conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
     conditionImage: patientStore.getImageCondition(patient.condition),
     statusLabel: patientStore.getStatusLabel(patient.status),
     sexLabel: patientStore.getSexLabel(patient.sex),
-    age: patientStore.calculateAge(patient.birthDate)
+    age: patientStore.calculateAge(patient.birthDate),
   }))
 })
-
-
 
 //ไปหน้าเพิ่ม
 const goToPatientForm = () => router.push('/patientform-page')
@@ -136,7 +153,6 @@ const confirmDelete = async (id: number) => {
     await router.push('/patients-page')
   }
 }
-
 </script>
 
 <style scoped>
