@@ -228,8 +228,8 @@ export default {
       await router.push('/patients-page')
     }
 
-    const cancelForm = async () => {
-      await router.push('/patients-page')
+    const cancelForm = () => {
+      router.go(-1)
     }
 
     return {

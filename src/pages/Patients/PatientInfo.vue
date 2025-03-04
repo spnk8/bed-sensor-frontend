@@ -36,7 +36,7 @@
                 {{ patientStore.calculateAge(birthDate) }} ปี
               </div>
               <div class="text-h5">
-                หมายเหตุ: {{ patient?.remark }} | เบอร์ญาติ:
+                หมายเหตุ: {{ patient?.remark ?? '' }} | เบอร์ญาติ:
                 {{ patient?.telFam }}
               </div>
             </div>
