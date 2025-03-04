@@ -2,41 +2,21 @@
   <q-page padding>
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center">
-        <q-icon
-          name="info"
-          class="text-h5 q-mr-sm"
-          style="display: inline-block; vertical-align: middle"
-        />
-        <h4
-          class="q-mb-none text-h5"
-          style="display: inline-block; vertical-align: middle; line-height: 1"
-        >
+        <q-icon name="info" class="text-h5 q-mr-sm" style="display: inline-block; vertical-align: middle" />
+        <h4 class="q-mb-none text-h5" style="display: inline-block; vertical-align: middle; line-height: 1">
           ข้อมูลผู้ป่วย
         </h4>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input
-        outlined
-        dense
-        v-model="search"
-        placeholder="กรอกรหัสผู้ป่วย"
-        class="q-mx-md"
-        style="max-width: 250px"
-      >
+      <q-input outlined dense v-model="search" placeholder="กรอกรหัสผู้ป่วย" class="q-mx-md" style="max-width: 250px">
         <template v-slot:append>
           <q-icon name="search" />
         </template>
       </q-input>
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn
-          @click="goToPatientForm"
-          color="primary"
-          label="เพิ่มผู้ป่วย"
-          icon="add"
-          class="q-mr-sm"
-        />
+        <q-btn @click="goToPatientForm" color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
             <q-item clickable v-close-popup>
@@ -62,7 +42,7 @@
           <!-- Header -->
           <div class="header-section row items-center q-pa-sm bg-dark text-white border-bottom">
             <div class="col">เตียง {{ patient.bedID }} - {{ patient.name }}</div>
-            <q-icon v-if="patient.status === 'Critical'" name="error" color="red" size="sm" />
+            <q-icon v-if="patient.statusLabel === 'Critical'" name="error" color="red" size="sm" />
             <q-space />
             <q-btn dense round flat icon="more_vert">
               <q-menu>
@@ -113,83 +93,50 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-// router patientId เพื่อเปิด edit ฟอร์ม
-// const editData = (patientId: string) => {
-//   router.push(`/patientform-page/edit/${patientId}`)
-// }
-const patientStore = usePatientStore()
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
+
 const dialogStore = useDialogStore()
+const patientStore = usePatientStore()
+const router = useRouter()
+const search = ref('')
 
-async function confirmDelete(patientId: number) {
-  const isConfirmed = await dialogStore.openDialog('คุณต้องการลบรายการที่เลือกใช่หรือไม่?')
-
-  if (isConfirmed) {
-    try {
-      await patientStore.deletePatient(patientId) // ลบผู้ป่วยที่เลือก
-      console.log(`ลบข้อมูลผู้ป่วย ID: ${patientId} สำเร็จ`)
-    } catch (error) {
-      console.error(`เกิดข้อผิดพลาดในการลบข้อมูลผู้ป่วย ID: ${patientId}`, error)
-    }
-  } else {
-    console.log('ยกเลิกการลบ')
-  }
-}
-
-onMounted(() => {
-  patientStore.fetchAllPatients().catch((error) => {
-    console.error('Error fetching patients:', error)
-  })
+onMounted(async () => {
+  await patientStore.fetchAllPatients()
 })
 
-const router = useRouter()
 
-const displayedPatients = computed(() =>
-  patientStore.patients.map((patient) => ({
-    id: patient.id,
-    bedID: patient.bedID,
-    name: patient.name,
-    status: patientStore.getStatusLabel(patient.status),
+const displayedPatients = computed(() => {
+  return patientStore.patients.map(patient => ({
+    ...patient,
     conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
     conditionImage: patientStore.getImageCondition(patient.condition),
-    oxygen: patient.oxygen,
-    heartRate: patient.heartRate,
-  })),
-)
+    statusLabel: patientStore.getStatusLabel(patient.status),
+    sexLabel: patientStore.getSexLabel(patient.sex),
+    age: patientStore.calculateAge(patient.birthDate)
+  }))
+})
 
-const goToPatientForm = async () => {
-  try {
-    await router.push('/patientform-page')
-  } catch (error) {
-    console.error('Navigation error:', error)
-  }
-}
-const viewDetails = async (id: number) => {
-  try {
-    console.log(id)
-    await router.push(`/patientinfo-page/${id}`) // ส่ง `id` ไปยัง URL
-  } catch (error) {
-    console.log('hi')
-    console.error('Navigation error:', error)
-  }
-}
 
-const editData = async (id: number) => {
-  try {
-    await router.push(`/patientform-page/${id}`)
-  } catch (error) {
-    console.error('Navigation error:', error)
+
+//ไปหน้าเพิ่ม
+const goToPatientForm = () => router.push('/patientform-page')
+//ไปหน้า Details
+const viewDetails = (id: number) => router.push(`/patientinfo-page/${id}`)
+//ไปหน้า แก้ไข
+const editData = (id: number) => router.push(`/patientform-page/${id}`)
+//ไปหน้า ลบ
+const confirmDelete = async (id: number) => {
+  const isConfirmed = await dialogStore.openDialog('คุณต้องการลบข้อมูลนี้ใช่หรือไม่?')
+
+  if (isConfirmed) {
+    await patientStore.deletePatient(id)
+    await router.push('/patients-page')
   }
 }
 
-// const deleteData = () => {
-//   console.log('ลบข้อมูล')
-// }
-
-const search = ref('')
 </script>
 
 <style scoped>
