@@ -1,162 +1,210 @@
 <template>
   <q-page padding>
-    <h5 class="text-h5">{{ isEditMode ? "แก้ไขข้อมูลผู้ป่วย" : "เพิ่มข้อมูลผู้ป่วย" }}</h5>
+    <h3 class="text-h5" style="font-size: x-large">ข้อมูลผู้ป่วย</h3>
     <q-separator class="q-mb-md" />
 
-    <q-form @submit="submitForm">
+    <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
-        <div class="col-8" v-if="patientData">
-          <q-input filled v-model="patientData.name" label="ชื่อ" class="q-mb-md" />
+        <!-- ส่วนข้อมูลผู้ป่วย -->
+        <div class="col-7">
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; justify-content: left; align-items: center">
+              <label style="font-size: large">ชื่อ</label>
+            </div>
+            <div class="col-6">
+              <q-input filled v-if="patientFormData" v-model="patientFormData.name" lazy-rules
+                :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']" dense />
+            </div>
+          </div>
 
-          <q-field label="เพศโดยกำเนิด" class="q-mb-md">
-            <q-option-group v-model="patientData.sex"
-              :options="[{ label: 'หญิง', value: 'F' }, { label: 'ชาย', value: 'M' }]" type="radio" size="lg" inline />
-          </q-field>
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">เพศโดยกำเนิด</label>
+            </div>
+            <div class="col-8">
+              <q-option-group :error="!!sexError" :error-message="sexError" v-model="sexModel" :options="[
+                { label: 'หญิง', value: 'F' },
+                { label: 'ชาย', value: 'M' },
+              ]" type="radio" size="lg" inline />
+            </div>
+          </div>
 
-          <q-input filled v-model="birthDateModel" label="วันเดือนปีเกิด" type="date" class="q-mb-md" />
-          <q-select filled v-model="patientData.departmentID" label="แผนก" :options="department" option-value="value"
-            option-label="label" emit-value map-options class="q-mb-md" />
-          <q-input filled v-model="patientData.roomID" label="เลขห้อง" class="q-mb-md" />
-          <q-input filled v-model="patientData.bedID" label="เลขเตียง" class="q-mb-md" />
-          <q-input filled v-model="patientData.telFam" label="เบอร์ติดต่อญาติ" class="q-mb-md" />
-          <q-input filled v-model="patientData.remark" label="หมายเหตุ (ถ้ามี)" class="q-mb-md" />
-          <q-input filled v-model="admitDateModel" label="วันที่เข้ารักษา" type="date" class="q-mb-md" />
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">วันเดือนปีเกิด</label>
+            </div>
+            <div class="col-6">
+              <q-input filled v-model="birthDateModel" type="date" dense />
+            </div>
+          </div>
+
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">แผนก</label>
+            </div>
+            <div class="col-6">
+              <q-select filled v-model="departmentModel" label="แผนก" :options="[
+                { label: 'อายุรกรรม', value: 1 },
+                { label: 'ศัลยกรรม', value: 2 },
+                { label: 'กุมารเวชศาสตร์', value: 3 },
+                { label: 'สูตินรีเวช', value: 4 },
+              ]" option-value="value" option-label="label" emit-value map-options class="q-mb-md"
+                :error="!!departmentError" :error-message="departmentError" />
+            </div>
+          </div>
+
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">เลขห้อง</label>
+            </div>
+            <div class="col-6">
+              <q-input filled v-if="patientFormData" lazy-rules :rules="[(val) => !!val || 'กรุณาใส่เลขห้อง']"
+                v-model="patientFormData.roomID" dense />
+            </div>
+          </div>
+
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">เลขเตียง</label>
+            </div>
+            <div class="col-6">
+              <q-input filled v-if="patientFormData" lazy-rules :rules="[(val) => !!val || 'กรุณาใส่เลขเตียง']"
+                v-model="patientFormData.bedID" dense />
+            </div>
+          </div>
+
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">วันที่เข้ารักษา</label>
+            </div>
+            <div class="col-6">
+              <q-input filled v-model="admitDateModel" type="date" dense />
+            </div>
+          </div>
         </div>
 
-        <div class="col-4 flex flex-center">
-          <q-card bordered class="q-pa-md">
-            <q-uploader url="https://example.com/upload" label="อัพโหลดรูปภาพ" accept=".jpg, .png" />
-          </q-card>
+        <!-- ส่วนอัปโหลดรูป -->
+        <div class="col-2 flex flex-left">
+          <div class="col-2 flex flex-right">
+            <q-card bordered class="q-pa-md">
+              <q-uploader url="https://example.com/upload" label="อัพโหลดรูปภาพ" accept=".jpg, .png" />
+            </q-card>
+          </div>
+
+          <!-- หมายเหตุ textarea -->
+
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md flex flex-left"
+              style="display: flex; justify-content: left; align-items: center">
+              <label style="font-size: large">หมายเหตุ (ถ้ามี)</label>
+            </div>
+            <div class="col-12">
+              <q-input filled v-if="patientFormData" v-model="patientFormData.remark" type="textarea" dense />
+            </div>
+          </div>
         </div>
       </div>
 
+      <!-- ปุ่มกด -->
       <div class="row justify-end q-mt-md">
-        <q-btn :label="isEditMode ? 'อัปเดตข้อมูล' : 'บันทึก'" type="submit" color="primary" class="q-mr-sm" />
-        <q-btn label="ยกเลิก" @click="cancelForm" color="grey" flat />
+        <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
+        <q-btn label="ยกเลิก" @click="router.go(-1)" color="grey" flat />
       </div>
     </q-form>
   </q-page>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useRouter, useRoute } from 'vue-router'
-import { ref, onMounted, computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { type Patient } from 'src/models'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
-export default {
-  setup() {
-    const patientStore = usePatientStore()
-    const router = useRouter()
-    const route = useRoute()
-    const isEditMode = computed(() => !!route.params.id)
+const patientStore = usePatientStore()
+const dialogStore = useDialogStore()
+const router = useRouter()
+const route = useRoute()
+const isEditMode = computed(() => !!route.params.id)
 
-    const department = ref([
-      { label: 'อายุรกรรม', value: 1 },
-      { label: 'ศัลยกรรม', value: 2 },
-      { label: 'กุมารเวชศาสตร์', value: 3 },
-      { label: 'สูตินรีเวช', value: 4 },
-    ])
+const sexError = ref('')
 
-    const patientData = ref<Patient | null>(null)
+const departmentError = ref('')
 
+//ref model
+const patientFormData = ref<Patient | null>(null)
 
-    //formatDate
-    function formatDate(date?: Date | null): string {
-      if (!date) return '';
+//load data Edit Mode or Create Mode
+onMounted(async () => {
+  if (isEditMode.value) {
+    const patientId = Number(route.params.id)
+    await patientStore.fetchPatientById(patientId)
 
-      const parsedDate = new Date(date);
-      if (isNaN(parsedDate.getTime())) return '';
-
-      return parsedDate.toISOString().slice(0, 10);
+    if (patientStore.patientData) {
+      patientFormData.value = { ...patientStore.patientData }
     }
+  } else {
+    patientFormData.value = await patientStore.getEmptyPatient()
+  }
+})
 
-
-
-    const birthDateModel = computed({
-      get: () => formatDate(patientData.value?.birthDate) || '',
-      set: (value) => {
-        if (patientData.value) {
-          patientData.value.birthDate = value ? new Date(value) : new Date();
-        }
-      }
-    });
-
-    const admitDateModel = computed({
-      get: () => formatDate(patientData.value?.admitDate) || '',
-      set: (value) => {
-        if (patientData.value) {
-          patientData.value.admitDate = value ? new Date(value) : new Date();
-        }
-      }
-    });
-
-    // check Edit or Create
-    onMounted(async () => {
-      if (isEditMode.value) {
-        await patientStore.fetchPatientById(Number(route.params.id))
-        patientData.value = patientStore.patientData ? { ...patientStore.patientData } : await patientStore.getEmptyPatient()
-      } else {
-        patientData.value = await patientStore.getEmptyPatient()
-      }
-    });
-
-    const submitForm = async () => {
-      if (!patientData.value) {
-        console.error('❌ patientData.value เป็น null หรือ undefined!');
-        return;
-      }
-
-
-      const newId = isEditMode.value ? patientData.value.id : await patientStore.getLastPatientId();
-
-
-      const payload: Patient = {
-        id: newId,
-        name: patientData.value.name || '',
-        sex: patientData.value.sex ?? null,
-        birthDate: birthDateModel.value ? new Date(birthDateModel.value) : new Date(),
-        admitDate: admitDateModel.value ? new Date(admitDateModel.value) : new Date(),
-        departmentID: patientData.value.departmentID ?? null,
-        roomID: patientData.value.roomID ?? null,
-        bedID: patientData.value.bedID ?? null,
-        telFam: patientData.value.telFam || '',
-        remark: patientData.value.remark ?? null,
-        condition: patientData.value.condition ?? 1,
-        oxygen: patientData.value.oxygen ?? 90,
-        heartRate: patientData.value.heartRate ?? 70,
-        status: patientData.value.status ?? 0,
-        image: patientData.value.image || '',
-        created_date: new Date(),
-        updated_date: new Date(),
-      };
-
-      if (isEditMode.value) {
-        await patientStore.updatePatient(payload.id, payload);
-      } else {
-        await patientStore.createPatient(payload);
-      }
-
-      await router.push('/patients-page');
-    };
-
-
-
-
-
-    const cancelForm = async () => {
-      await router.push('/patients-page');
-    };
-
-    return {
-      patientData,
-      birthDateModel,
-      admitDateModel,
-      submitForm,
-      cancelForm,
-      department,
-      isEditMode
-    };
+const sexModel = computed({
+  get: () => patientFormData.value?.sex ?? null,
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.sex = value
+    }
   },
+})
+
+const departmentModel = computed({
+  get: () => patientFormData.value?.departmentID ?? null,
+  set: (value: number | null) => {
+    if (patientFormData.value) {
+      patientFormData.value.departmentID = value
+    }
+  },
+})
+
+//เปลี่ยนค่า Date => String => Date
+const birthDateModel = computed({
+  get: () =>
+    patientFormData.value?.birthDate
+      ? new Date(patientFormData.value.birthDate).toISOString().split('T')[0]
+      : '',
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.birthDate = value ? new Date(value) : null
+    }
+  },
+})
+
+const admitDateModel = computed({
+  get: () =>
+    patientFormData.value?.admitDate
+      ? new Date(patientFormData.value.admitDate).toISOString().split('T')[0]
+      : '',
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.admitDate = value ? new Date(value) : null
+    }
+  },
+})
+
+const submitForm = async () => {
+  if (!patientFormData.value) return
+
+  try {
+    if (isEditMode.value) {
+      await patientStore.updatePatient(patientFormData.value.id, patientFormData.value)
+    } else {
+      await patientStore.createPatient(patientFormData.value)
+    }
+    router.go(-1)
+    await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm')
+  } catch (error) {
+    console.error('Error submitting form:', error)
+  }
 }
+
 </script>

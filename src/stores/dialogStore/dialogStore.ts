@@ -4,10 +4,12 @@ import { ref } from 'vue'
 export const useDialogStore = defineStore('dialog', () => {
   const showDialog = ref(false)
   const dialogMessage = ref('')
-  let resolvePromise: (value: boolean) => void
+  const dialogMode = ref<'confirm' | 'confirm-cancel'>('confirm')
+  let resolvePromise: ((value: boolean) => void) | null = null
 
-  function openDialog(message: string) {
+  function openDialog(message: string, mode: 'confirm' | 'confirm-cancel' = 'confirm') {
     dialogMessage.value = message
+    dialogMode.value = mode
     showDialog.value = true
     return new Promise<boolean>((resolve) => {
       resolvePromise = resolve
@@ -15,14 +17,20 @@ export const useDialogStore = defineStore('dialog', () => {
   }
 
   function confirm() {
+    if (resolvePromise) {
+      resolvePromise(true)
+      resolvePromise = null
+    }
     showDialog.value = false
-    resolvePromise(true)
   }
 
   function cancel() {
+    if (resolvePromise) {
+      resolvePromise(false)
+      resolvePromise = null
+    }
     showDialog.value = false
-    resolvePromise(false)
   }
 
-  return { showDialog, dialogMessage, openDialog, confirm, cancel }
+  return { showDialog, dialogMessage, dialogMode, openDialog, confirm, cancel }
 })

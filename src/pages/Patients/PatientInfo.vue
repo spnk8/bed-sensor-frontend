@@ -7,14 +7,13 @@
       <!-- Info -->
       <div class="col-9">
         <q-card-section class="bg-dark text-white q-pa-sm row justify-between">
-          <strong class="center">ข้อมูลผู้ป่วย</strong
-          ><q-btn dense round flat icon="more_vert" size="sm">
+          <strong class="center">ข้อมูลผู้ป่วย</strong><q-btn dense round flat icon="more_vert" size="sm">
             <q-menu>
               <q-list style="min-width: 150px">
-                <q-item clickable v-close-popup>
+                <q-item clickable v-close-popup @click="patientInfo && editData(patientInfo.id)">
                   <q-item-section>แก้ไขข้อมูล</q-item-section>
                 </q-item>
-                <q-item clickable v-close-popup>
+                <q-item clickable v-close-popup @click="patientInfo && confirmDelete(patientInfo.id)">
                   <q-item-section>ลบข้อมูล</q-item-section>
                 </q-item>
               </q-list>
@@ -24,20 +23,20 @@
         <q-card class="q-pa-md" style="height: 275px">
           <q-card-section class="row items-center">
             <q-avatar size="100px" class="q-mr-md">
-              <img :src="patient?.image || 'https://cdn.quasar.dev/img/avatar.png'" />
+              <img :src="patientInfo?.image || 'https://cdn.quasar.dev/img/avatar.png'" />
             </q-avatar>
             <div>
-              <div class="text-h3">คุณ {{ patient?.name }}</div>
-              <div class="text-h5">หมายเลขประจำตัว {{ patient?.id }}</div>
+              <div class="text-h3">คุณ {{ patientInfo?.name }}</div>
+              <div class="text-h5">หมายเลขประจำตัว {{ patientInfo?.id }}</div>
               <div class="text-h5">
-                เพศ: <span v-if="patient?.sex === 'F'">หญิง</span>
-                <span v-else-if="patient?.sex === 'M'">ชาย</span>
+                เพศ: <span v-if="patientInfo?.sex === 'F'">หญิง</span>
+                <span v-else-if="patientInfo?.sex === 'M'">ชาย</span>
                 | อายุ:
-                {{ patientStore.calculateAge(birthDate) }} ปี
+                {{ patientInfo?.age }} ปี
               </div>
               <div class="text-h5">
-                หมายเหตุ: {{ patient?.remark }} | เบอร์ญาติ:
-                {{ patient?.telFam }}
+                หมายเหตุ: {{ patientInfo?.remark ?? '' }} | เบอร์ญาติ:
+                {{ patientInfo?.telFam }}
               </div>
             </div>
           </q-card-section>
@@ -52,17 +51,14 @@
         <q-card class="q-pa-md flex flex-center" style="height: 275px">
           <q-card-section>
             <div class="text-h3 q-ml-sm">
-              {{ patient?.heartRate }} bpm<q-icon name="favorite" color="red" size="xl" />
+              {{ patientInfo?.heartRate }} bpm<q-icon name="favorite" color="red" size="xl" />
             </div>
           </q-card-section>
         </q-card>
       </div>
     </div>
 
-    <div
-      class="row q-col-gutter-md q-pa-md"
-      style="max-width: 100%; height: 300px; margin-top: 30px"
-    >
+    <div class="row q-col-gutter-md q-pa-md" style="max-width: 100%; height: 300px; margin-top: 30px">
       <!-- Position -->
       <div class="col-4">
         <q-card-section class="bg-dark text-white q-pa-sm">
@@ -70,7 +66,7 @@
         </q-card-section>
         <q-card class="q-pa-md" style="height: 350px">
           <q-icon name="hotel" size="xl" />
-          <div class="text-subtitle1">{{ positionPatient }}</div>
+          <div class="text-subtitle1">{{ patientInfo?.conditionLabel }}</div>
         </q-card>
       </div>
 
@@ -81,13 +77,10 @@
             <strong class="center">Status</strong>
           </q-card-section>
           <q-card class="q-pa-md flex flex-center" style="height: 150px">
-            <q-icon
-              :name="patient?.status === '1' ? 'error' : 'check_circle'"
-              :color="patient?.status === '1' ? 'red' : 'green'"
-              size="xl"
-            ></q-icon>
+            <q-icon :name="patientInfo?.status === '1' ? 'error' : 'check_circle'"
+              :color="patientInfo?.status === '1' ? 'red' : 'green'" size="xl"></q-icon>
             <div class="text-h3">
-              {{ patient?.status === '1' ? 'Critical' : 'Normal' }}
+              {{ patientInfo?.status === '1' ? 'Critical' : 'Normal' }}
             </div>
           </q-card>
         </div>
@@ -99,7 +92,7 @@
           </q-card-section>
           <q-card class="q-pa-md" style="height: 150px">
             <div class="text-subtitle1">%SpO2</div>
-            <div class="text-h3">{{ patient?.oxygen }}</div>
+            <div class="text-h3">{{ patientInfo?.oxygen }}</div>
           </q-card>
         </div>
       </div>
@@ -112,7 +105,7 @@
           </q-card-section>
           <q-card class="q-pa-md" style="height: 350px">
             <div class="text-subtitle1">%SpO2</div>
-            <div class="text-h5">{{ patient?.oxygen }}</div>
+            <div class="text-h5">{{ patientInfo?.oxygen }}</div>
           </q-card>
         </div>
       </div>
@@ -121,49 +114,59 @@
 </template>
 
 <script setup lang="ts">
-import { type Patient } from 'src/models'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
+import { useWebSocket } from 'src/composables/useWebSocket'
 
+const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
 const route = useRoute()
-const patient = ref<Patient | null>(null)
-const birthDate = ref<Date | null>(null)
 const router = useRouter()
+const { patientVitals } = useWebSocket()
 
-onMounted(() => {
-  console.log('hiee')
-  const patientId = Number(route.params.id)
-  if (patientId) {
-    patientStore.fetchPatientById(patientId).catch((err) => {
-      console.error('Error fetching patient:', err)
-    })
-    patient.value = patientStore.patients.find((p) => p.id == patientId) || null
+onMounted(async () => {
+  await patientStore.fetchPatientById(Number(route.params.id))
+})
+
+
+const patientInfo = computed(() => {
+  const patient = patientStore.patientData
+  if (!patient) return null
+  const liveVitals = patientVitals.value.find(p => p.id === patient.id) ?? {
+    heartRate: patient.heartRate,
+    oxygen: patient.oxygen,
   }
 
-  if (patient.value?.birthDate) {
-    birthDate.value = new Date(patient.value.birthDate)
+
+  return {
+    ...patient,
+    heartRate: liveVitals.heartRate ?? patient.heartRate,
+    oxygen: liveVitals.oxygen ?? patient.oxygen,
+    conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
+    conditionImage: patientStore.getImageCondition(patient.condition),
+    statusLabel: patientStore.getStatusLabel(patient.status),
+    sexLabel: patientStore.getSexLabel(patient.sex),
+    age: patientStore.calculateAge(patient.birthDate),
   }
 })
 
-const positionPatient = computed(() => {
-  switch (patient.value?.condition) {
-    case '1':
-      return 'ไม่อยู่เตียง'
-    case '2':
-      return 'นั่งอยู่เตียง'
-    case '3':
-      return 'นอนตรงกลาง'
-    case '4':
-      return 'นอนตะแคงซ้าย'
-    case '5':
-      return 'นอนตะแคงขวา'
-    default:
-      return 'ไม่ทราบสถานะ'
+//ไปหน้าแก้ไข
+const editData = (id: number) => router.push(`/patientform-page/${id}`)
+
+//ลบข้อมูล
+const confirmDelete = async (id: number) => {
+  const isConfirmed = await dialogStore.openDialog('คุณต้องการลบข้อมูลนี้ใช่หรือไม่?', 'confirm-cancel')
+
+  if (isConfirmed) {
+    await patientStore.deletePatient(id)
+    router.go(-1)
   }
-})
+}
+
 </script>
+
 
 <style scoped>
 .patient-container {
