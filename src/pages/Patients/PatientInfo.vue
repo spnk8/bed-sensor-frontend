@@ -157,7 +157,7 @@ const editData = (id: number) => router.push(`/patientform-page/${id}`)
 
 //ลบข้อมูล
 const confirmDelete = async (id: number) => {
-  const isConfirmed = await dialogStore.openDialog('คุณต้องการลบข้อมูลนี้ใช่หรือไม่?')
+  const isConfirmed = await dialogStore.openDialog('คุณต้องการลบข้อมูลนี้ใช่หรือไม่?', 'confirm-cancel')
 
   if (isConfirmed) {
     await patientStore.deletePatient(id)

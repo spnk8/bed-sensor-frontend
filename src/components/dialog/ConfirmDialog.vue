@@ -5,7 +5,8 @@
         <p class="dialog-message">{{ dialogStore.dialogMessage }}</p>
         <div class="dialog-actions">
           <button class="confirm-btn" @click="dialogStore.confirm">ยืนยัน</button>
-          <button class="cancel-btn" @click="dialogStore.cancel">ยกเลิก</button>
+          <button v-if="dialogStore.dialogMode === 'confirm-cancel'" class="cancel-btn"
+            @click="dialogStore.cancel">ยกเลิก</button>
         </div>
       </div>
     </div>
@@ -19,7 +20,6 @@ const dialogStore = useDialogStore()
 </script>
 
 <style scoped>
-/* สไตล์พื้นหลังมืด */
 .dialog-overlay {
   position: fixed;
   top: 0;
@@ -33,7 +33,6 @@ const dialogStore = useDialogStore()
   z-index: 1000;
 }
 
-/* กล่อง Dialog */
 .dialog-box {
   background: white;
   padding: 20px;
@@ -43,14 +42,12 @@ const dialogStore = useDialogStore()
   min-width: 300px;
 }
 
-/* ข้อความใน Dialog */
 .dialog-message {
   margin-bottom: 15px;
   font-size: 16px;
   font-weight: bold;
 }
 
-/* ปุ่มกด */
 .dialog-actions {
   display: flex;
   justify-content: space-around;

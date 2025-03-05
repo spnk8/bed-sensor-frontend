@@ -8,21 +8,12 @@
         <!-- ส่วนข้อมูลผู้ป่วย -->
         <div class="col-7">
           <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
+            <div class="col-2 text-left q-pr-md" style="display: flex; justify-content: left; align-items: center">
               <label style="font-size: large">ชื่อ</label>
             </div>
             <div class="col-6">
-              <q-input
-                filled
-                v-if="patientFormData"
-                v-model="patientFormData.name"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']"
-                dense
-              />
+              <q-input filled v-if="patientFormData" v-model="patientFormData.name" lazy-rules
+                :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']" dense />
             </div>
           </div>
 
@@ -31,18 +22,10 @@
               <label style="font-size: large">เพศโดยกำเนิด</label>
             </div>
             <div class="col-8">
-              <q-option-group
-                :error="!!sexError"
-                :error-message="sexError"
-                v-model="sexModel"
-                :options="[
-                  { label: 'หญิง', value: 'F' },
-                  { label: 'ชาย', value: 'M' },
-                ]"
-                type="radio"
-                size="lg"
-                inline
-              />
+              <q-option-group :error="!!sexError" :error-message="sexError" v-model="sexModel" :options="[
+                { label: 'หญิง', value: 'F' },
+                { label: 'ชาย', value: 'M' },
+              ]" type="radio" size="lg" inline />
             </div>
           </div>
 
@@ -60,24 +43,13 @@
               <label style="font-size: large">แผนก</label>
             </div>
             <div class="col-6">
-              <q-select
-                filled
-                v-model="departmentModel"
-                label="แผนก"
-                :options="[
-                  { label: 'อายุรกรรม', value: 1 },
-                  { label: 'ศัลยกรรม', value: 2 },
-                  { label: 'กุมารเวชศาสตร์', value: 3 },
-                  { label: 'สูตินรีเวช', value: 4 },
-                ]"
-                option-value="value"
-                option-label="label"
-                emit-value
-                map-options
-                class="q-mb-md"
-                :error="!!departmentError"
-                :error-message="departmentError"
-              />
+              <q-select filled v-model="departmentModel" label="แผนก" :options="[
+                { label: 'อายุรกรรม', value: 1 },
+                { label: 'ศัลยกรรม', value: 2 },
+                { label: 'กุมารเวชศาสตร์', value: 3 },
+                { label: 'สูตินรีเวช', value: 4 },
+              ]" option-value="value" option-label="label" emit-value map-options class="q-mb-md"
+                :error="!!departmentError" :error-message="departmentError" />
             </div>
           </div>
 
@@ -86,14 +58,8 @@
               <label style="font-size: large">เลขห้อง</label>
             </div>
             <div class="col-6">
-              <q-input
-                filled
-                v-if="patientFormData"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่เลขห้อง']"
-                v-model="patientFormData.roomID"
-                dense
-              />
+              <q-input filled v-if="patientFormData" lazy-rules :rules="[(val) => !!val || 'กรุณาใส่เลขห้อง']"
+                v-model="patientFormData.roomID" dense />
             </div>
           </div>
 
@@ -102,14 +68,8 @@
               <label style="font-size: large">เลขเตียง</label>
             </div>
             <div class="col-6">
-              <q-input
-                filled
-                v-if="patientFormData"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่เลขเตียง']"
-                v-model="patientFormData.bedID"
-                dense
-              />
+              <q-input filled v-if="patientFormData" lazy-rules :rules="[(val) => !!val || 'กรุณาใส่เลขเตียง']"
+                v-model="patientFormData.bedID" dense />
             </div>
           </div>
 
@@ -127,31 +87,19 @@
         <div class="col-2 flex flex-left">
           <div class="col-2 flex flex-right">
             <q-card bordered class="q-pa-md">
-              <q-uploader
-                url="https://example.com/upload"
-                label="อัพโหลดรูปภาพ"
-                accept=".jpg, .png"
-              />
+              <q-uploader url="https://example.com/upload" label="อัพโหลดรูปภาพ" accept=".jpg, .png" />
             </q-card>
           </div>
 
           <!-- หมายเหตุ textarea -->
 
           <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md flex flex-left"
-              style="display: flex; justify-content: left; align-items: center"
-            >
+            <div class="col-2 text-left q-pr-md flex flex-left"
+              style="display: flex; justify-content: left; align-items: center">
               <label style="font-size: large">หมายเหตุ (ถ้ามี)</label>
             </div>
             <div class="col-12">
-              <q-input
-                filled
-                v-if="patientFormData"
-                v-model="patientFormData.remark"
-                type="textarea"
-                dense
-              />
+              <q-input filled v-if="patientFormData" v-model="patientFormData.remark" type="textarea" dense />
             </div>
           </div>
         </div>
@@ -168,13 +116,13 @@
 
 <script setup lang="ts">
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-import { useSummitDialogStore } from 'stores/dialogStore/summitDialogStore'
 import { useRouter, useRoute } from 'vue-router'
 import { computed, onMounted, ref } from 'vue'
 import { type Patient } from 'src/models'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
 const patientStore = usePatientStore()
-const summitDialogStore = useSummitDialogStore()
+const dialogStore = useDialogStore()
 const router = useRouter()
 const route = useRoute()
 const isEditMode = computed(() => !!route.params.id)
@@ -246,30 +194,17 @@ const admitDateModel = computed({
 const submitForm = async () => {
   if (!patientFormData.value) return
 
-  // ตรวจสอบค่า sexModel
-  if (!sexModel.value) {
-    sexError.value = 'กรุณาเลือกเพศ'
-  } else {
-    sexError.value = ''
+  try {
+    if (isEditMode.value) {
+      await patientStore.updatePatient(patientFormData.value.id, patientFormData.value)
+    } else {
+      await patientStore.createPatient(patientFormData.value)
+    }
+    router.go(-1)
+    await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm')
+  } catch (error) {
+    console.error('Error submitting form:', error)
   }
-
-  // ตรวจสอบค่า departmentModel
-  if (!departmentModel.value) {
-    departmentError.value = 'กรุณาเลือกแผนก'
-  } else {
-    departmentError.value = ''
-  }
-  if (sexError.value || departmentError.value) {
-    return
-  }
-
-  if (isEditMode.value) {
-    await patientStore.updatePatient(patientFormData.value.id, patientFormData.value)
-  } else {
-    await patientStore.createPatient(patientFormData.value)
-  }
-
-  await router.push({ name: 'PatientsPage' })
-  summitDialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ')
 }
+
 </script>
