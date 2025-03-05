@@ -3,21 +3,40 @@
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center">
         <div>
-          <q-icon v-for="size in ['md']" :key="size" :size="size" name="info" class="text-h5 q-mr-sm"
-            style="display: inline-block; vertical-align: middle" />
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
         </div>
         <q-toolbar-title style="vertical-align: middle"> ข้อมูลผู้ป่วย </q-toolbar-title>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input outlined dense v-model="search" placeholder="กรอกรหัสผู้ป่วย" class="q-mx-md" style="max-width: 250px">
+      <q-input
+        outlined
+        dense
+        v-model="search"
+        placeholder="กรอกรหัสผู้ป่วย"
+        class="q-mx-md"
+        style="max-width: 250px"
+      >
         <template v-slot:append>
           <q-icon name="search" />
         </template>
       </q-input>
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn @click="goToPatientForm" color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
+        <q-btn
+          @click="goToPatientForm"
+          color="primary"
+          label="เพิ่มผู้ป่วย"
+          icon="add"
+          class="q-mr-sm"
+        />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
             <q-item clickable v-close-popup>
@@ -111,24 +130,31 @@ onMounted(async () => {
 })
 
 const displayedPatients = computed(() => {
-  return patientStore.patients.map((patient) => {
-    const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
-      heartRate: patient.heartRate,
-      oxygen: patient.oxygen,
-      condition: patient.condition,
-    }
+  // กรองผู้ป่วยตามชื่อผู้ป่วย (ทั้งชื่อจริงหรือชื่อเต็ม)
+  return patientStore.patients
+    .filter((patient) => {
+      const name = patient.name.toLowerCase()
+      const searchTerm = search.value.toLowerCase()
+      return name.includes(searchTerm) // ตรวจสอบว่าชื่อผู้ป่วยตรงกับคำค้นหาหรือไม่
+    })
+    .map((patient) => {
+      const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
+        heartRate: patient.heartRate,
+        oxygen: patient.oxygen,
+        condition: patient.condition,
+      }
 
-    return {
-      ...patient,
-      heartRate: liveVitals.heartRate,
-      oxygen: liveVitals.oxygen,
-      conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
-      conditionImage: patientStore.getImageCondition(patient.condition),
-      statusLabel: patientStore.getStatusLabel(patient.status),
-      sexLabel: patientStore.getSexLabel(patient.sex),
-      age: patientStore.calculateAge(patient.birthDate),
-    }
-  })
+      return {
+        ...patient,
+        heartRate: liveVitals.heartRate,
+        oxygen: liveVitals.oxygen,
+        conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
+        conditionImage: patientStore.getImageCondition(patient.condition),
+        statusLabel: patientStore.getStatusLabel(patient.status),
+        sexLabel: patientStore.getSexLabel(patient.sex),
+        age: patientStore.calculateAge(patient.birthDate),
+      }
+    })
 })
 
 //ไปหน้าเพิ่ม
@@ -139,7 +165,10 @@ const viewDetails = (id: number) => router.push(`/patientinfo-page/${id}`)
 const editData = (id: number) => router.push(`/patientform-page/${id}`)
 //ไปหน้า ลบ
 const confirmDelete = async (id: number) => {
-  const isConfirmed = await dialogStore.openDialog('คุณต้องการลบข้อมูลนี้ใช่หรือไม่?', 'confirm-cancel')
+  const isConfirmed = await dialogStore.openDialog(
+    'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
+    'confirm-cancel',
+  )
 
   if (isConfirmed) {
     await patientStore.deletePatient(id)
