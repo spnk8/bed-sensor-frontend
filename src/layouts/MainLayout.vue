@@ -12,8 +12,11 @@
           <q-badge color="red" floating>2</q-badge>
           <q-menu anchor="bottom right" self="top right">
             <q-list style="min-width: 350px">
-              <q-item-label header class="text-bold text-white q-pa-sm row justify-between items-center"
-                style="background-color: #222d32">
+              <q-item-label
+                header
+                class="text-bold text-white q-pa-sm row justify-between items-center"
+                style="background-color: #222d32"
+              >
                 <span>การแจ้งเตือน</span>
 
                 <q-btn flat dense round icon="check" color="white" @click="confirmAll" />
@@ -21,13 +24,19 @@
 
               <q-separator />
               <q-list style="padding-bottom: 100px">
-                <q-item v-for="(noti, index) in notifications" :key="index" class="q-py-md full-width" style="
+                <q-item
+                  v-for="(noti, index) in notifications"
+                  :key="index"
+                  class="q-py-md full-width"
+                  style="
                     border: 1px solid #ccc;
                     border-left: 5px solid red;
                     border-radius: 8px;
                     min-height: 80px;
                     width: 100%;
-                  " :style="{ borderLeft: `5px solid ${noti.type === 'red' ? 'red' : 'yellow'}` }">
+                  "
+                  :style="{ borderLeft: `5px solid ${noti.type === 'red' ? 'red' : 'yellow'}` }"
+                >
                   <!-- ส่วนข้อมูลหลัก -->
                   <q-item-section>
                     <div class="row justify-between">
@@ -45,11 +54,23 @@
                       <q-item-label caption>{{ noti.time }}</q-item-label>
 
                       <div class="row items-center">
-                        <q-btn size="sm" flat dense label="ยืนยัน" :style="{ color: '#363636' }"
-                          @click="confirmNoti(index)" />
+                        <q-btn
+                          size="sm"
+                          flat
+                          dense
+                          label="ยืนยัน"
+                          :style="{ color: '#363636' }"
+                          @click="confirmNoti(index)"
+                        />
                         <q-separator vertical class="q-mx-sm" />
-                        <q-btn size="sm" flat dense label="ดูรายละเอียด" :style="{ color: '#363636' }"
-                          @click="viewDetail(noti)" />
+                        <q-btn
+                          size="sm"
+                          flat
+                          dense
+                          label="ดูรายละเอียด"
+                          :style="{ color: '#363636' }"
+                          @click="viewDetail(noti)"
+                        />
                       </div>
                     </div>
                   </q-item-section>
@@ -116,17 +137,17 @@ const linksList: EssentialLinkProps[] = [
   {
     title: 'Sensor Management',
     icon: 'code',
-    link: 'https://github.com/quasarframework',
+    link: '/sensorsmanagement-page',
   },
   {
     title: 'Alert History',
     icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
+    link: '/notifications-page',
   },
   {
     title: 'Dasboard',
     icon: 'chat',
-    link: 'https://chat.quasar.dev',
+    link: '/dashboard-page',
   },
 ]
 

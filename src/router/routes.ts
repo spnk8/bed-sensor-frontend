@@ -1,6 +1,8 @@
 import type { RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
+  //Nurse -----
+  //login
   {
     path: '/',
     component: () => import('layouts/LoginLayout.vue'),
@@ -9,6 +11,7 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: false },
   },
+  //patients
   {
     path: '/patients-page',
     component: () => import('layouts/MainLayout.vue'),
@@ -50,7 +53,48 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+
+  //Sensor
   {
+    path: '/sensorsmanagement-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorNurse',
+        component: () => import('pages/Sensor/SensorNurse.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  //Notification
+  {
+    path: '/notifications-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'NotiNurse',
+        component: () => import('pages/Notification/NotiNurse.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  //Dashboard
+  {
+    path: '/dashboard-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'DashboardNurse',
+        component: () => import('pages/Dashboard/DashboardNurse.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    //error page
     path: '/:catchAll(.*)*',
     component: () => import('pages/Permission/ErrorNotFound.vue'),
   },
