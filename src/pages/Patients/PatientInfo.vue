@@ -19,9 +19,9 @@
     <div class="row q-col-gutter-md q-pa-md" style="max-width: 100%; height: 300px">
       <!-- Info -->
       <div class="col-10">
-        <q-card-section class="bg-dark text-white q-pa-sm row justify-between">
+        <q-card-section class="bg-dark text-white q-pa-sm text-center">
           <strong class="center">ข้อมูลผู้ป่วย</strong
-          ><q-btn dense round flat icon="more_vert" size="sm">
+          ><q-btn dense round flat icon="more_vert" size="sm" class="absolute-right">
             <q-menu>
               <q-list style="min-width: 150px">
                 <q-item clickable v-close-popup @click="patientInfo && editData(patientInfo.id)">
@@ -39,22 +39,46 @@
           </q-btn>
         </q-card-section>
         <q-card class="q-pa-md bordered black-border" style="height: 275px">
-          <q-card-section class="row items-center">
-            <q-avatar size="100px" class="q-mr-md">
-              <img :src="patientInfo?.image || 'https://cdn.quasar.dev/img/avatar.png'" />
-            </q-avatar>
-            <div>
-              <div class="text-h3">คุณ {{ patientInfo?.name }}</div>
-              <div class="text-h5">หมายเลขประจำตัว {{ patientInfo?.id }}</div>
-              <div class="text-h5">
-                เพศ: <span v-if="patientInfo?.sex === 'F'">หญิง</span>
-                <span v-else-if="patientInfo?.sex === 'M'">ชาย</span>
-                | อายุ:
-                {{ patientInfo?.age }} ปี
+          <q-card-section class="row">
+            <div class="col-3 flex flex-center">
+              <q-avatar size="200px" class="q-mr-md">
+                <!-- image patient -->
+                <img :src="'public/bedicon/bed.jpg'" />
+              </q-avatar>
+              <div class="text-h6">หมายเลขประจำตัว {{ patientInfo?.id }}</div>
+            </div>
+
+            <div class="col-5">
+              <div class="text-subtitle1 font-info">
+                <strong>ชื่อ-นามสกุล : </strong>{{ patientInfo?.name }}
               </div>
-              <div class="text-h5">
-                หมายเหตุ: {{ patientInfo?.remark ?? '' }} | เบอร์ญาติ:
-                {{ patientInfo?.telFam }}
+              <div class="text-subtitle1 font-info">
+                <strong>เพศ : </strong><span v-if="patientInfo?.sex === 'F'">หญิง</span>
+                <span v-else-if="patientInfo?.sex === 'M'">ชาย</span>
+              </div>
+              <div class="text-subtitle1 font-info">
+                <strong>อายุ : </strong>{{ patientInfo?.age }} ปี
+              </div>
+              <div class="note-text font-info">
+                <strong>หมายเหตุ :</strong>
+                {{
+                  patientInfo?.remark ??
+                  'TEST แพ้ยากลุ่ม Penicillin และ มีความเสี่ยงจากภาวะน้ำตาลในเลือดต่ำ'
+                }}
+              </div>
+            </div>
+
+            <div class="col-4">
+              <div class="text-subtitle1 font-info">
+                <strong>ห้องพัก/เตียง :</strong>
+                ห้อง {{ patientInfo?.roomID }}/เตียง {{ patientInfo?.bedID }}
+              </div>
+              <div class="text-subtitle1 font-info">
+                <strong>วันที่เข้ารักษา : </strong
+                >{{ patientInfo?.admitDate?.toLocaleDateString() }}
+              </div>
+              <div class="text-subtitle1 font-info">
+                <strong>เบอร์ญาติ : </strong> {{ patientInfo?.telFam }}
               </div>
             </div>
           </q-card-section>
@@ -137,6 +161,7 @@
             <div class="text-h3 flex flex-center column">{{ patientInfo?.oxygen }}</div>
           </q-card>
         </div>
+        <!-- Getup Bed -->
         <div>
           <q-card-section class="bg-dark text-white q-pa-sm text-center">
             <strong class="center">จำนวนที่ลุกออกจากเตียง</strong>
@@ -298,9 +323,19 @@ const confirmDelete = async (id: number) => {
   margin-right: 8px;
 }
 
+.font-info {
+  font-size: 14pt;
+}
+
 .sleep-left {
-  border-right: 2px solid black; /* เส้นแบ่งกลางแนวตั้ง */
+  border-right: 2px solid black;
   padding-right: 8px;
   text-align: center;
+}
+
+.note-text {
+  word-wrap: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 </style>
