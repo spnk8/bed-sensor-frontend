@@ -1,19 +1,21 @@
+import axios from 'axios'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { type User } from 'src/models'
 import { ref } from 'vue'
 
 export const useUserStore = defineStore('user', () => {
-  const users = ref<User[]>([
-    { id: 1, name: 'admin', email: 'user', password: '1234', tel: '0808888080', image: 'string' },
-  ])
-  const email = ref('')
-  const password = ref('')
+  const users = ref<User[]>([])
+  const apiUrl = 'http://localhost:3000/auth'
 
-  function getUserByEmail(email: string): User | undefined {
-    return users.value.find((item) => item.email === email)
+  async function getUserAuth(email: string, password: string) {
+    try {
+      return await axios.post(`${apiUrl}/login`, { email, password })
+    } catch (err) {
+      console.error('Login failed:', err)
+    }
   }
 
-  return { email, password, users, getUserByEmail }
+  return { users, getUserAuth }
 })
 
 if (import.meta.hot) {

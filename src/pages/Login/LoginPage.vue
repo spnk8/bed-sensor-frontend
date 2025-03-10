@@ -61,7 +61,6 @@
 </template>
 
 <script setup lang="ts">
-// import { useUserStore } from 'src/stores/userStore/userStore'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -71,12 +70,17 @@ const email = ref('')
 const password = ref('')
 const authStore = useAuthStore()
 const hidePass = ref(true)
-// const userStore = useUserStore()
 
 async function btnLogin() {
   if (email.value && password.value) {
-    if (authStore.login(email.value, password.value)) {
-      await router.replace('/patients-page')
+    try {
+      const isLogin = await authStore.login(email.value, password.value)
+      console.log(isLogin)
+      if (isLogin) {
+        await router.replace('/patients-page')
+      }
+    } catch (e) {
+      console.error('Error to login:', e)
     }
   }
 }
