@@ -93,7 +93,7 @@
             </q-avatar>
           </q-item-section>
           <q-item-section>
-            <q-item-label>{{ authStore.currectUser?.name }}</q-item-label>
+            <q-item-label>{{ authStore.currentUser?.name }}</q-item-label>
             <q-item-label caption>role</q-item-label>
           </q-item-section>
         </q-item>
@@ -123,9 +123,7 @@ import { ref } from 'vue'
 import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/authStore/authStore'
-// import { useAuthStore } from 'src/stores/authStore/authStore'
 
-// const authStore = useAuthStore()
 const router = useRouter()
 const authStore = useAuthStore()
 const linksList: EssentialLinkProps[] = [

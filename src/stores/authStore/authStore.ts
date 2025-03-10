@@ -1,48 +1,61 @@
-import { defineStore, acceptHMRUpdate } from 'pinia'
-import { computed, ref } from 'vue'
+import { ref, computed } from 'vue'
+import { acceptHMRUpdate, defineStore } from 'pinia'
 import { useUserStore } from '../userStore/userStore'
-import type { User } from 'src/models'
+import { type User } from 'src/models'
 
 export const useAuthStore = defineStore('auth', () => {
   const userStore = useUserStore()
-  const currectUser = ref<User | null>(null)
+  const currentUser = ref<User | null>(null)
   loadLocalStorage()
-  function login(email: string, password: string): boolean {
-    const user = userStore.getUserByEmail(email)
-    if (user && user.password === password) {
-      console.log(user)
-      currectUser.value = { ...user, password: '' }
-      saveLocalStorage()
-      return true
+  async function login(email: string, password: string): Promise<boolean> {
+    const response = await userStore.getUserAuth(email, password)
+    if (!response) {
+      return false
     }
-    return false
+    localStorage.setItem('access_token', response.data.access_token)
+    localStorage.setItem('user', JSON.stringify(response.data.user))
+    currentUser.value = response.data.data
+    console.log(response.data.data)
+    saveLocalStorage()
+    return true
+  }
+
+  function getCurrentUser(): User | null {
+    return currentUser.value
   }
 
   const isLogin = computed(() => {
-    return currectUser.value !== null
+    return currentUser.value !== null
   })
 
   function logout() {
     clearLocalStorage()
-    currectUser.value = null
+    currentUser.value = null
   }
 
   function clearLocalStorage() {
-    localStorage.removeItem('currentUser')
+    localStorage.removeItem('user')
+    localStorage.removeItem('access_token')
   }
 
   function loadLocalStorage() {
-    const strUser = localStorage.getItem('currentUser')
-    if (strUser) {
-      currectUser.value = JSON.parse(strUser)
+    const strUser = localStorage.getItem('user')
+    if (strUser && strUser !== 'undefined') {
+      try {
+        currentUser.value = JSON.parse(strUser)
+      } catch (error) {
+        console.error('Error parsing user from localStorage:', error)
+      }
+    } else {
+      currentUser.value = null // If not found or invalid, set it to null
     }
   }
 
   function saveLocalStorage() {
-    localStorage.setItem('currentUser', JSON.stringify(currectUser.value))
+    localStorage.setItem('user', JSON.stringify(currentUser.value)) // ✅ ใช้ key "user" ให้ตรงกัน
   }
 
-  return { login, logout, isLogin, currectUser }
+  return { login, logout, isLogin, currentUser, getCurrentUser, loadLocalStorage }
 })
 
 if (import.meta.hot) {

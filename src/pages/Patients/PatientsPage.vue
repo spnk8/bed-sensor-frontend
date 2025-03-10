@@ -58,7 +58,7 @@
 
     <div class="row q-col-gutter-md">
       <div v-for="(patient, index) in displayedPatients" :key="index" class="col-12 col-md-6">
-        <div class="patient-container">
+        <div class="patient-container bordered black-border">
           <!-- Header -->
           <div class="header-section row items-center q-pa-sm bg-dark text-white border-bottom">
             <div class="col">เตียง {{ patient.bedID }} - {{ patient.name }}</div>
@@ -308,5 +308,9 @@ const confirmDelete = async (id: number) => {
 
   margin-bottom: 10px;
   /* เพิ่ม margin ล่าง */
+}
+
+.black-border {
+  border: 1px solid black;
 }
 </style>
