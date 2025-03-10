@@ -7,15 +7,11 @@ export const useAuthStore = defineStore('auth', () => {
   const userStore = useUserStore()
   const currectUser = ref<User | null>(null)
   loadLocalStorage()
-  function login(email: string, password: string): boolean {
-    const user = userStore.getUserByEmail(email)
-    if (user && user.password === password) {
-      console.log(user)
-      currectUser.value = { ...user, password: '' }
-      saveLocalStorage()
-      return true
-    }
-    return false
+  async function login(email: string, password: string): Promise<boolean> {
+    const user = await userStore.getUserAuth(email, password)
+    currectUser.value = { ...user, password: '' }
+    saveLocalStorage()
+    return true
   }
 
   const isLogin = computed(() => {
@@ -29,6 +25,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function clearLocalStorage() {
     localStorage.removeItem('currentUser')
+    localStorage.removeItem('access_token')
   }
 
   function loadLocalStorage() {
