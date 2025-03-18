@@ -32,8 +32,6 @@
             </div>
             <div class="col-8">
               <q-option-group
-                :error="!!sexError"
-                :error-message="sexError"
                 v-model="sexModel"
                 :options="[
                   { label: 'หญิง', value: 'F' },
@@ -42,6 +40,8 @@
                 type="radio"
                 size="lg"
                 inline
+                :error="!!sexError"
+                :error-message="sexError"
               />
             </div>
           </div>
@@ -74,6 +74,7 @@
                 option-label="label"
                 emit-value
                 map-options
+                dense
                 class="q-mb-md"
                 :error="!!departmentError"
                 :error-message="departmentError"
@@ -86,13 +87,18 @@
               <label style="font-size: large">เลขห้อง</label>
             </div>
             <div class="col-6">
-              <q-input
+              <q-select
                 filled
-                v-if="patientFormData"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่เลขห้อง']"
-                v-model="patientFormData.roomID"
+                v-model="roomModel"
+                label="เลือกเลขห้อง"
+                :options="roomOptions"
+                option-value="id"
+                option-label="name"
+                emit-value
+                map-options
                 dense
+                :error="!!roomError"
+                :error-message="roomError"
               />
             </div>
           </div>
@@ -102,13 +108,18 @@
               <label style="font-size: large">เลขเตียง</label>
             </div>
             <div class="col-6">
-              <q-input
+              <q-select
                 filled
-                v-if="patientFormData"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่เลขเตียง']"
-                v-model="patientFormData.bedID"
+                v-model="bedModel"
+                label="เลือกเลขเตียง"
+                :options="bedOptions"
+                option-value="id"
+                option-label="name"
+                emit-value
+                map-options
                 dense
+                :error="!!bedError"
+                :error-message="bedError"
               />
             </div>
           </div>
@@ -178,10 +189,64 @@ const dialogStore = useDialogStore()
 const router = useRouter()
 const route = useRoute()
 const isEditMode = computed(() => !!route.params.id)
-
 const sexError = ref('')
-
 const departmentError = ref('')
+const roomError = ref('')
+const bedError = ref('')
+
+const sexModel = computed({
+  get: () => patientFormData.value?.sex ?? null,
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.sex = value
+    }
+  },
+})
+
+// ตัวเลือกห้องและเตียง
+const roomOptions = ref<{ id: number; name: string }[]>([])
+const bedOptions = ref<{ id: number; name: string }[]>([])
+
+const roomModel = computed({
+  get: () => (patientFormData.value ? patientFormData.value.roomID : null),
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.roomID = value
+    }
+  },
+})
+
+const bedModel = computed({
+  get: () => (patientFormData.value ? patientFormData.value.bedID : null),
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.bedID = value
+    }
+  },
+})
+
+// โหลดข้อมูลห้องและเตียง
+onMounted(() => {
+  roomOptions.value = fetchRoomOptions()
+  bedOptions.value = fetchBedOptions()
+})
+
+// ฟังก์ชันจำลองการดึงข้อมูลจาก API
+const fetchRoomOptions = () => {
+  return [
+    { id: 101, name: '101' },
+    { id: 102, name: '102' },
+    { id: 103, name: '103' },
+  ]
+}
+
+const fetchBedOptions = () => {
+  return [
+    { id: 1, name: 'เตียง 1' },
+    { id: 2, name: 'เตียง 2' },
+    { id: 3, name: 'เตียง 3' },
+  ]
+}
 
 //ref model
 const patientFormData = ref<Patient | null>(null)
@@ -198,15 +263,6 @@ onMounted(async () => {
   } else {
     patientFormData.value = await patientStore.getEmptyPatient()
   }
-})
-
-const sexModel = computed({
-  get: () => patientFormData.value?.sex ?? null,
-  set: (value) => {
-    if (patientFormData.value) {
-      patientFormData.value.sex = value
-    }
-  },
 })
 
 const departmentModel = computed({
@@ -245,6 +301,36 @@ const admitDateModel = computed({
 
 const submitForm = async () => {
   if (!patientFormData.value) return
+
+  // Reset error messages
+  sexError.value = ''
+  departmentError.value = ''
+  roomError.value = ''
+  bedError.value = ''
+
+  let hasError = false
+
+  if (!sexModel.value) {
+    sexError.value = 'กรุณาเลือกเพศโดยกำเนิด'
+    hasError = true
+  }
+  if (!departmentModel.value) {
+    departmentError.value = 'กรุณาเลือกแผนก'
+    hasError = true
+  }
+  if (!roomModel.value) {
+    roomError.value = 'กรุณาเลือกห้อง'
+    hasError = true
+  }
+  if (!bedModel.value) {
+    bedError.value = 'กรุณาเลือกเตียง'
+    hasError = true
+  }
+
+  // ถ้ามีข้อผิดพลาด ไม่ให้ทำการ submit
+  if (hasError) {
+    return
+  }
 
   try {
     if (isEditMode.value) {
