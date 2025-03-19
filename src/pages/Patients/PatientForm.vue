@@ -72,7 +72,14 @@
                 option-label="name" emit-value map-options dense :error="!!bedError" :error-message="bedError" />
             </div>
           </div>
-
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; justify-content: left; align-items: center">
+              <label style="font-size: large">เบอร์ญาติ</label>
+            </div>
+            <div class="col-6">
+              <q-input filled v-if="patientFormData" v-model="patientFormData.telFam" dense />
+            </div>
+          </div>
           <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
               <label style="font-size: large">วันที่เข้ารักษา</label>

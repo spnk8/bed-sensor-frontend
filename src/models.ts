@@ -38,3 +38,19 @@ export interface Department {
   id: number
   name: string
 }
+
+export interface Notification {
+  id: number
+  userId: number
+  patientId: number
+  notificationType: number
+  notificationInfo: string
+  isActive: boolean
+  createdDate: string
+}
+
+export interface NotificationSetting {
+  heartRate: { minValue: number; maxValue: number; duration: number }
+  oxygen: { minValue: number; maxValue: number; duration: number }
+  position: { allowedValues: number[]; duration: number }
+}

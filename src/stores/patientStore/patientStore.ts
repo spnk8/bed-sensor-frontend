@@ -186,6 +186,22 @@ export const usePatientStore = defineStore('patientStore', () => {
     return positionImages[position] || '/bedicon/outofbed.jpeg'
   }
 
+  function getPatientDetails(id: number) {
+    const patient = patients.value.find((p) => p.id === id)
+    if (patient) {
+      return {
+        name: patient.name,
+        bedID: patient.bedID,
+        roomID: patient.roomID,
+      }
+    }
+    return {
+      name: 'ไม่ทราบชื่อ',
+      bedID: null,
+      roomID: null,
+    }
+  }
+
   return {
     getImagePosition,
     getStatusLabel,
@@ -201,6 +217,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     calculateAge,
     getEmptyPatient,
     getLastPatientId,
+    getPatientDetails,
   }
 })
 
