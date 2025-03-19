@@ -118,10 +118,10 @@ export const usePatientStore = defineStore('patientStore', () => {
       name: '',
       birthDate: new Date(),
       admitDate: new Date(),
-      status: (Math.random() > 0.5 ? 1 : 0).toString() as '0' | '1',
+      status: Math.random() > 0.5 ? 1 : 0,
       telFam: '',
       image: '',
-      condition: Math.floor(Math.random() * 5 + 1).toString() as '1' | '2' | '3' | '4' | '5',
+      position: Math.floor(Math.random() * 5 + 1) as 1 | 2 | 3 | 4 | 5,
       sex: null,
       remark: null,
       oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
@@ -155,42 +155,41 @@ export const usePatientStore = defineStore('patientStore', () => {
   }
 
   //  แปลงระดับอาการ
-  function getConditionLabel(condition: string, status: string): string {
-    if (status === '1') return 'ต้องการความช่วยเหลือ'
+  function getPositionLabel(position: number, status: number): string {
+    if (status == 1) return 'ต้องการความช่วยเหลือ'
 
-    const conditions: Record<'1' | '2' | '3' | '4' | '5', string> = {
-      '1': 'ไม่อยู่บนเตียง',
-      '2': 'นั่งอยู่บนเตียง',
-      '3': 'นอนกลาง',
-      '4': 'นอนตะแคงซ้าย',
-      '5': 'นอนตะแคงขวา',
+    const positions: Record<number, string> = {
+      1: 'ไม่อยู่บนเตียง',
+      2: 'นั่งอยู่บนเตียง',
+      3: 'นอนกลาง',
+      4: 'นอนตะแคงซ้าย',
+      5: 'นอนตะแคงขวา',
     }
 
-    return conditions[condition as '1' | '2' | '3' | '4' | '5'] || 'ไม่ทราบสถานะ'
+    return positions[position] || 'ไม่ทราบสถานะ'
   }
 
   // แปลงสถานะ
-  function getStatusLabel(status: string): string {
-    return status === '0' ? 'Normal' : 'Critical'
+  function getStatusLabel(status: number): string {
+    return status === 0 ? 'Normal' : 'Critical'
   }
 
   // แปลงรูปอาการ
-  function getImageCondition(condition: string): string {
-    const conditionImages: Record<'1' | '2' | '3' | '4' | '5', string> = {
-      '1': '/bedicon/outofbed.jpeg',
-      '2': '/bedicon/sit.png',
-      '3': '/bedicon/center.png',
-      '4': '/bedicon/left.jpeg',
-      '5': '/bedicon/right.png',
+  function getImagePosition(position: number): string {
+    const positionImages: Record<number, string> = {
+      1: '/bedicon/outofbed.jpeg',
+      2: '/bedicon/sit.png',
+      3: '/bedicon/center.png',
+      4: '/bedicon/left.jpeg',
+      5: '/bedicon/right.png',
     }
-
-    return conditionImages[condition as '1' | '2' | '3' | '4' | '5'] || '/bedicon/outofbed.jpeg'
+    return positionImages[position] || '/bedicon/outofbed.jpeg'
   }
 
   return {
-    getImageCondition,
+    getImagePosition,
     getStatusLabel,
-    getConditionLabel,
+    getPositionLabel,
     getSexLabel,
     patients,
     patientData,

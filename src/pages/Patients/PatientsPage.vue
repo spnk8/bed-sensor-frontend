@@ -3,27 +3,14 @@
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center">
         <div>
-          <q-icon
-            v-for="size in ['md']"
-            :key="size"
-            :size="size"
-            name="info"
-            class="text-h5 q-mr-sm"
-            style="display: inline-block; vertical-align: middle"
-          />
+          <q-icon v-for="size in ['md']" :key="size" :size="size" name="info" class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle" />
         </div>
         <q-toolbar-title style="vertical-align: middle"> ข้อมูลผู้ป่วย </q-toolbar-title>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input
-        outlined
-        dense
-        v-model="search"
-        placeholder="กรอกรหัสผู้ป่วย"
-        class="q-mx-md"
-        style="max-width: 250px"
-      >
+      <q-input outlined dense v-model="search" placeholder="กรอกรหัสผู้ป่วย" class="q-mx-md" style="max-width: 250px">
         <template v-slot:append>
           <q-icon name="search" />
         </template>
@@ -31,13 +18,7 @@
 
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn
-          @click="goToPatientForm"
-          color="primary"
-          label="เพิ่มผู้ป่วย"
-          icon="add"
-          class="q-mr-sm"
-        />
+        <q-btn @click="goToPatientForm" color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
             <q-item clickable v-close-popup @click="setSortOrder('asc')">
@@ -86,8 +67,8 @@
           <!-- Content -->
           <div class="row no-wrap equal-height">
             <div class="col-6 flex flex-center column q-pa-md border-right image-container">
-              <div class="text-bold">{{ patient.conditionLabel }}</div>
-              <q-img :src="patient.conditionImage" alt="Condition" class="icon-img" contain />
+              <div class="text-bold">{{ patient.positionLabel }}</div>
+              <q-img :src="patient.positionImage" alt="position" class="icon-img" contain />
             </div>
 
             <div class="col-6 flex flex-center column q-pa-md oxygen-container">
@@ -169,21 +150,24 @@ const displayedPatients = computed(() => {
     const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
       heartRate: patient.heartRate,
       oxygen: patient.oxygen,
-      condition: patient.condition,
+      position: patient.position,
+      status: patient.status,
     }
 
-    return {
+    const updatedPatient = {
       ...patient,
       heartRate: liveVitals.heartRate,
       oxygen: liveVitals.oxygen,
-      conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
-      conditionImage: patientStore.getImageCondition(patient.condition),
-      statusLabel: patientStore.getStatusLabel(patient.status),
+      positionLabel: patientStore.getPositionLabel(liveVitals.position, liveVitals.status),
+      positionImage: patientStore.getImagePosition(liveVitals.position),
+      statusLabel: patientStore.getStatusLabel(liveVitals.status),
       sexLabel: patientStore.getSexLabel(patient.sex),
       age: patientStore.calculateAge(patient.birthDate),
     }
+    return updatedPatient
   })
 })
+
 
 // ไปหน้าเพิ่ม
 const goToPatientForm = () => router.push('/patientform-page')
