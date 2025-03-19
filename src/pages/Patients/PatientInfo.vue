@@ -43,7 +43,7 @@
             <div class="col-3 flex flex-center">
               <q-avatar size="200px" class="q-mr-md">
                 <!-- image patient -->
-                <img :src="'public/bedicon/bed.jpg'" />
+                <img :src="uploadedImage || 'public/bedicon/bed.jpg'" />
               </q-avatar>
               <div class="text-h6">หมายเลขประจำตัว {{ patientInfo?.id }}</div>
             </div>
@@ -297,6 +297,9 @@ const confirmDelete = async (id: number) => {
     router.go(-1)
   }
 }
+
+// ตัวแปรเก็บ URL ของภาพที่อัปโหลด
+const uploadedImage = ref<string>('')
 </script>
 
 <style scoped>

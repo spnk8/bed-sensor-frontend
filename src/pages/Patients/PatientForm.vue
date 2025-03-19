@@ -139,11 +139,21 @@
           <div class="col-2 flex flex-right">
             <q-card bordered class="q-pa-md">
               <q-uploader
-                url="https://example.com/upload"
+                url="http://localhost:3000/patient/upload"
                 label="อัพโหลดรูปภาพ"
                 accept=".jpg, .png"
+                color="primary"
+                text-color="white"
+                no-throttle
+                :multiple="false"
+                :max-files="1"
+                field-name="image"
               />
             </q-card>
+          </div>
+
+          <div v-if="uploadedImage">
+            <img :src="'http://localhost:3000' + uploadedImage" alt="Uploaded Image" />
           </div>
 
           <!-- หมายเหตุ textarea -->
@@ -247,6 +257,8 @@ const fetchBedOptions = () => {
     { id: 3, name: 'เตียง 3' },
   ]
 }
+
+const uploadedImage = ref('')
 
 //ref model
 const patientFormData = ref<Patient | null>(null)
