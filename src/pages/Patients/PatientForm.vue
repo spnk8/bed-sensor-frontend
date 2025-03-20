@@ -90,20 +90,25 @@
           </div>
         </div>
 
-        <!-- ส่วนอัปโหลดรูป -->
         <div class="col-4 flex flex-left">
-          <div class="col-2 flex flex-right">
-            <q-card bordered class="q-pa-md">
-              <q-uploader url="http://localhost:3000/patient/upload" label="อัพโหลดรูปภาพ" accept=".jpg, .png"
-                color="primary" text-color="white" no-throttle :multiple="false" :max-files="1" field-name="image" />
-            </q-card>
-          </div>
+          <q-card bordered class="upload-container">
+            <!-- 🟢 q-file ซ่อนอยู่แต่รับค่า -->
+            <q-file ref="fileInput" v-model="file" accept="image/*" class="upload-box" dense outlined
+              @update:model-value="handleFileChange" />
 
-          <div v-if="uploadedImage">
-            <img :src="'http://localhost:3000' + uploadedImage" alt="Uploaded Image" />
-          </div>
+            <!-- 🟢 ไอคอน `+` เท่านั้นที่เรียก `triggerUpload()` -->
+            <q-icon v-if="!patientImageUrl && !previewUrl" name="add" class="upload-icon" @click.stop="triggerUpload" />
 
-          <!-- หมายเหตุ textarea -->
+            <!-- 🟢 รูปภาพที่อัปโหลด แสดง Overlay เวลา Hover -->
+            <div class="image-container" v-if="previewUrl || patientImageUrl">
+              <q-img :src="(previewUrl ?? patientImageUrl) || undefined" class="preview-img"
+                @click.stop="triggerUpload" />
+              <div class="hover-overlay" @click="triggerUpload">
+                <q-icon name="edit" class="edit-icon" />
+              </div>
+
+            </div>
+          </q-card>
 
           <div class="row q-mb-md">
             <div class="col-6 text-left q-pr-md flex flex-left"
@@ -116,24 +121,26 @@
           </div>
         </div>
       </div>
-
       <!-- ปุ่มกด -->
       <div class="row justify-end q-mt-md">
         <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
-        <q-btn label="ยกเลิก" @click="router.go(-1)" color="grey" flat />
+        <q-btn label="ยกเลิก" @click="cancelForm" color="grey" flat />
       </div>
     </q-form>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import { QFile } from 'quasar';
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { useImagePatientStore } from 'src/stores/patientStore/ImagePatientStore'
 import { useRouter, useRoute } from 'vue-router'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, onUnmounted } from 'vue'
 import { type Patient } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
 const patientStore = usePatientStore()
+const imagePatientStore = useImagePatientStore()
 const dialogStore = useDialogStore()
 const router = useRouter()
 const route = useRoute()
@@ -142,6 +149,17 @@ const sexError = ref('')
 const departmentError = ref('')
 const roomError = ref('')
 const bedError = ref('')
+const fileInput = ref<InstanceType<typeof QFile> | null>(null);
+const previewUrl = ref<string | null>(null);
+const file = ref<File | null>(null);
+const patientId = ref<number | null>(null);
+
+
+const triggerUpload = () => {
+  if (!fileInput.value || !fileInput.value.$el) return;
+  fileInput.value.$el.click();
+};
+
 
 const sexModel = computed({
   get: () => patientFormData.value?.sex ?? null,
@@ -205,16 +223,21 @@ const patientFormData = ref<Patient | null>(null)
 //load data Edit Mode or Create Mode
 onMounted(async () => {
   if (isEditMode.value) {
-    const patientId = Number(route.params.id)
-    await patientStore.fetchPatientById(patientId)
-
+    patientId.value = Number(route.params.id)
+    await patientStore.fetchPatientById(patientId.value)
     if (patientStore.patientData) {
       patientFormData.value = { ...patientStore.patientData }
+      uploadedImage.value = patientStore.patientData.image || ''
     }
   } else {
     patientFormData.value = await patientStore.getEmptyPatient()
   }
 })
+
+onUnmounted(async () => {
+  await imagePatientStore.deleteTempImage();
+});
+
 
 const departmentModel = computed({
   get: () => patientFormData.value?.departmentID ?? null,
@@ -278,21 +301,156 @@ const submitForm = async () => {
     hasError = true
   }
 
-  // ถ้ามีข้อผิดพลาด ไม่ให้ทำการ submit
-  if (hasError) {
-    return
-  }
+  if (hasError) return
 
   try {
+    let patientId: number | null = null;
     if (isEditMode.value) {
-      await patientStore.updatePatient(patientFormData.value.id, patientFormData.value)
+      await patientStore.updatePatient(patientFormData.value.id, patientFormData.value);
+      patientId = patientFormData.value.id;
     } else {
-      await patientStore.createPatient(patientFormData.value)
+      const newPatient = await patientStore.createPatient(patientFormData.value);
+      if (newPatient && newPatient.id) {
+        patientId = newPatient.id;
+      } else {
+        console.error("❌ Error: createPatient() ไม่คืนค่า");
+      }
     }
-    router.go(-1)
-    await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm')
+
+    if (patientId && file.value) {
+      const finalImageUrl = await imagePatientStore.uploadImage(file.value, patientId);
+      if (finalImageUrl) {
+        patientFormData.value.image = finalImageUrl;
+      }
+    }
+
+    router.go(-1);
+    await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm');
   } catch (error) {
-    console.error('Error submitting form:', error)
+    console.error('❌ Error submitting form:', error);
+  }
+};
+
+const handleFileChange = async (newFile: File | null) => {
+  if (newFile) {
+    previewUrl.value = URL.createObjectURL(newFile)
+    file.value = newFile
+    await uploadAndSetImage()
+  } else {
+    previewUrl.value = null
+    file.value = null
   }
 }
+
+
+const cancelForm = async () => {
+  await imagePatientStore.deleteTempImage()
+  router.go(-1)
+}
+
+const patientImageUrl = computed(() => {
+  return patientFormData.value?.image ? `http://localhost:3000${patientFormData.value.image}` : undefined
+})
+
+const uploadAndSetImage = async () => {
+  if (!file.value) return
+  if (!patientId.value) return
+
+  try {
+    const newImageUrl = await imagePatientStore.uploadImage(file.value, patientId.value)
+    if (newImageUrl) {
+      uploadedImage.value = newImageUrl
+      if (patientFormData.value) {
+        patientFormData.value.image = newImageUrl
+      }
+      console.log("✅ อัปโหลดรูปเสร็จ:", newImageUrl)
+    }
+  } catch (err) {
+    console.error('❌ Error uploading image:', err)
+  }
+}
+
+
+
+
+
 </script>
+<style scoped>
+.upload-container {
+  width: 300px;
+  height: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #f0f0f0;
+}
+
+.upload-box {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 🔹 ไอคอน `+` ตอนยังไม่มีรูป */
+.upload-icon {
+  font-size: 80px;
+  color: gray;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.6;
+  z-index: 2;
+  cursor: pointer;
+}
+
+/* 🔹 กรอบรูป */
+.image-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* 🔹 รูปภาพที่อัปโหลด */
+.preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* 🔹 ฟิลเตอร์สีเทาและไอคอนดินสอ */
+.hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  /* ✅ สีเทา */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  border-radius: 8px;
+}
+
+.image-container:hover .hover-overlay {
+  opacity: 1;
+  /* ✅ แสดงเมื่อ Hover */
+}
+
+/* 🔹 ไอคอนดินสอ */
+.edit-icon {
+  font-size: 48px;
+  color: white;
+  cursor: pointer;
+}
+</style>

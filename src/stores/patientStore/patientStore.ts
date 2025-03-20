@@ -48,6 +48,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       const response = await axios.post<Patient>(apiUrl, newPatient)
       patients.value.push(response.data)
       console.log('✅ เพิ่มผู้ป่วยสำเร็จ:', response.data)
+      return response.data
     } catch (err) {
       console.error('❌ Error creating patient:', err)
     }
