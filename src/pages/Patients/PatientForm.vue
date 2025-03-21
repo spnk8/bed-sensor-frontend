@@ -92,14 +92,9 @@
 
         <div class="col-4 flex flex-left">
           <q-card bordered class="upload-container">
-            <!-- 🟢 q-file ซ่อนอยู่แต่รับค่า -->
             <q-file ref="fileInput" v-model="file" accept="image/*" class="upload-box" dense outlined
-              @update:model-value="handleFileChange" />
-
-            <!-- 🟢 ไอคอน `+` เท่านั้นที่เรียก `triggerUpload()` -->
+              max-file-size="204800" @update:model-value="handleFileChange" />
             <q-icon v-if="!patientImageUrl && !previewUrl" name="add" class="upload-icon" @click.stop="triggerUpload" />
-
-            <!-- 🟢 รูปภาพที่อัปโหลด แสดง Overlay เวลา Hover -->
             <div class="image-container" v-if="previewUrl || patientImageUrl">
               <q-img :src="(previewUrl ?? patientImageUrl) || undefined" class="preview-img"
                 @click.stop="triggerUpload" />

@@ -33,7 +33,7 @@
             <div class="col-3 flex flex-center">
               <q-avatar size="200px" class="q-mr-md">
                 <!-- image patient -->
-                <img :src="uploadedImage || 'public/bedicon/bed.jpg'" />
+                <img :src="patientImageUrl" />
               </q-avatar>
               <div class="text-h6">หมายเลขประจำตัว {{ patientInfo?.id }}</div>
             </div>
@@ -275,9 +275,17 @@ const confirmDelete = async (id: number) => {
     router.go(-1)
   }
 }
+const patientImageUrl = computed(() => {
+  const image = patientInfo.value?.image
+  if (image) {
+    return image.startsWith('/uploads/')
+      ? `http://localhost:3000${image}`
+      : image
+  }
+  return '/bedicon/bed.jpg'
+})
 
-// ตัวแปรเก็บ URL ของภาพที่อัปโหลด
-const uploadedImage = ref<string>('')
+
 </script>
 
 <style scoped>
