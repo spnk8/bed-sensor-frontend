@@ -228,6 +228,8 @@ onMounted(async () => {
     if (patientStore.patientData) {
       patientFormData.value = { ...patientStore.patientData }
       uploadedImage.value = patientStore.patientData.image || ''
+      console.log("📌 รูปจาก API:", patientFormData.value.image);
+      console.log("📌 URL ที่ใช้แสดง:", patientImageUrl.value);
     }
   } else {
     patientFormData.value = await patientStore.getEmptyPatient()
@@ -331,11 +333,10 @@ const submitForm = async () => {
   }
 };
 
-const handleFileChange = async (newFile: File | null) => {
+const handleFileChange = (newFile: File | null) => {
   if (newFile) {
     previewUrl.value = URL.createObjectURL(newFile)
     file.value = newFile
-    await uploadAndSetImage()
   } else {
     previewUrl.value = null
     file.value = null
@@ -349,26 +350,8 @@ const cancelForm = async () => {
 }
 
 const patientImageUrl = computed(() => {
-  return patientFormData.value?.image ? `http://localhost:3000${patientFormData.value.image}` : undefined
+  return patientFormData.value?.image ? `${patientFormData.value.image}` : undefined
 })
-
-const uploadAndSetImage = async () => {
-  if (!file.value) return
-  if (!patientId.value) return
-
-  try {
-    const newImageUrl = await imagePatientStore.uploadImage(file.value, patientId.value)
-    if (newImageUrl) {
-      uploadedImage.value = newImageUrl
-      if (patientFormData.value) {
-        patientFormData.value.image = newImageUrl
-      }
-      console.log("✅ อัปโหลดรูปเสร็จ:", newImageUrl)
-    }
-  } catch (err) {
-    console.error('❌ Error uploading image:', err)
-  }
-}
 
 
 
