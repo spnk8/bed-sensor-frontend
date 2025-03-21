@@ -1,7 +1,10 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
+import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { type Patient } from 'src/models'
 import { ref } from 'vue'
 import axios from 'axios'
+
+const notificationStore = useNotification()
 
 export const usePatientStore = defineStore('patientStore', () => {
   const patients = ref<Patient[]>([]) // read all
@@ -82,6 +85,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       await axios.delete(`${apiUrl}/${id}`)
       patientData.value = null
       patients.value = patients.value.filter((p) => p.id !== id)
+      notificationStore.removeNotificationsByPatientId(id)
     } catch (err) {
       console.error('❌ Error deleting patient:', err)
     }

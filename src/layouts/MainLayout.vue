@@ -34,10 +34,11 @@
                       <!-- ข้อความหลัก -->
                       <div>
                         <q-item-label class="text-bold">{{ noti.notificationTitle }}</q-item-label>
-                        <q-item-label caption>{{ noti.patientName }}</q-item-label>
+                        <q-item-label caption>คุณ {{ noti.patientName }}</q-item-label>
                       </div>
                       <!-- ข้อความ "ห้อง 402/เตียง 3" อยู่ทางขวา -->
-                      <div class="text-right text-bold">{{ noti.patientRoomId }}/{{ noti.patientBedId }} </div>
+                      <div class="text-right text-bold">ห้อง {{ noti.patientRoomId }}/เตียง {{ noti.patientBedId }}
+                      </div>
                     </div>
 
                     <!-- แถวที่สอง: เวลา + ปุ่ม -->
@@ -160,19 +161,22 @@ watchEffect(() => {
 })
 
 
-function confirmNoti(id: number) {
+async function confirmNoti(id: number) {
+  await patientStore.fetchAllPatients()
   notificationStore.removeNotification(id)
+}
+
+async function confirmAll() {
+  await patientStore.fetchAllPatients()
+  notifications.value.forEach(noti => {
+    notificationStore.removeNotification(noti.id)
+  })
 }
 
 
 const activeNotificationsCount = computed(() => {
   return notifications.value.filter(noti => noti.isActive).length
 })
-function confirmAll() {
-  notifications.value.forEach(noti => {
-    notificationStore.removeNotification(noti.id)
-  })
-}
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleString()

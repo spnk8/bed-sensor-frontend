@@ -32,7 +32,7 @@ export const useNotification = defineStore('notificationStore', () => {
 
     patients.forEach((patient) => {
       const currentTime = new Date().toISOString()
-
+      let hasAlert = false
       // ✅ Oxygen ต่ำ
       if (patient.oxygen < settings.oxygen.minValue) {
         const alertId = patient.id * 100 + 1
@@ -85,13 +85,17 @@ export const useNotification = defineStore('notificationStore', () => {
             notificationInfo: `${getNotificationTitle(3, patient.position)}`,
           })
         }
+        hasAlert = true
       }
+      patient.status = hasAlert ? 1 : 0
     })
 
     notifications.value = newNotifications
   }
+  const removeNotificationsByPatientId = (patientId: number) => {
+    notifications.value = notifications.value.filter((noti) => noti.patientId !== patientId)
+  }
 
-  // ✅ แทนที่การลบด้วยการตั้งค่า isActive = false
   const removeNotification = (id: number) => {
     const notiIndex = notifications.value.findIndex((noti: Notification) => noti.id === id)
     if (notiIndex !== -1 && notifications.value[notiIndex]) {
@@ -99,5 +103,5 @@ export const useNotification = defineStore('notificationStore', () => {
     }
   }
 
-  return { notifications, calculateAlerts, removeNotification }
+  return { notifications, calculateAlerts, removeNotification, removeNotificationsByPatientId }
 })
