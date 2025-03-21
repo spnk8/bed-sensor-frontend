@@ -13,7 +13,6 @@ export const usePatientStore = defineStore('patientStore', () => {
     try {
       const response = await axios.get<Patient[]>(apiUrl)
       patients.value = response.data
-      console.log('📌 ดึงข้อมูลผู้ป่วยทั้งหมด:', patients.value)
     } catch (err) {
       console.error('❌ Error fetching all patients:', err)
     }
@@ -34,7 +33,6 @@ export const usePatientStore = defineStore('patientStore', () => {
           ? new Date(response.data.updated_date)
           : new Date(),
       }
-      console.log('📌 ดึงข้อมูลผู้ป่วยตาม ID:', patientData.value)
     } catch (err) {
       console.error('❌ Error fetching patient:', err)
     }
@@ -47,7 +45,6 @@ export const usePatientStore = defineStore('patientStore', () => {
       newPatient.updated_date = new Date()
       const response = await axios.post<Patient>(apiUrl, newPatient)
       patients.value.push(response.data)
-      console.log('✅ เพิ่มผู้ป่วยสำเร็จ:', response.data)
       return response.data
     } catch (err) {
       console.error('❌ Error creating patient:', err)
@@ -57,13 +54,11 @@ export const usePatientStore = defineStore('patientStore', () => {
   // Update
   async function updatePatient(id: number, updatedFields: Partial<Patient>) {
     try {
-      console.log(`📌 Patching patient at: ${apiUrl}/${id}`, updatedFields)
       const payload = { ...updatedFields, updated_date: new Date().toISOString() }
       delete payload.created_date
 
       const response = await axios.patch(`${apiUrl}/${id}`, payload)
 
-      console.log('📌 Payload sent (without created_date):', payload)
       const index = patients.value.findIndex((p) => p.id === id)
       if (index === -1) {
         console.warn(`⚠️ ไม่พบผู้ป่วยที่มี ID ${id}`)
@@ -75,7 +70,6 @@ export const usePatientStore = defineStore('patientStore', () => {
       }
 
       Object.assign(patients.value[index], payload)
-      console.log('✅ อัปเดตข้อมูลสำเร็จ:', response.data)
       return response.data
     } catch (err) {
       console.error('❌ Error updating patient:', err)
@@ -88,7 +82,6 @@ export const usePatientStore = defineStore('patientStore', () => {
       await axios.delete(`${apiUrl}/${id}`)
       patientData.value = null
       patients.value = patients.value.filter((p) => p.id !== id)
-      console.log(`🗑️ ลบผู้ป่วย ID ${id} สำเร็จ`)
     } catch (err) {
       console.error('❌ Error deleting patient:', err)
     }

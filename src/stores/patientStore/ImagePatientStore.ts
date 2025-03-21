@@ -41,7 +41,6 @@ export const useImagePatientStore = defineStore('ImagePatientStore', () => {
 
     try {
       await axios.delete(`${apiUrl}?imagePath=${encodeURIComponent(pathToDelete)}`)
-      console.log(`🗑️ ลบรูปภาพสำเร็จ: ${pathToDelete}`)
       uploadedImageUrl.value = undefined // ✅ รีเซ็ตค่า
       return true
     } catch (err) {
@@ -65,7 +64,6 @@ export const useImagePatientStore = defineStore('ImagePatientStore', () => {
       await axios.patch(`http://localhost:3000/patient/${patientId}/image`, {
         imageUrl: uploadedImageUrl.value, // ✅ อัปเดต URL ของรูปให้ Patient
       })
-      console.log(`✅ อัปเดตรูปให้ Patient ID ${patientId} สำเร็จ`)
       return true
     } catch (err) {
       console.error(`❌ Error updating image for Patient ID ${patientId}:`, err)

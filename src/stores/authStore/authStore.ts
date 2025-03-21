@@ -15,7 +15,6 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('access_token', response.data.access_token)
     localStorage.setItem('user', JSON.stringify(response.data.user))
     currentUser.value = response.data.data
-    console.log(response.data.data)
     saveLocalStorage()
     return true
   }

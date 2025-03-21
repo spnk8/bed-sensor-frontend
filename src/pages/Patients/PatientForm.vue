@@ -223,8 +223,6 @@ onMounted(async () => {
     if (patientStore.patientData) {
       patientFormData.value = { ...patientStore.patientData }
       uploadedImage.value = patientStore.patientData.image || ''
-      console.log("📌 รูปจาก API:", patientFormData.value.image);
-      console.log("📌 URL ที่ใช้แสดง:", patientImageUrl.value);
     }
   } else {
     patientFormData.value = await patientStore.getEmptyPatient()
