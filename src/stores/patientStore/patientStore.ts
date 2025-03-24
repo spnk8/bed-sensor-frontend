@@ -175,13 +175,13 @@ export const usePatientStore = defineStore('patientStore', () => {
   // แปลงรูปอาการ
   function getImagePosition(position: number): string {
     const positionImages: Record<number, string> = {
-      1: '/bedicon/outofbed.jpeg',
+      1: '/bedicon/outofbed.png',
       2: '/bedicon/sit.png',
       3: '/bedicon/center.png',
-      4: '/bedicon/left.jpeg',
+      4: '/bedicon/left.png',
       5: '/bedicon/right.png',
     }
-    return positionImages[position] || '/bedicon/outofbed.jpeg'
+    return positionImages[position] || '/bedicon/outofbed.png'
   }
 
   function getPatientDetails(id: number) {

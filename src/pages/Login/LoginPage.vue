@@ -4,7 +4,7 @@
       <q-card-section class="text-center">
         <!-- โลโก้ -->
         <div>
-          <img src="/public/bedicon/icon.jpg" class="logo-image" />
+          <img src="/public/bedicon/iconlogin.png" class="logo-image" />
         </div>
 
         <!-- ข้อความแนะนำ -->
@@ -106,8 +106,7 @@ async function btnLogin() {
 }
 
 .logo-image {
-  width: 340px;
-  /* ปรับขนาดโลโก้ให้ใหญ่ขึ้น */
+  width: 200px;
   height: auto;
   object-fit: contain;
 }
