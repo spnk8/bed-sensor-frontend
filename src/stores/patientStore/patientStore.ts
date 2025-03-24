@@ -116,7 +116,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       name: '',
       birthDate: new Date(),
       admitDate: new Date(),
-      status: Math.random() > 0.5 ? 1 : 0,
+      status: 0,
       telFam: '',
       image: '',
       position: Math.floor(Math.random() * 5 + 1) as 1 | 2 | 3 | 4 | 5,

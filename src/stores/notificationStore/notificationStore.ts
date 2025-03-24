@@ -4,7 +4,6 @@ import { useNotificationSetting } from './notificationSettingStore'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import type { Patient, Notification } from 'src/models'
 
-// ✅ ฟังก์ชันแปลง notificationType เป็นข้อความแจ้งเตือน
 const getNotificationTitle = (notificationType: number, position?: number): string => {
   switch (notificationType) {
     case 1:
@@ -27,12 +26,10 @@ export const useNotification = defineStore('notificationStore', () => {
   const calculateAlerts = (patients: Patient[]) => {
     const settings = notificationSetting.defaultNotificationSetting
     const newNotifications: Notification[] = [...notifications.value]
-
-    const userId = authStore.currentUser?.id ?? 0 // ✅ ใช้ userId ของผู้ใช้ที่ล็อกอินอยู่
+    const userId = authStore.currentUser?.id ?? 0
 
     patients.forEach((patient) => {
       const currentTime = new Date().toISOString()
-      let hasAlert = false
       // ✅ Oxygen ต่ำ
       if (patient.oxygen < settings.oxygen.minValue) {
         const alertId = patient.id * 100 + 1
@@ -50,7 +47,6 @@ export const useNotification = defineStore('notificationStore', () => {
         }
       }
 
-      // ✅ Heart Rate ผิดปกติ
       if (
         patient.heartRate > settings.heartRate.maxValue ||
         patient.heartRate < settings.heartRate.minValue
@@ -70,7 +66,6 @@ export const useNotification = defineStore('notificationStore', () => {
         }
       }
 
-      // ✅ Position ผิดปกติ
       if (!settings.position.allowedValues.includes(patient.position)) {
         const alertId = patient.id * 100 + 3
         if (!existingNotifications.has(alertId)) {
@@ -85,9 +80,7 @@ export const useNotification = defineStore('notificationStore', () => {
             notificationInfo: `${getNotificationTitle(3, patient.position)}`,
           })
         }
-        hasAlert = true
       }
-      patient.status = hasAlert ? 1 : 0
     })
 
     notifications.value = newNotifications

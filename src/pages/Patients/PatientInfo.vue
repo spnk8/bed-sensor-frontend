@@ -97,6 +97,7 @@
           </q-card-section>
           <q-card class="q-pa-md bordered black-border" style="height: 250px">
             <div class="text-subtitle1 flex-center column">{{ patientInfo?.positionLabel }}</div>
+
             <div class="flex-center column">
               <q-img :src="patientInfo?.positionImage" alt="position" class="icon-img" contain />
             </div>
