@@ -24,6 +24,10 @@ export const useNotification = defineStore('notificationStore', () => {
   const existingNotifications = new Set<number>()
 
   const calculateAlerts = (patients: Patient[]) => {
+    existingNotifications.clear()
+    notifications.value
+      .filter((noti) => noti.isActive)
+      .forEach((noti) => existingNotifications.add(noti.id))
     const settings = notificationSetting.defaultNotificationSetting
     const newNotifications: Notification[] = [...notifications.value]
     const userId = authStore.currentUser?.id ?? 0
@@ -90,10 +94,12 @@ export const useNotification = defineStore('notificationStore', () => {
   }
 
   const removeNotification = (id: number) => {
-    const notiIndex = notifications.value.findIndex((noti: Notification) => noti.id === id)
-    if (notiIndex !== -1 && notifications.value[notiIndex]) {
-      notifications.value[notiIndex].isActive = false
-    }
+    notifications.value = notifications.value.map((noti) => {
+      if (noti.id === id) {
+        return { ...noti, isActive: false }
+      }
+      return noti
+    })
   }
 
   return { notifications, calculateAlerts, removeNotification, removeNotificationsByPatientId }

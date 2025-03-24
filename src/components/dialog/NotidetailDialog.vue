@@ -14,7 +14,13 @@
       </q-card-section>
 
       <q-card-actions align="center">
-        <q-btn label="ยืนยัน" class="confirm-button" @click="closeDialog" />
+        <q-btn label="ยืนยัน" class="confirm-button" @click="() => {
+          emit('confirm-noti', details['รหัสผู้ป่วย'])
+          closeDialog()
+        }" />
+
+
+
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -28,7 +34,8 @@ const { show, details } = defineProps<{
   details: Record<string, string | number>
 }>()
 
-const emit = defineEmits(['update:show'])
+const emit = defineEmits(['update:show', 'confirm-noti'])
+
 
 const closeDialog = () => {
   emit('update:show', false)
@@ -37,15 +44,19 @@ const closeDialog = () => {
 
 <style scoped>
 .dialog-card {
-  width: 450px;
-  max-width: 90vw;
+  width: 600px;
+  max-width: 95vw;
+  max-height: 80vh;
+  overflow-y: auto;
   padding: 20px;
   text-align: left;
   position: relative;
 }
+
 .notification-details div {
   margin-bottom: 8px;
 }
+
 .confirm-button {
   background-color: rgb(46, 46, 46);
   color: white;
@@ -53,6 +64,7 @@ const closeDialog = () => {
   font-size: 16px;
   font-weight: bold;
 }
+
 .close-button {
   position: absolute;
   top: 10px;

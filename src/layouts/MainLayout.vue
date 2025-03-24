@@ -14,11 +14,8 @@
           }}</q-badge>
           <q-menu anchor="bottom right" self="top right">
             <q-list style="min-width: 350px">
-              <q-item-label
-                header
-                class="text-bold text-white q-pa-sm row justify-between items-center"
-                style="background-color: #222d32"
-              >
+              <q-item-label header class="text-bold text-white q-pa-sm row justify-between items-center"
+                style="background-color: #222d32">
                 <span>การแจ้งเตือน</span>
 
                 <q-btn flat dense round icon="check" color="white" @click="confirmAll" />
@@ -26,21 +23,15 @@
 
               <q-separator />
               <q-list style="padding-bottom: 100px">
-                <q-item
-                  v-for="(noti, index) in notifications"
-                  :key="index"
-                  class="q-py-md full-width"
-                  style="
+                <q-item v-for="(noti, index) in notifications" :key="index" class="q-py-md full-width" style="
                     border: 1px solid #ccc;
                     border-left: 5px solid red;
                     border-radius: 8px;
                     min-height: 80px;
                     width: 100%;
-                  "
-                  :style="{
+                  " :style="{
                     borderLeft: `5px solid ${noti.notificationType === 3 ? 'red' : 'yellow'}`,
-                  }"
-                >
+                  }">
                   <!-- ส่วนข้อมูลหลัก -->
                   <q-item-section>
                     <div class="row justify-between">
@@ -60,23 +51,11 @@
                       <q-item-label caption>{{ noti.createdDate }}</q-item-label>
 
                       <div class="row items-center">
-                        <q-btn
-                          size="sm"
-                          flat
-                          dense
-                          label="ยืนยัน"
-                          :style="{ color: '#363636' }"
-                          @click="confirmNoti(noti.id)"
-                        />
+                        <q-btn size="sm" flat dense label="ยืนยัน" :style="{ color: '#363636' }"
+                          @click="confirmNoti(noti.id)" />
                         <q-separator vertical class="q-mx-sm" />
-                        <q-btn
-                          size="sm"
-                          flat
-                          dense
-                          label="ดูรายละเอียด"
-                          :style="{ color: '#363636' }"
-                          @click="openNotiDetail(noti)"
-                        />
+                        <q-btn size="sm" flat dense label="ดูรายละเอียด" :style="{ color: '#363636' }"
+                          @click="openNotiDetail(noti)" />
                       </div>
                     </div>
                   </q-item-section>
@@ -123,11 +102,8 @@
     </q-page-container>
   </q-layout>
 
-  <NotidetailDialog
-    :show="showDialog"
-    :details="selectedNotification"
-    @update:show="showDialog = $event"
-  />
+  <NotidetailDialog :show="showDialog" :details="selectedNotification" @update:show="showDialog = $event"
+    @confirm-noti="confirmNoti" />
 </template>
 
 <script setup lang="ts">
@@ -137,7 +113,6 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-import { useUserStore } from 'src/stores/userStore/userStore'
 import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
 
 const showDialog = ref(false)
@@ -146,12 +121,13 @@ const selectedNotification = ref<Record<string, string | number>>({})
 //NotiDetail
 function openNotiDetail(noti: Notification) {
   selectedNotification.value = {
-    รหัสแจ้งเตือน: noti.id,
-    ชื่อผู้ป่วย: noti.patientName,
+    รหัสผู้ป่วย: noti.id,
+    'ชื่อผู้ป่วย (ชื่อ-นามสกุล)': noti.patientName,
     วันที่แจ้งเตือน: noti.createdDate,
+    ประเภท: noti.notificationTitle,
     รายละเอียด: noti.notificationInfo,
     ห้อง: `ห้อง ${noti.patientRoomId} / เตียง ${noti.patientBedId}`,
-    ผู้แจ้งเตือน: noti.userName,
+    ผู้รับผิดชอบการแจ้งเตือน: noti.userName,
   }
   showDialog.value = true
 }
@@ -174,7 +150,6 @@ const router = useRouter()
 const authStore = useAuthStore()
 const notificationStore = useNotification()
 const patientStore = usePatientStore()
-const userStore = useUserStore()
 const leftDrawerOpen = ref(false)
 
 // ✅ รายการลิงก์ของ Sidebar
@@ -198,11 +173,11 @@ watchEffect(() => {
         id: noti.id,
         notificationType: noti.notificationType,
         notificationTitle: `${getNotificationTitle(noti.notificationType)}`,
-        notificationInfo: `${getNotificationTitle(noti.notificationType)}: ${noti.notificationInfo}`,
+        notificationInfo: noti.notificationInfo,
         patientName: patientDetails.name || 'ไม่ทราบชื่อ',
         patientBedId: Number(patientDetails.bedID) || 0,
         patientRoomId: Number(patientDetails.roomID) || 0,
-        userName: userStore.getUserName(noti.userId) || 'ไม่ทราบชื่อผู้แจ้งเตือน',
+        userName: authStore.currentUser?.name || 'ไม่ทราบชื่อผู้แจ้งเตือน',
         createdDate: formatDate(noti.createdDate),
         isActive: noti.isActive,
       }
@@ -210,6 +185,7 @@ watchEffect(() => {
 })
 
 async function confirmNoti(id: number) {
+  console.log('[✅ ยืนยันจาก Dialog]', id)
   await patientStore.fetchAllPatients()
   notificationStore.removeNotification(id)
 }
