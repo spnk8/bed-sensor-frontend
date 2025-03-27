@@ -4,7 +4,7 @@
       <q-card-section class="text-center">
         <!-- โลโก้ -->
         <div>
-          <img src="/public/bedicon/icon.jpg" class="logo-image" />
+          <img src="/public/bedicon/iconlogin.png" class="logo-image" />
         </div>
 
         <!-- ข้อความแนะนำ -->
@@ -17,42 +17,18 @@
       <q-card-section>
         <!-- ฟอร์มล็อกอิน -->
         <q-form class="q-gutter-md" @submit.prevent="btnLogin">
-          <q-input
-            v-model="email"
-            label="กรอกชื่อบัญชีผู้ใช้"
-            outlined
-            dense
-            lazy-rules
-            :rules="[(val) => !!val || 'กรุณากรอกชื่อบัญชีผู้ใช้']"
-            prepend-icon="person"
-          />
-          <q-input
-            v-model="password"
-            label="Password"
-            :type="hidePass ? 'password' : 'text'"
-            outlined
-            dense
-            lazy-rules
-            :rules="[(val) => !!val || 'กรุณากรอกรหัสผ่าน']"
-            prepend-icon="lock"
-          >
+          <q-input v-model="email" label="กรอกชื่อบัญชีผู้ใช้" outlined dense lazy-rules
+            :rules="[(val) => !!val || 'กรุณากรอกชื่อบัญชีผู้ใช้']" prepend-icon="person" />
+          <q-input v-model="password" label="Password" :type="hidePass ? 'password' : 'text'" outlined dense lazy-rules
+            :rules="[(val) => !!val || 'กรุณากรอกรหัสผ่าน']" prepend-icon="lock">
             <template v-slot:append>
-              <q-icon
-                :name="hidePass ? 'visibility_off' : 'visibility'"
-                class="cursor-pointer"
-                @click="hidePass = !hidePass"
-              />
+              <q-icon :name="hidePass ? 'visibility_off' : 'visibility'" class="cursor-pointer"
+                @click="hidePass = !hidePass" />
             </template>
           </q-input>
           <q-card-section class="q-pa-none">
-            <q-btn
-              label="เข้าสู่ระบบ"
-              unelevated
-              type="summit"
-              class="full-width login-btn"
-              style="background-color: #222d32; color: white"
-              @click="btnLogin"
-            />
+            <q-btn label="เข้าสู่ระบบ" unelevated type="summit" class="full-width login-btn"
+              style="background-color: #222d32; color: white" @click="btnLogin" />
           </q-card-section>
         </q-form>
       </q-card-section>
@@ -75,7 +51,6 @@ async function btnLogin() {
   if (email.value && password.value) {
     try {
       const isLogin = await authStore.login(email.value, password.value)
-      console.log(isLogin)
       if (isLogin) {
         await router.replace('/patients-page')
       }
@@ -90,6 +65,7 @@ async function btnLogin() {
 .rounded-card {
   border-radius: 16px;
 }
+
 /* พื้นหลังเป็นรูปห้องผู้ป่วย */
 .login-container {
   position: relative;
@@ -115,7 +91,8 @@ async function btnLogin() {
 .login-card {
   position: relative;
   z-index: 1;
-  width: 500px; /* ขนาด Card คงที่ */
+  width: 500px;
+  /* ขนาด Card คงที่ */
   padding: 30px;
   border-radius: 16px;
   background: white;
@@ -129,7 +106,7 @@ async function btnLogin() {
 }
 
 .logo-image {
-  width: 340px; /* ปรับขนาดโลโก้ให้ใหญ่ขึ้น */
+  width: 200px;
   height: auto;
   object-fit: contain;
 }

@@ -1,7 +1,10 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
+import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { type Patient } from 'src/models'
 import { ref } from 'vue'
 import axios from 'axios'
+
+const notificationStore = useNotification()
 
 export const usePatientStore = defineStore('patientStore', () => {
   const patients = ref<Patient[]>([]) // read all
@@ -13,7 +16,6 @@ export const usePatientStore = defineStore('patientStore', () => {
     try {
       const response = await axios.get<Patient[]>(apiUrl)
       patients.value = response.data
-      console.log('📌 ดึงข้อมูลผู้ป่วยทั้งหมด:', patients.value)
     } catch (err) {
       console.error('❌ Error fetching all patients:', err)
     }
@@ -34,7 +36,6 @@ export const usePatientStore = defineStore('patientStore', () => {
           ? new Date(response.data.updated_date)
           : new Date(),
       }
-      console.log('📌 ดึงข้อมูลผู้ป่วยตาม ID:', patientData.value)
     } catch (err) {
       console.error('❌ Error fetching patient:', err)
     }
@@ -47,7 +48,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       newPatient.updated_date = new Date()
       const response = await axios.post<Patient>(apiUrl, newPatient)
       patients.value.push(response.data)
-      console.log('✅ เพิ่มผู้ป่วยสำเร็จ:', response.data)
+      return response.data
     } catch (err) {
       console.error('❌ Error creating patient:', err)
     }
@@ -56,13 +57,11 @@ export const usePatientStore = defineStore('patientStore', () => {
   // Update
   async function updatePatient(id: number, updatedFields: Partial<Patient>) {
     try {
-      console.log(`📌 Patching patient at: ${apiUrl}/${id}`, updatedFields)
       const payload = { ...updatedFields, updated_date: new Date().toISOString() }
       delete payload.created_date
 
       const response = await axios.patch(`${apiUrl}/${id}`, payload)
 
-      console.log('📌 Payload sent (without created_date):', payload)
       const index = patients.value.findIndex((p) => p.id === id)
       if (index === -1) {
         console.warn(`⚠️ ไม่พบผู้ป่วยที่มี ID ${id}`)
@@ -74,7 +73,6 @@ export const usePatientStore = defineStore('patientStore', () => {
       }
 
       Object.assign(patients.value[index], payload)
-      console.log('✅ อัปเดตข้อมูลสำเร็จ:', response.data)
       return response.data
     } catch (err) {
       console.error('❌ Error updating patient:', err)
@@ -87,7 +85,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       await axios.delete(`${apiUrl}/${id}`)
       patientData.value = null
       patients.value = patients.value.filter((p) => p.id !== id)
-      console.log(`🗑️ ลบผู้ป่วย ID ${id} สำเร็จ`)
+      notificationStore.removeNotificationsByPatientId(id)
     } catch (err) {
       console.error('❌ Error deleting patient:', err)
     }
@@ -118,10 +116,10 @@ export const usePatientStore = defineStore('patientStore', () => {
       name: '',
       birthDate: new Date(),
       admitDate: new Date(),
-      status: (Math.random() > 0.5 ? 1 : 0).toString() as '0' | '1',
+      status: 0,
       telFam: '',
       image: '',
-      condition: Math.floor(Math.random() * 5 + 1).toString() as '1' | '2' | '3' | '4' | '5',
+      position: Math.floor(Math.random() * 5 + 1) as 1 | 2 | 3 | 4 | 5,
       sex: null,
       remark: null,
       oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
@@ -155,42 +153,57 @@ export const usePatientStore = defineStore('patientStore', () => {
   }
 
   //  แปลงระดับอาการ
-  function getConditionLabel(condition: string, status: string): string {
-    if (status === '1') return 'ต้องการความช่วยเหลือ'
+  function getPositionLabel(position: number, status: number): string {
+    if (status == 1) return 'ต้องการความช่วยเหลือ'
 
-    const conditions: Record<'1' | '2' | '3' | '4' | '5', string> = {
-      '1': 'ไม่อยู่บนเตียง',
-      '2': 'นั่งอยู่บนเตียง',
-      '3': 'นอนกลาง',
-      '4': 'นอนตะแคงซ้าย',
-      '5': 'นอนตะแคงขวา',
+    const positions: Record<number, string> = {
+      1: 'ไม่อยู่บนเตียง',
+      2: 'นั่งอยู่บนเตียง',
+      3: 'นอนกลาง',
+      4: 'นอนตะแคงซ้าย',
+      5: 'นอนตะแคงขวา',
     }
 
-    return conditions[condition as '1' | '2' | '3' | '4' | '5'] || 'ไม่ทราบสถานะ'
+    return positions[position] || 'ไม่ทราบสถานะ'
   }
 
   // แปลงสถานะ
-  function getStatusLabel(status: string): string {
-    return status === '0' ? 'Normal' : 'Critical'
+  function getStatusLabel(status: number): string {
+    return status === 0 ? 'Normal' : 'Critical'
   }
 
   // แปลงรูปอาการ
-  function getImageCondition(condition: string): string {
-    const conditionImages: Record<'1' | '2' | '3' | '4' | '5', string> = {
-      '1': '/bedicon/outofbed.jpeg',
-      '2': '/bedicon/sit.png',
-      '3': '/bedicon/center.png',
-      '4': '/bedicon/left.jpeg',
-      '5': '/bedicon/right.png',
+  function getImagePosition(position: number): string {
+    const positionImages: Record<number, string> = {
+      1: '/bedicon/outofbed.png',
+      2: '/bedicon/sit.png',
+      3: '/bedicon/center.png',
+      4: '/bedicon/left.png',
+      5: '/bedicon/right.png',
     }
+    return positionImages[position] || '/bedicon/outofbed.png'
+  }
 
-    return conditionImages[condition as '1' | '2' | '3' | '4' | '5'] || '/bedicon/outofbed.jpeg'
+  function getPatientDetails(id: number) {
+    const patient = patients.value.find((p) => p.id === id)
+    if (patient) {
+      return {
+        name: patient.name,
+        bedID: patient.bedID,
+        roomID: patient.roomID,
+      }
+    }
+    return {
+      name: 'ไม่ทราบชื่อ',
+      bedID: null,
+      roomID: null,
+    }
   }
 
   return {
-    getImageCondition,
+    getImagePosition,
     getStatusLabel,
-    getConditionLabel,
+    getPositionLabel,
     getSexLabel,
     patients,
     patientData,
@@ -202,6 +215,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     calculateAge,
     getEmptyPatient,
     getLastPatientId,
+    getPatientDetails,
   }
 })
 

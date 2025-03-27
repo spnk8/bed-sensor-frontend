@@ -3,53 +3,35 @@
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center">
         <div>
-          <q-icon
-            v-for="size in ['md']"
-            :key="size"
-            :size="size"
-            name="info"
-            class="text-h5 q-mr-sm"
-            style="display: inline-block; vertical-align: middle"
-          />
+          <q-icon v-for="size in ['md']" :key="size" :size="size" name="info" class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle" />
         </div>
         <q-toolbar-title style="vertical-align: middle"> ข้อมูลผู้ป่วย </q-toolbar-title>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input
-        outlined
-        dense
-        v-model="search"
-        placeholder="กรอกรหัสผู้ป่วย"
-        class="q-mx-md"
-        style="max-width: 250px"
-      >
+      <q-input outlined dense v-model="search" placeholder="กรอกรหัสผู้ป่วย" class="q-mx-md" style="max-width: 250px">
         <template v-slot:append>
           <q-icon name="search" />
         </template>
       </q-input>
+
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn
-          @click="goToPatientForm"
-          color="primary"
-          label="เพิ่มผู้ป่วย"
-          icon="add"
-          class="q-mr-sm"
-        />
+        <q-btn @click="goToPatientForm" color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
-            <q-item clickable v-close-popup>
-              <q-item-section>หมายเลขเตียง</q-item-section>
+            <q-item clickable v-close-popup @click="setSortOrder('asc')">
+              <q-item-section>หมายเลขเตียง น้อย-มาก</q-item-section>
             </q-item>
-            <q-item clickable v-close-popup>
-              <q-item-section>สถานะ</q-item-section>
+            <q-item clickable v-close-popup @click="setSortOrder('desc')">
+              <q-item-section>หมายเลขเตียง มาก-น้อย</q-item-section>
             </q-item>
-            <q-item clickable v-close-popup>
-              <q-item-section>ชีพจร</q-item-section>
+            <q-item clickable v-close-popup @click="setSortOrderName('asc-name')">
+              <q-item-section>ชื่อผู้ป่วย A-Z</q-item-section>
             </q-item>
-            <q-item clickable v-close-popup>
-              <q-item-section>ออกซิเจนในเลือด</q-item-section>
+            <q-item clickable v-close-popup @click="setSortOrderName('desc-name')">
+              <q-item-section>ชื่อผู้ป่วย Z-A</q-item-section>
             </q-item>
           </q-list>
         </q-btn-dropdown>
@@ -84,13 +66,11 @@
 
           <!-- Content -->
           <div class="row no-wrap equal-height">
-            <!-- ซ้าย: ไอคอน / รูปภาพ -->
             <div class="col-6 flex flex-center column q-pa-md border-right image-container">
-              <div class="text-bold">{{ patient.conditionLabel }}</div>
-              <q-img :src="patient.conditionImage" alt="Condition" class="icon-img" contain />
+              <div class="text-bold">{{ patient.positionLabel }}</div>
+              <q-img :src="patient.positionImage" alt="position" class="icon-img" contain />
             </div>
 
-            <!-- ขวา: ค่าออกซิเจน -->
             <div class="col-6 flex flex-center column q-pa-md oxygen-container">
               <div class="oxygen-header">ออกซิเจนในเลือด</div>
               <div class="oxygen-number">{{ patient.oxygen }}%</div>
@@ -124,46 +104,78 @@ const patientStore = usePatientStore()
 const router = useRouter()
 const search = ref('')
 const { patientVitals } = useWebSocket()
+const sortOrder = ref('asc') // ค่าเริ่มต้นเป็น A-Z
+const setSortOrder = (order: 'asc' | 'desc') => {
+  sortOrder.value = order
+}
+const setSortOrderName = (order: 'asc-name' | 'desc-name') => {
+  sortOrder.value = order
+}
+
+// ฟังก์ชันที่ใช้จัดเรียงชื่อผู้ป่วย
 
 onMounted(async () => {
   await patientStore.fetchAllPatients()
 })
 
-const displayedPatients = computed(() => {
-  // กรองผู้ป่วยตามชื่อผู้ป่วย (ทั้งชื่อจริงหรือชื่อเต็ม)
-  return patientStore.patients
-    .filter((patient) => {
-      const name = patient.name.toLowerCase()
-      const searchTerm = search.value.toLowerCase()
-      return name.includes(searchTerm) // ตรวจสอบว่าชื่อผู้ป่วยตรงกับคำค้นหาหรือไม่
-    })
-    .map((patient) => {
-      const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
-        heartRate: patient.heartRate,
-        oxygen: patient.oxygen,
-        condition: patient.condition,
-      }
-
-      return {
-        ...patient,
-        heartRate: liveVitals.heartRate,
-        oxygen: liveVitals.oxygen,
-        conditionLabel: patientStore.getConditionLabel(patient.condition, patient.status),
-        conditionImage: patientStore.getImageCondition(patient.condition),
-        statusLabel: patientStore.getStatusLabel(patient.status),
-        sexLabel: patientStore.getSexLabel(patient.sex),
-        age: patientStore.calculateAge(patient.birthDate),
-      }
-    })
+const filteredPatients = computed(() => {
+  return patientStore.patients.filter((patient) => {
+    const name = patient.name.toLowerCase()
+    const searchTerm = search.value.toLowerCase()
+    return name.includes(searchTerm)
+  })
 })
 
-//ไปหน้าเพิ่ม
+const sortedPatients = computed(() => {
+  const patients = filteredPatients.value
+  return patients.sort((a, b) => {
+    const bedA = typeof a.bedID === 'number' ? a.bedID : parseInt(String(a.bedID), 10)
+    const bedB = typeof b.bedID === 'number' ? b.bedID : parseInt(String(b.bedID), 10)
+
+    if (sortOrder.value === 'asc') {
+      return bedA - bedB
+    } else if (sortOrder.value === 'desc') {
+      return bedB - bedA
+    } else if (sortOrder.value === 'asc-name') {
+      return a.name?.localeCompare(b.name ?? '') || 0 // ตรวจสอบให้แน่ใจว่าเป็น string
+    } else if (sortOrder.value === 'desc-name') {
+      return b.name?.localeCompare(a.name ?? '') || 0 // ตรวจสอบให้แน่ใจว่าเป็น string
+    }
+    return 0 // กรณีอื่นๆ คืนค่า 0
+  })
+})
+
+const displayedPatients = computed(() => {
+  return sortedPatients.value.map((patient) => {
+    const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
+      heartRate: patient.heartRate,
+      oxygen: patient.oxygen,
+      position: patient.position,
+      status: patient.status,
+    }
+
+    const updatedPatient = {
+      ...patient,
+      heartRate: liveVitals.heartRate,
+      oxygen: liveVitals.oxygen,
+      positionLabel: patientStore.getPositionLabel(liveVitals.position, liveVitals.status),
+      positionImage: patientStore.getImagePosition(liveVitals.position),
+      statusLabel: patientStore.getStatusLabel(liveVitals.status),
+      sexLabel: patientStore.getSexLabel(patient.sex),
+      age: patientStore.calculateAge(patient.birthDate),
+    }
+    return updatedPatient
+  })
+})
+
+
+// ไปหน้าเพิ่ม
 const goToPatientForm = () => router.push('/patientform-page')
-//ไปหน้า Details
+// ไปหน้า Details
 const viewDetails = (id: number) => router.push(`/patientinfo-page/${id}`)
-//ไปหน้า แก้ไข
+// ไปหน้า แก้ไข
 const editData = (id: number) => router.push(`/patientform-page/${id}`)
-//ไปหน้า ลบ
+// ไปหน้า ลบ
 const confirmDelete = async (id: number) => {
   const isConfirmed = await dialogStore.openDialog(
     'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',

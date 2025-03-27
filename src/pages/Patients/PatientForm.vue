@@ -8,21 +8,12 @@
         <!-- ส่วนข้อมูลผู้ป่วย -->
         <div class="col-7">
           <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
+            <div class="col-2 text-left q-pr-md" style="display: flex; justify-content: left; align-items: center">
               <label style="font-size: large">ชื่อ</label>
             </div>
             <div class="col-6">
-              <q-input
-                filled
-                v-if="patientFormData"
-                v-model="patientFormData.name"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']"
-                dense
-              />
+              <q-input filled v-if="patientFormData" v-model="patientFormData.name" lazy-rules
+                :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']" dense />
             </div>
           </div>
 
@@ -31,18 +22,10 @@
               <label style="font-size: large">เพศโดยกำเนิด</label>
             </div>
             <div class="col-8">
-              <q-option-group
-                :error="!!sexError"
-                :error-message="sexError"
-                v-model="sexModel"
-                :options="[
-                  { label: 'หญิง', value: 'F' },
-                  { label: 'ชาย', value: 'M' },
-                ]"
-                type="radio"
-                size="lg"
-                inline
-              />
+              <q-option-group v-model="sexModel" :options="[
+                { label: 'หญิง', value: 'F' },
+                { label: 'ชาย', value: 'M' },
+              ]" type="radio" size="lg" inline :error="!!sexError" :error-message="sexError" />
             </div>
           </div>
 
@@ -60,24 +43,13 @@
               <label style="font-size: large">แผนก</label>
             </div>
             <div class="col-6">
-              <q-select
-                filled
-                v-model="departmentModel"
-                label="แผนก"
-                :options="[
-                  { label: 'อายุรกรรม', value: 1 },
-                  { label: 'ศัลยกรรม', value: 2 },
-                  { label: 'กุมารเวชศาสตร์', value: 3 },
-                  { label: 'สูตินรีเวช', value: 4 },
-                ]"
-                option-value="value"
-                option-label="label"
-                emit-value
-                map-options
-                class="q-mb-md"
-                :error="!!departmentError"
-                :error-message="departmentError"
-              />
+              <q-select filled v-model="departmentModel" label="แผนก" :options="[
+                { label: 'อายุรกรรม', value: 1 },
+                { label: 'ศัลยกรรม', value: 2 },
+                { label: 'กุมารเวชศาสตร์', value: 3 },
+                { label: 'สูตินรีเวช', value: 4 },
+              ]" option-value="value" option-label="label" emit-value map-options dense class="q-mb-md"
+                :error="!!departmentError" :error-message="departmentError" />
             </div>
           </div>
 
@@ -86,14 +58,8 @@
               <label style="font-size: large">เลขห้อง</label>
             </div>
             <div class="col-6">
-              <q-input
-                filled
-                v-if="patientFormData"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่เลขห้อง']"
-                v-model="patientFormData.roomID"
-                dense
-              />
+              <q-select filled v-model="roomModel" label="เลือกเลขห้อง" :options="roomOptions" option-value="id"
+                option-label="name" emit-value map-options dense :error="!!roomError" :error-message="roomError" />
             </div>
           </div>
 
@@ -102,17 +68,18 @@
               <label style="font-size: large">เลขเตียง</label>
             </div>
             <div class="col-6">
-              <q-input
-                filled
-                v-if="patientFormData"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่เลขเตียง']"
-                v-model="patientFormData.bedID"
-                dense
-              />
+              <q-select filled v-model="bedModel" label="เลือกเลขเตียง" :options="bedOptions" option-value="id"
+                option-label="name" emit-value map-options dense :error="!!bedError" :error-message="bedError" />
             </div>
           </div>
-
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; justify-content: left; align-items: center">
+              <label style="font-size: large">เบอร์ญาติ</label>
+            </div>
+            <div class="col-6">
+              <q-input filled v-if="patientFormData" v-model="patientFormData.telFam" dense />
+            </div>
+          </div>
           <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
               <label style="font-size: large">วันที่เข้ารักษา</label>
@@ -123,82 +90,71 @@
           </div>
         </div>
 
-        <!-- ส่วนอัปโหลดรูป -->
         <div class="col-4 flex flex-left">
-          <div class="col-2 flex flex-right">
-            <q-card bordered class="q-pa-md">
-              <q-uploader
-                url="https://example.com/upload"
-                label="อัพโหลดรูปภาพ"
-                accept=".jpg, .png"
-              />
-            </q-card>
-          </div>
+          <q-card bordered class="upload-container">
+            <q-file ref="fileInput" v-model="file" accept="image/*" class="upload-box" dense outlined
+              max-file-size="204800" @update:model-value="handleFileChange" />
+            <q-icon v-if="!patientImageUrl && !previewUrl" name="add" class="upload-icon" @click.stop="triggerUpload" />
+            <div class="image-container" v-if="previewUrl || patientImageUrl">
+              <q-img :src="(previewUrl ?? patientImageUrl) || undefined" class="preview-img"
+                @click.stop="triggerUpload" />
+              <div class="hover-overlay" @click="triggerUpload">
+                <q-icon name="edit" class="edit-icon" />
+              </div>
 
-          <!-- หมายเหตุ textarea -->
+            </div>
+          </q-card>
 
           <div class="row q-mb-md">
-            <div
-              class="col-6 text-left q-pr-md flex flex-left"
-              style="display: flex; justify-content: left; align-items: center"
-            >
+            <div class="col-6 text-left q-pr-md flex flex-left"
+              style="display: flex; justify-content: left; align-items: center">
               <label style="font-size: large">หมายเหตุ (ถ้ามี)</label>
             </div>
             <div class="col-12">
-              <q-input
-                filled
-                v-if="patientFormData"
-                v-model="patientFormData.remark"
-                type="textarea"
-                dense
-              />
+              <q-input filled v-if="patientFormData" v-model="patientFormData.remark" type="textarea" dense />
             </div>
           </div>
         </div>
       </div>
-
       <!-- ปุ่มกด -->
       <div class="row justify-end q-mt-md">
         <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
-        <q-btn label="ยกเลิก" @click="router.go(-1)" color="grey" flat />
+        <q-btn label="ยกเลิก" @click="cancelForm" color="grey" flat />
       </div>
     </q-form>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import { QFile } from 'quasar';
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { useImagePatientStore } from 'src/stores/patientStore/ImagePatientStore'
 import { useRouter, useRoute } from 'vue-router'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, onUnmounted } from 'vue'
 import { type Patient } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
 const patientStore = usePatientStore()
+const imagePatientStore = useImagePatientStore()
 const dialogStore = useDialogStore()
 const router = useRouter()
 const route = useRoute()
 const isEditMode = computed(() => !!route.params.id)
-
 const sexError = ref('')
-
 const departmentError = ref('')
+const roomError = ref('')
+const bedError = ref('')
+const fileInput = ref<InstanceType<typeof QFile> | null>(null);
+const previewUrl = ref<string | null>(null);
+const file = ref<File | null>(null);
+const patientId = ref<number | null>(null);
 
-//ref model
-const patientFormData = ref<Patient | null>(null)
 
-//load data Edit Mode or Create Mode
-onMounted(async () => {
-  if (isEditMode.value) {
-    const patientId = Number(route.params.id)
-    await patientStore.fetchPatientById(patientId)
+const triggerUpload = () => {
+  if (!fileInput.value || !fileInput.value.$el) return;
+  fileInput.value.$el.click();
+};
 
-    if (patientStore.patientData) {
-      patientFormData.value = { ...patientStore.patientData }
-    }
-  } else {
-    patientFormData.value = await patientStore.getEmptyPatient()
-  }
-})
 
 const sexModel = computed({
   get: () => patientFormData.value?.sex ?? null,
@@ -208,6 +164,75 @@ const sexModel = computed({
     }
   },
 })
+
+// ตัวเลือกห้องและเตียง
+const roomOptions = ref<{ id: number; name: string }[]>([])
+const bedOptions = ref<{ id: number; name: string }[]>([])
+
+const roomModel = computed({
+  get: () => (patientFormData.value ? patientFormData.value.roomID : null),
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.roomID = value
+    }
+  },
+})
+
+const bedModel = computed({
+  get: () => (patientFormData.value ? patientFormData.value.bedID : null),
+  set: (value) => {
+    if (patientFormData.value) {
+      patientFormData.value.bedID = value
+    }
+  },
+})
+
+// โหลดข้อมูลห้องและเตียง
+onMounted(() => {
+  roomOptions.value = fetchRoomOptions()
+  bedOptions.value = fetchBedOptions()
+})
+
+// ฟังก์ชันจำลองการดึงข้อมูลจาก API
+const fetchRoomOptions = () => {
+  return [
+    { id: 101, name: '101' },
+    { id: 102, name: '102' },
+    { id: 103, name: '103' },
+  ]
+}
+
+const fetchBedOptions = () => {
+  return [
+    { id: 1, name: 'เตียง 1' },
+    { id: 2, name: 'เตียง 2' },
+    { id: 3, name: 'เตียง 3' },
+  ]
+}
+
+const uploadedImage = ref('')
+
+//ref model
+const patientFormData = ref<Patient | null>(null)
+
+//load data Edit Mode or Create Mode
+onMounted(async () => {
+  if (isEditMode.value) {
+    patientId.value = Number(route.params.id)
+    await patientStore.fetchPatientById(patientId.value)
+    if (patientStore.patientData) {
+      patientFormData.value = { ...patientStore.patientData }
+      uploadedImage.value = patientStore.patientData.image || ''
+    }
+  } else {
+    patientFormData.value = await patientStore.getEmptyPatient()
+  }
+})
+
+onUnmounted(async () => {
+  await imagePatientStore.deleteTempImage();
+});
+
 
 const departmentModel = computed({
   get: () => patientFormData.value?.departmentID ?? null,
@@ -246,16 +271,162 @@ const admitDateModel = computed({
 const submitForm = async () => {
   if (!patientFormData.value) return
 
+  // Reset error messages
+  sexError.value = ''
+  departmentError.value = ''
+  roomError.value = ''
+  bedError.value = ''
+
+  let hasError = false
+
+  if (!sexModel.value) {
+    sexError.value = 'กรุณาเลือกเพศโดยกำเนิด'
+    hasError = true
+  }
+  if (!departmentModel.value) {
+    departmentError.value = 'กรุณาเลือกแผนก'
+    hasError = true
+  }
+  if (!roomModel.value) {
+    roomError.value = 'กรุณาเลือกห้อง'
+    hasError = true
+  }
+  if (!bedModel.value) {
+    bedError.value = 'กรุณาเลือกเตียง'
+    hasError = true
+  }
+
+  if (hasError) return
+
   try {
+    let patientId: number | null = null;
     if (isEditMode.value) {
-      await patientStore.updatePatient(patientFormData.value.id, patientFormData.value)
+      await patientStore.updatePatient(patientFormData.value.id, patientFormData.value);
+      patientId = patientFormData.value.id;
     } else {
-      await patientStore.createPatient(patientFormData.value)
+      const newPatient = await patientStore.createPatient(patientFormData.value);
+      if (newPatient && newPatient.id) {
+        patientId = newPatient.id;
+      } else {
+        console.error("❌ Error: createPatient() ไม่คืนค่า");
+      }
     }
-    router.go(-1)
-    await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm')
+
+    if (patientId && file.value) {
+      const finalImageUrl = await imagePatientStore.uploadImage(file.value, patientId);
+      if (finalImageUrl) {
+        patientFormData.value.image = finalImageUrl;
+      }
+    }
+
+    router.go(-1);
+    await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm');
   } catch (error) {
-    console.error('Error submitting form:', error)
+    console.error('❌ Error submitting form:', error);
+  }
+};
+
+const handleFileChange = (newFile: File | null) => {
+  if (newFile) {
+    previewUrl.value = URL.createObjectURL(newFile)
+    file.value = newFile
+  } else {
+    previewUrl.value = null
+    file.value = null
   }
 }
+
+
+const cancelForm = async () => {
+  await imagePatientStore.deleteTempImage()
+  router.go(-1)
+}
+
+const patientImageUrl = computed(() => {
+  return patientFormData.value?.image ? `${patientFormData.value.image}` : undefined
+})
+
+
+
+
+
 </script>
+<style scoped>
+.upload-container {
+  width: 300px;
+  height: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #f0f0f0;
+}
+
+.upload-box {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 🔹 ไอคอน `+` ตอนยังไม่มีรูป */
+.upload-icon {
+  font-size: 80px;
+  color: gray;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.6;
+  z-index: 2;
+  cursor: pointer;
+}
+
+/* 🔹 กรอบรูป */
+.image-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* 🔹 รูปภาพที่อัปโหลด */
+.preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* 🔹 ฟิลเตอร์สีเทาและไอคอนดินสอ */
+.hover-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  /* ✅ สีเทา */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  border-radius: 8px;
+}
+
+.image-container:hover .hover-overlay {
+  opacity: 1;
+  /* ✅ แสดงเมื่อ Hover */
+}
+
+/* 🔹 ไอคอนดินสอ */
+.edit-icon {
+  font-size: 48px;
+  color: white;
+  cursor: pointer;
+}
+</style>
