@@ -2,8 +2,14 @@
   <q-page class="q-pa-md full-height">
     <div class="row items-center">
       <div>
-        <q-icon v-for="size in ['md']" :key="size" :size="size" name="info" class="text-h5 q-mr-sm"
-          style="display: inline-block; vertical-align: middle" />
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
       </div>
       <q-toolbar-title style="vertical-align: middle" class="text-h4">
         ข้อมูลผู้ป่วย
@@ -14,14 +20,18 @@
       <!-- Info -->
       <div class="col-10">
         <q-card-section class="bg-dark text-white q-pa-sm text-center">
-          <strong class="center">ข้อมูลผู้ป่วย</strong><q-btn dense round flat icon="more_vert" size="sm"
-            class="absolute-right">
+          <strong class="center">ข้อมูลผู้ป่วย</strong
+          ><q-btn dense round flat icon="more_vert" size="sm" class="absolute-right">
             <q-menu>
               <q-list style="min-width: 150px">
                 <q-item clickable v-close-popup @click="patientInfo && editData(patientInfo.id)">
                   <q-item-section>แก้ไขข้อมูล</q-item-section>
                 </q-item>
-                <q-item clickable v-close-popup @click="patientInfo && confirmDelete(patientInfo.id)">
+                <q-item
+                  clickable
+                  v-close-popup
+                  @click="patientInfo && confirmDelete(patientInfo.id)"
+                >
                   <q-item-section>ลบข้อมูล</q-item-section>
                 </q-item>
               </q-list>
@@ -64,7 +74,8 @@
                 ห้อง {{ patientInfo?.roomID }}/เตียง {{ patientInfo?.bedID }}
               </div>
               <div class="text-subtitle1 font-info">
-                <strong>วันที่เข้ารักษา : </strong>{{ patientInfo?.admitDate?.toLocaleDateString() }}
+                <strong>วันที่เข้ารักษา : </strong
+                >{{ patientInfo?.admitDate?.toLocaleDateString() }}
               </div>
               <div class="text-subtitle1 font-info">
                 <strong>เบอร์ญาติ : </strong> {{ patientInfo?.telFam }}
@@ -88,7 +99,10 @@
       </div>
     </div>
 
-    <div class="row q-col-gutter-md q-pa-md" style="max-width: 100%; height: 300px; margin-top: 30px">
+    <div
+      class="row q-col-gutter-md q-pa-md"
+      style="max-width: 100%; height: 300px; margin-top: 30px"
+    >
       <!-- Position -->
       <div class="col col-3">
         <div style="margin-bottom: 12px">
@@ -106,7 +120,10 @@
         <q-card-section class="bg-dark text-white q-pa-sm text-center">
           <strong class="center">ระยะเวลาที่ไม่อยู่เตียง</strong>
         </q-card-section>
-        <q-card class="q-pa-md full-width flex flex-center column bordered black-border" style="height: 100px">
+        <q-card
+          class="q-pa-md full-width flex flex-center column bordered black-border"
+          style="height: 100px"
+        >
           <div class="text-h4">270 min(4.5)</div>
         </q-card>
       </div>
@@ -119,8 +136,11 @@
               <strong class="center">สถานะ</strong>
             </q-card-section>
             <q-card class="q-pa-md flex flex-center bordered black-border" style="height: 100px">
-              <img :src="patientInfo?.status === 1 ? '/bedicon/mark.png' : '/bedicon/check.png'" alt="Status Icon"
-                class="status-icon" />
+              <img
+                :src="patientInfo?.status === 1 ? '/bedicon/mark.png' : '/bedicon/check.png'"
+                alt="Status Icon"
+                class="status-icon"
+              />
               <div class="text-h5">
                 {{ patientInfo?.status === 1 ? 'อยู่ในเกณฑ์อันตราย' : 'อยู่ในเกณฑ์ปลอยภัย' }}
               </div>
@@ -143,7 +163,10 @@
           <q-card-section class="bg-dark text-white q-pa-sm text-center">
             <strong class="center">จำนวนที่ลุกออกจากเตียง</strong>
           </q-card-section>
-          <q-card class="q-pa-md flex flex-center column bordered black-border" style="height: 100px">
+          <q-card
+            class="q-pa-md flex flex-center column bordered black-border"
+            style="height: 100px"
+          >
             <div class="text-subtitle1 text-grey-6">ที่ผ่านมา 24 ชม</div>
             <div class="text-h5">จำนวน 3 ครั้ง</div>
           </q-card>
@@ -243,7 +266,7 @@ const patientInfo = computed(() => {
     heartRate: patient.heartRate,
     oxygen: patient.oxygen,
     position: patient.position,
-    status: patient.status
+    status: patient.status,
   }
 
   const updatedPatient = {
@@ -259,7 +282,6 @@ const patientInfo = computed(() => {
 
   return updatedPatient
 })
-
 
 //ไปหน้าแก้ไข
 const editData = (id: number) => router.push(`/patientform-page/${id}`)
@@ -279,14 +301,10 @@ const confirmDelete = async (id: number) => {
 const patientImageUrl = computed(() => {
   const image = patientInfo.value?.image
   if (image) {
-    return image.startsWith('/uploads/')
-      ? `http://localhost:3000${image}`
-      : image
+    return image.startsWith('/uploads/') ? `http://localhost:3000${image}` : image
   }
   return '/bedicon/bed.jpg'
 })
-
-
 </script>
 
 <style scoped>
