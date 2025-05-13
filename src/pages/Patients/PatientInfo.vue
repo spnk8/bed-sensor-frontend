@@ -113,7 +113,12 @@
             <div class="text-subtitle1 flex-center column">{{ patientInfo?.positionLabel }}</div>
 
             <div class="flex-center column">
-              <q-img :src="patientInfo?.positionImage" alt="position" class="icon-img" contain />
+              <q-img
+                :src="patientInfo?.positionImage"
+                alt="position"
+                class="image-position"
+                contain
+              />
             </div>
           </q-card>
         </div>
@@ -319,6 +324,11 @@ const patientImageUrl = computed(() => {
   width: 150px;
   height: 150px;
   object-fit: contain;
+}
+
+.image-position {
+  width: 250px;
+  height: 190px;
 }
 
 .black-border {

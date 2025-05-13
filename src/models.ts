@@ -29,6 +29,14 @@ export interface Patient {
   updated_date: Date | null
 }
 
+export interface Sensor {
+  patientID: string
+  patientName: string
+  id: string
+  sensorType: string
+  sensorStatus: string
+}
+
 export interface Role {
   id: number
   name: string
