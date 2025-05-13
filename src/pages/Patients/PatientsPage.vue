@@ -3,14 +3,27 @@
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center">
         <div>
-          <q-icon v-for="size in ['md']" :key="size" :size="size" name="info" class="text-h5 q-mr-sm"
-            style="display: inline-block; vertical-align: middle" />
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
         </div>
         <q-toolbar-title style="vertical-align: middle"> ข้อมูลผู้ป่วย </q-toolbar-title>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input outlined dense v-model="search" placeholder="กรอกรหัสผู้ป่วย" class="q-mx-md" style="max-width: 250px">
+      <q-input
+        outlined
+        dense
+        v-model="search"
+        placeholder="กรอกรหัสผู้ป่วย"
+        class="q-mx-md"
+        style="max-width: 250px"
+      >
         <template v-slot:append>
           <q-icon name="search" />
         </template>
@@ -18,7 +31,13 @@
 
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
       <div class="row items-center">
-        <q-btn @click="goToPatientForm" color="primary" label="เพิ่มผู้ป่วย" icon="add" class="q-mr-sm" />
+        <q-btn
+          @click="goToPatientForm"
+          color="primary"
+          label="เพิ่มผู้ป่วย"
+          icon="add"
+          class="q-mr-sm"
+        />
         <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
           <q-list>
             <q-item clickable v-close-popup @click="setSortOrder('asc')">
@@ -167,7 +186,6 @@ const displayedPatients = computed(() => {
     return updatedPatient
   })
 })
-
 
 // ไปหน้าเพิ่ม
 const goToPatientForm = () => router.push('/patientform-page')

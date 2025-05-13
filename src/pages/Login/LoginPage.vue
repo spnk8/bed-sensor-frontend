@@ -17,18 +17,42 @@
       <q-card-section>
         <!-- ฟอร์มล็อกอิน -->
         <q-form class="q-gutter-md" @submit.prevent="btnLogin">
-          <q-input v-model="email" label="กรอกชื่อบัญชีผู้ใช้" outlined dense lazy-rules
-            :rules="[(val) => !!val || 'กรุณากรอกชื่อบัญชีผู้ใช้']" prepend-icon="person" />
-          <q-input v-model="password" label="Password" :type="hidePass ? 'password' : 'text'" outlined dense lazy-rules
-            :rules="[(val) => !!val || 'กรุณากรอกรหัสผ่าน']" prepend-icon="lock">
+          <q-input
+            v-model="email"
+            label="Email"
+            outlined
+            dense
+            lazy-rules
+            :rules="[(val) => !!val || 'กรุณากรอกชื่อบัญชีผู้ใช้']"
+            prepend-icon="person"
+          />
+          <q-input
+            v-model="password"
+            label="Password"
+            :type="hidePass ? 'password' : 'text'"
+            outlined
+            dense
+            lazy-rules
+            :rules="[(val) => !!val || 'กรุณากรอกรหัสผ่าน']"
+            prepend-icon="lock"
+          >
             <template v-slot:append>
-              <q-icon :name="hidePass ? 'visibility_off' : 'visibility'" class="cursor-pointer"
-                @click="hidePass = !hidePass" />
+              <q-icon
+                :name="hidePass ? 'visibility_off' : 'visibility'"
+                class="cursor-pointer"
+                @click="hidePass = !hidePass"
+              />
             </template>
           </q-input>
           <q-card-section class="q-pa-none">
-            <q-btn label="เข้าสู่ระบบ" unelevated type="summit" class="full-width login-btn"
-              style="background-color: #222d32; color: white" @click="btnLogin" />
+            <q-btn
+              label="เข้าสู่ระบบ"
+              unelevated
+              type="summit"
+              class="full-width login-btn"
+              style="background-color: #222d32; color: white"
+              @click="btnLogin"
+            />
           </q-card-section>
         </q-form>
       </q-card-section>
