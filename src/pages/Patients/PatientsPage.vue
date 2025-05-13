@@ -86,7 +86,7 @@
           <!-- Content -->
           <div class="row no-wrap equal-height">
             <div class="col-6 flex flex-center column q-pa-md border-right image-container">
-              <div class="text-bold">{{ patient.positionLabel }}</div>
+              <!-- <div class="text-bold">{{ patient.positionLabel }}</div> -->
               <q-img :src="patient.positionImage" alt="position" class="icon-img" contain />
             </div>
 
@@ -98,7 +98,9 @@
 
           <!-- BPM Section -->
           <div class="row border-top bpm-section">
-            <div class="col-6 q-pa-md"></div>
+            <div class="col-6 q-pa-md row items-center justify-center">
+              <div class="text-bold">{{ patient.positionLabel }}</div>
+            </div>
             <div class="col-6 q-pa-md border-left row items-center justify-center">
               <div class="text-h4">{{ patient.heartRate }}</div>
               <q-icon name="favorite" color="red" size="md" class="q-ml-xs" />
