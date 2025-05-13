@@ -110,7 +110,9 @@
             <strong class="center">ตำแหน่งผู้ป่วย</strong>
           </q-card-section>
           <q-card class="q-pa-md bordered black-border" style="height: 250px">
-            <div class="text-subtitle1 flex-center column">{{ patientInfo?.positionLabel }}</div>
+            <div class="text-subtitle1 flex-center column text-bold">
+              {{ patientInfo?.positionLabel }}
+            </div>
 
             <div class="flex-center column">
               <q-img
@@ -327,8 +329,8 @@ const patientImageUrl = computed(() => {
 }
 
 .image-position {
-  width: 250px;
-  height: 190px;
+  width: 200px;
+  height: 200px;
 }
 
 .black-border {

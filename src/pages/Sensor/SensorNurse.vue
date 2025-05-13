@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <q-page class="q-pa-md" style="overflow: hidden">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -30,23 +30,44 @@
         </q-input>
       </div>
 
+      <!-- Template -->
       <div class="rowcol-2">
         <q-btn color="primary" label="เพิ่มเทมเพลต" icon="add" class="q-mr-sm" />
       </div>
     </div>
 
-    <q-table
-      style="height: 400px"
-      flat
-      bordered
-      title="Treats"
-      :rows="rows"
-      :columns="columns"
-      row-key="index"
-      virtual-scroll
-      v-model:pagination="pagination"
-      :rows-per-page-options="[0]"
-    />
+    <!-- Table -->
+    <div>
+      <q-table
+        :rows="rows"
+        :columns="columns"
+        row-key="id"
+        virtual-scroll
+        style="height: 770px"
+        flat
+        bordered
+        :rows-per-page-options="[15]"
+      >
+        <!-- Toggle Status -->
+        <template v-slot:body-cell-sensorStatus="props">
+          <q-td :props="props">
+            <q-toggle
+              v-model="props.row.sensorStatus"
+              true-value="Active"
+              false-value="Inactive"
+              color="blue"
+            />
+          </q-td>
+        </template>
+
+        <!-- ปุ่ม Action -->
+        <template v-slot:body-cell-manage="props">
+          <q-td :props="props">
+            <q-btn label="Setting" color="grey" size="sm" icon="build" />
+          </q-td>
+        </template>
+      </q-table>
+    </div>
   </q-page>
 </template>
 
@@ -68,6 +89,104 @@ const sensors = ref<Sensor[]>([
     patientID: '2',
     patientName: 'John Farmer',
     id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '2',
+    patientName: 'John Farmer',
+    id: '2',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '4',
+    patientName: 'John Farmer',
+    id: '4',
+    sensorType: 'bedsensor',
+    sensorStatus: 'Inactive',
+  },
+  {
+    patientID: '3',
+    patientName: 'John Farmer',
+    id: '3',
     sensorType: 'bedsensor',
     sensorStatus: 'Inactive',
   },
@@ -114,25 +233,17 @@ const columns: QTableProps['columns'] = [
     name: 'sensorStatus',
     label: 'Sensor Status',
     field: 'sensorStatus',
-    align: 'left',
+    align: 'center',
     sortable: true,
   },
   {
     name: 'manage',
     label: 'Manage',
     field: 'manage',
-    align: 'left',
+    align: 'center',
     sortable: false,
   },
 ]
-
-// pagination
-const pagination = ref({
-  page: 1,
-  rowsPerPage: 0, // virtual scroll
-  sortBy: 'index',
-  descending: false,
-})
 </script>
 
 <style scoped></style>
