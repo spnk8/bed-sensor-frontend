@@ -22,7 +22,7 @@
           v-model="search"
           placeholder="Sensor ID"
           class="q-mx-md"
-          style="max-width: 250px"
+          style="width: 330px"
         >
           <template v-slot:append>
             <q-icon name="search" />
@@ -32,7 +32,13 @@
 
       <!-- Template -->
       <div class="rowcol-2">
-        <q-btn color="primary" label="เพิ่มเทมเพลต" icon="add" class="q-mr-sm" />
+        <q-btn
+          color="black"
+          label="เพิ่มเทมเพลต"
+          icon="add"
+          class="q-mr-sm"
+          @click="templateDialog = true"
+        />
       </div>
     </div>
 
@@ -63,140 +69,108 @@
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
-            <q-btn label="Setting" color="grey" size="sm" icon="build" />
+            <q-btn
+              label="Setting"
+              color="grey"
+              size="sm"
+              icon="build"
+              @click="router.push('/sensorssetting-page')"
+            />
           </q-td>
         </template>
       </q-table>
+
+      <!-- Template Create -->
+      <q-dialog v-model="templateDialog">
+        <q-card style="width: 600px; height: 280px" class="card_template">
+          <q-card-section>
+            <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
+          </q-card-section>
+
+          <q-card-section>
+            <div class="col q-col-gutter-md">
+              <div class="col-12">
+                <q-input
+                  outlined
+                  dense
+                  v-model="name"
+                  placeholder="Template Name"
+                  class="q-mx-md"
+                  style="width: 500px"
+                >
+                </q-input>
+              </div>
+              <div class="col-12" style="margin-left: 17px">
+                <q-btn-dropdown style="width: 500px" class="q-pa-xs">
+                  <template v-slot:label>
+                    <div class="row justify-between items-center full-width">
+                      <span class="text-left" style="margin-left: 7px">DROPDOWN BUTTON</span>
+                    </div>
+                  </template>
+                  <q-list>
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Photos</q-item-label>
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Videos</q-item-label>
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Articles</q-item-label>
+                      </q-item-section>
+                    </q-item>
+                  </q-list>
+                </q-btn-dropdown>
+              </div>
+            </div>
+          </q-card-section>
+
+          <q-card-actions align="center" style="margin: 12px">
+            <q-btn
+              class="button"
+              label="ยืนยัน"
+              color="black"
+              v-close-popup
+              style="margin-right: 26px"
+            />
+            <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
     </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
+import { useRouter } from 'vue-router'
+import { name } from '@vue/eslint-config-prettier/skip-formatting'
+import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+
+const templateDialog = ref(false)
+const router = useRouter()
+const sensorStore = useSensorStore()
 
 // ข้อมูล Mock Frontend
-const sensors = ref<Sensor[]>([
-  {
-    patientID: '1',
-    patientName: 'Tony Stark',
-    id: '1',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Active',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '2',
-    patientName: 'John Farmer',
-    id: '2',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '4',
-    patientName: 'John Farmer',
-    id: '4',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-  {
-    patientID: '3',
-    patientName: 'John Farmer',
-    id: '3',
-    sensorType: 'bedsensor',
-    sensorStatus: 'Inactive',
-  },
-])
+const sensors = ref<Sensor[]>([])
 
 // ค้นหาด้วย Sensor ID
 const search = ref('')
 const rows = computed(() => {
   if (!search.value) return sensors.value
   return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
+})
+
+onMounted(() => {
+  sensors.value = sensorStore.getSensors()
 })
 
 // columns Table
@@ -246,4 +220,15 @@ const columns: QTableProps['columns'] = [
 ]
 </script>
 
-<style scoped></style>
+<style scoped>
+.button {
+  width: 100px;
+  border: 1px solid black;
+  border-radius: 0%;
+}
+
+.card_template {
+  border: 1px solid black;
+  border-radius: 2;
+}
+</style>
