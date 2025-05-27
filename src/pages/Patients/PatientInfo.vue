@@ -24,13 +24,17 @@
           ><q-btn dense round flat icon="more_vert" size="sm" class="absolute-right">
             <q-menu>
               <q-list style="min-width: 150px">
-                <q-item clickable v-close-popup @click="patientInfo && editData(patientInfo.id)">
+                <q-item
+                  clickable
+                  v-close-popup
+                  @click="patientInfo && editData(patientInfo.patient_id)"
+                >
                   <q-item-section>แก้ไขข้อมูล</q-item-section>
                 </q-item>
                 <q-item
                   clickable
                   v-close-popup
-                  @click="patientInfo && confirmDelete(patientInfo.id)"
+                  @click="patientInfo && confirmDelete(patientInfo.patient_id)"
                 >
                   <q-item-section>ลบข้อมูล</q-item-section>
                 </q-item>
@@ -45,7 +49,7 @@
                 <!-- image patient -->
                 <img :src="patientImageUrl" />
               </q-avatar>
-              <div class="text-h6">หมายเลขประจำตัว {{ patientInfo?.id }}</div>
+              <div class="text-h6">หมายเลขประจำตัว {{ patientInfo?.patient_id }}</div>
             </div>
 
             <div class="col-5">
@@ -71,7 +75,7 @@
             <div class="col-4">
               <div class="text-subtitle1 font-info">
                 <strong>ห้องพัก/เตียง :</strong>
-                ห้อง {{ patientInfo?.roomID }}/เตียง {{ patientInfo?.bedID }}
+                ห้อง {{ patientInfo?.room_id }}/เตียง {{ patientInfo?.bed_id }}
               </div>
               <div class="text-subtitle1 font-info">
                 <strong>วันที่เข้ารักษา : </strong
@@ -235,7 +239,10 @@ const JSChart = ref<HTMLCanvasElement | null>(null)
 Chart.register(...registerables)
 
 onMounted(async () => {
-  await patientStore.fetchPatientById(Number(route.params.id))
+  await patientStore.fetchPatientById(Number(route.params.patient_id))
+  console.log(patientInfo.value?.bed_id)
+  console.log(patientInfo.value?.floor_id)
+  console.log(patientInfo.value?.room_id)
   //chart.js
   if (!JSChart.value) return
   new Chart(JSChart.value, {
@@ -269,7 +276,7 @@ onMounted(async () => {
 const patientInfo = computed(() => {
   const patient = patientStore.patientData
   if (!patient) return null
-  const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
+  const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id) ?? {
     heartRate: patient.heartRate,
     oxygen: patient.oxygen,
     position: patient.position,

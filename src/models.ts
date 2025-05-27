@@ -10,10 +10,10 @@ export interface User {
 }
 
 export interface Patient {
-  id: number
-  bedID: number | null
-  roomID: number | null
-  departmentID: number | null
+  patient_id: number
+  bed_id: number | null
+  room_id: number | null
+  floor_id: number | null
   name: string
   birthDate: Date | null
   admitDate: Date | null
@@ -25,10 +25,14 @@ export interface Patient {
   remark: string | null
   oxygen: number
   heartRate: number
+  created_user_id: number | null
+  update_user_id: number | null
   created_date: Date | null
   updated_date: Date | null
+  sensor_id: number | null
+  device_id: number | null
+  broker_id: number | null
 }
-
 export interface Sensor {
   patientID: string
   patientName: string

@@ -36,13 +36,13 @@ export const useNotification = defineStore('notificationStore', () => {
       const currentTime = new Date().toISOString()
       // ✅ Oxygen ต่ำ
       if (patient.oxygen < settings.oxygen.minValue) {
-        const alertId = patient.id * 100 + 1
+        const alertId = patient.patient_id * 100 + 1
         if (!existingNotifications.has(alertId)) {
           existingNotifications.add(alertId)
           newNotifications.push({
             id: alertId,
             userId: userId,
-            patientId: patient.id, // ✅ เก็บแค่ patientId
+            patientId: patient.patient_id, // ✅ เก็บแค่ patientId
             notificationType: 1,
             isActive: true,
             createdDate: currentTime,
@@ -55,13 +55,13 @@ export const useNotification = defineStore('notificationStore', () => {
         patient.heartRate > settings.heartRate.maxValue ||
         patient.heartRate < settings.heartRate.minValue
       ) {
-        const alertId = patient.id * 100 + 2
+        const alertId = patient.patient_id * 100 + 2
         if (!existingNotifications.has(alertId)) {
           existingNotifications.add(alertId)
           newNotifications.push({
             id: alertId,
             userId: userId,
-            patientId: patient.id,
+            patientId: patient.patient_id,
             notificationType: 2,
             isActive: true,
             createdDate: currentTime,
@@ -71,13 +71,13 @@ export const useNotification = defineStore('notificationStore', () => {
       }
 
       if (!settings.position.allowedValues.includes(patient.position)) {
-        const alertId = patient.id * 100 + 3
+        const alertId = patient.patient_id * 100 + 3
         if (!existingNotifications.has(alertId)) {
           existingNotifications.add(alertId)
           newNotifications.push({
             id: alertId,
             userId: userId,
-            patientId: patient.id,
+            patientId: patient.patient_id,
             notificationType: 3,
             isActive: true,
             createdDate: currentTime,
