@@ -105,6 +105,30 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+    {
+    path: '/user-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'UserManagement',
+        component: () => import('pages/UserManagement/UserM.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+      {
+    path: '/location-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Location Management',
+        component: () => import('pages/LocationManagement/LocationManagent.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   {
     //error page
     path: '/:catchAll(.*)*',

@@ -85,7 +85,7 @@
 
         <q-separator />
 
-        <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
+        <EssentialLink v-for="link in filteredLinks" :key="link.title" v-bind="link" />
       </q-list>
       <q-space />
 
@@ -108,13 +108,15 @@
 
 <script setup lang="ts">
 import { ref, watchEffect, computed } from 'vue'
-import EssentialLink, { type EssentialLinkProps } from 'components/EssentialLink.vue'
+import EssentialLink, { type EssentialLinkProps as BaseEssentialLinkProps } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
-
+interface EssentialLinkProps extends BaseEssentialLinkProps {
+  role: number[] | number
+}
 const showDialog = ref(false)
 const selectedNotification = ref<Record<string, string | number>>({})
 
@@ -154,11 +156,22 @@ const leftDrawerOpen = ref(false)
 
 // ✅ รายการลิงก์ของ Sidebar
 const linksList: EssentialLinkProps[] = [
-  { title: 'Patients', icon: 'bed', link: '/patients-page' },
-  { title: 'Sensor Management', icon: 'code', link: '/sensorsmanagement-page' },
-  { title: 'Alert History', icon: 'record_voice_over', link: '/notifications-page' },
-  { title: 'Dashboard', icon: 'chat', link: '/dashboard-page' },
+  { title: 'Patients', icon: 'bed', link: '/patients-page', role: [1, 2,3] },
+  { title: 'Sensor Management', icon: 'code', link: '/sensorsmanagement-page', role: [1,2,3] },
+  { title: 'Alert History', icon: 'record_voice_over', link: '/notifications-page', role: [1, 2,3] },
+  { title: 'User Management', icon: 'person', link: '/user-management', role: [2,3] },
+  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2,3] },
 ]
+
+const filteredLinks = computed(() => {
+  const userRole = authStore.currentUser?.role_id
+  if (!userRole) return []
+  return linksList.filter(link =>
+    Array.isArray(link.role)
+      ? link.role.includes(userRole)
+      : link.role === userRole
+        )
+})
 
 // ✅ รายการแจ้งเตือน (กำหนด Type)
 const notifications = ref<Notification[]>([])
