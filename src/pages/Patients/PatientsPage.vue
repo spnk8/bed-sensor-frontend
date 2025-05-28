@@ -62,20 +62,20 @@
         <div class="patient-container bordered black-border">
           <!-- Header -->
           <div class="header-section row items-center q-pa-sm bg-dark text-white border-bottom">
-            <div class="col">เตียง {{ patient.bedID }} - {{ patient.name }}</div>
+            <div class="col">เตียง {{ patient.bed_id }} - {{ patient.name }}</div>
             <q-icon v-if="patient.statusLabel === 'Critical'" name="error" color="red" size="sm" />
             <q-space />
             <q-btn dense round flat icon="more_vert">
               <q-menu>
                 <q-list style="min-width: 150px">
-                  <q-item clickable v-close-popup @click="viewDetails(patient.id)">
+                  <q-item clickable v-close-popup @click="viewDetails(patient.patient_id)">
                     <q-item-section>ดูข้อมูลเพิ่มเติม</q-item-section>
                   </q-item>
-                  <q-item clickable @click="editData(patient.id)">
+                  <q-item clickable @click="editData(patient.patient_id)">
                     <q-item-section>แก้ไขข้อมูล</q-item-section>
                   </q-item>
 
-                  <q-item clickable v-close-popup @click="confirmDelete(patient.id)">
+                  <q-item clickable v-close-popup @click="confirmDelete(patient.patient_id)">
                     <q-item-section>ลบข้อมูล</q-item-section>
                   </q-item>
                 </q-list>
@@ -150,8 +150,8 @@ const filteredPatients = computed(() => {
 const sortedPatients = computed(() => {
   const patients = filteredPatients.value
   return patients.sort((a, b) => {
-    const bedA = typeof a.bedID === 'number' ? a.bedID : parseInt(String(a.bedID), 10)
-    const bedB = typeof b.bedID === 'number' ? b.bedID : parseInt(String(b.bedID), 10)
+    const bedA = typeof a.bed_id === 'number' ? a.bed_id : parseInt(String(a.bed_id), 10)
+    const bedB = typeof b.bed_id === 'number' ? b.bed_id : parseInt(String(b.bed_id), 10)
 
     if (sortOrder.value === 'asc') {
       return bedA - bedB
@@ -168,7 +168,7 @@ const sortedPatients = computed(() => {
 
 const displayedPatients = computed(() => {
   return sortedPatients.value.map((patient) => {
-    const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
+    const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id) ?? {
       heartRate: patient.heartRate,
       oxygen: patient.oxygen,
       position: patient.position,
@@ -192,18 +192,18 @@ const displayedPatients = computed(() => {
 // ไปหน้าเพิ่ม
 const goToPatientForm = () => router.push('/patientform-page')
 // ไปหน้า Details
-const viewDetails = (id: number) => router.push(`/patientinfo-page/${id}`)
+const viewDetails = (patient_id: number) => router.push(`/patientinfo-page/${patient_id}`)
 // ไปหน้า แก้ไข
-const editData = (id: number) => router.push(`/patientform-page/${id}`)
+const editData = (patient_id: number) => router.push(`/patientform-page/${patient_id}`)
 // ไปหน้า ลบ
-const confirmDelete = async (id: number) => {
+const confirmDelete = async (patient_id: number) => {
   const isConfirmed = await dialogStore.openDialog(
     'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
     'confirm-cancel',
   )
 
   if (isConfirmed) {
-    await patientStore.deletePatient(id)
+    await patientStore.deletePatient(patient_id)
     await router.push('/patients-page')
   }
 }
