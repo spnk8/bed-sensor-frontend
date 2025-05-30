@@ -100,12 +100,11 @@
           </q-item-section>
           <q-item-section>
             <q-item-label>{{ authStore.currentUser?.name }}</q-item-label>
-            <q-item-label caption>role</q-item-label>
+            <q-item-label caption>{{ NameRole(authStore.currentUser?.role_id!) }}</q-item-label>
           </q-item-section>
         </q-item>
 
         <q-separator />
-
         <EssentialLink v-for="link in filteredLinks" :key="link.title" v-bind="link" />
       </q-list>
       <q-space />
@@ -133,7 +132,9 @@
 
 <script setup lang="ts">
 import { ref, watchEffect, computed } from 'vue'
-import EssentialLink, { type EssentialLinkProps as BaseEssentialLinkProps } from 'components/EssentialLink.vue'
+import EssentialLink, {
+  type EssentialLinkProps as BaseEssentialLinkProps,
+} from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useNotification } from 'src/stores/notificationStore/notificationStore'
@@ -181,21 +182,24 @@ const leftDrawerOpen = ref(false)
 
 // ✅ รายการลิงก์ของ Sidebar
 const linksList: EssentialLinkProps[] = [
-  { title: 'Patients', icon: 'bed', link: '/patients-page', role: [1, 2,3] },
-  { title: 'Sensor Management', icon: 'code', link: '/sensorsmanagement-page', role: [1,2,3] },
-  { title: 'Alert History', icon: 'record_voice_over', link: '/notifications-page', role: [1, 2,3] },
-  { title: 'User Management', icon: 'person', link: '/user-management', role: [2,3] },
-  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2,3] },
+  { title: 'Patients', icon: 'bed', link: '/patients-page', role: [1, 2, 3] },
+  { title: 'Sensor Management', icon: 'code', link: '/sensorsmanagement-page', role: [1, 2, 3] },
+  {
+    title: 'Alert History',
+    icon: 'record_voice_over',
+    link: '/notifications-page',
+    role: [1, 2, 3],
+  },
+  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3] },
+  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2, 3] },
 ]
 
 const filteredLinks = computed(() => {
   const userRole = authStore.currentUser?.role_id
   if (!userRole) return []
-  return linksList.filter(link =>
-    Array.isArray(link.role)
-      ? link.role.includes(userRole)
-      : link.role === userRole
-        )
+  return linksList.filter((link) =>
+    Array.isArray(link.role) ? link.role.includes(userRole) : link.role === userRole,
+  )
 })
 
 // ✅ รายการแจ้งเตือน (กำหนด Type)
@@ -260,6 +264,19 @@ function getNotificationTitle(notificationType: number): string {
 async function btnLogout() {
   authStore.logout()
   await router.replace('/')
+}
+
+function NameRole(roleId: number) {
+  switch (roleId) {
+    case 1:
+      return 'Nurse'
+    case 2:
+      return 'Admin'
+    case 3:
+      return 'Super Admin'
+    default:
+      return '-'
+  }
 }
 </script>
 
