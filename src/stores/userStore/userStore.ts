@@ -12,6 +12,7 @@ export const useUserStore = defineStore('user', () => {
       return await axios.post(`${apiUrl}/login`, { email, password })
     } catch (err) {
       console.error('Login failed:', err)
+      return false
     }
   }
 

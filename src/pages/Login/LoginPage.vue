@@ -56,12 +56,14 @@
           </q-card-section>
         </q-form>
       </q-card-section>
+      <LoginFailedDialog v-if="showDialog" @close="showDialog = false" />
     </q-card>
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { useAuthStore } from 'src/stores/authStore/authStore'
+import LoginFailedDialog from 'src/components/dialog/LoginFailedDialog.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -70,6 +72,7 @@ const email = ref('')
 const password = ref('')
 const authStore = useAuthStore()
 const hidePass = ref(true)
+const showDialog = ref(false)
 
 async function btnLogin() {
   if (email.value && password.value) {
@@ -78,6 +81,8 @@ async function btnLogin() {
       if (isLogin) {
         await router.replace('/patients-page')
         console.log('sucessfully to login')
+      } else {
+        showDialog.value = true
       }
     } catch (e) {
       console.error('Error to login:', e)
