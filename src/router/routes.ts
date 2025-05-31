@@ -29,7 +29,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
-        path: ':id',
+        path: ':patient_id',
         name: 'PatientInfo',
         component: () => import('pages/Patients/PatientInfo.vue'),
         meta: { requireAuth: true },
@@ -79,6 +79,30 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+  {
+    path: '/sensorsmanagementadmin-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorAdmin',
+        component: () => import('pages/Sensor/SensorAdmin.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sensorsform-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorForm',
+        component: () => import('pages/Sensor/SensorForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   //Notification
   {
     path: '/notifications-page',
@@ -101,6 +125,30 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'DashboardNurse',
         component: () => import('pages/Dashboard/DashboardNurse.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/user-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'UserManagement',
+        component: () => import('pages/UserManagement/UserM.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/location-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Location Management',
+        component: () => import('pages/LocationManagement/LocationManagent.vue'),
       },
     ],
     meta: { requireAuth: true },
