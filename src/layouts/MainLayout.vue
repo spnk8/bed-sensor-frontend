@@ -182,8 +182,14 @@ const leftDrawerOpen = ref(false)
 
 // ✅ รายการลิงก์ของ Sidebar
 const linksList: EssentialLinkProps[] = [
-  { title: 'Patients', icon: 'bed', link: '/patients-page', role: [1, 2, 3] },
-  { title: 'Sensor Management', icon: 'code', link: '/sensorsmanagement-page', role: [1, 2, 3] },
+  { title: 'Patients', icon: 'bed', link: '/patients-page', role: [1] },
+  { title: 'Sensor Management', icon: 'code', link: '/sensorsmanagement-page', role: [1] },
+  {
+    title: 'Sensor Management',
+    icon: 'code',
+    link: '/sensorsmanagementadmin-page',
+    role: [2, 3],
+  },
   {
     title: 'Alert History',
     icon: 'record_voice_over',

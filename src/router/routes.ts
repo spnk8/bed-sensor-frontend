@@ -79,6 +79,30 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+  {
+    path: '/sensorsmanagementadmin-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorAdmin',
+        component: () => import('pages/Sensor/SensorAdmin.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sensorsform-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorForm',
+        component: () => import('pages/Sensor/SensorForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   //Notification
   {
     path: '/notifications-page',
@@ -105,7 +129,7 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
-    {
+  {
     path: '/user-management',
     component: () => import('layouts/MainLayout.vue'),
     children: [
@@ -117,7 +141,7 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
-      {
+  {
     path: '/location-management',
     component: () => import('layouts/MainLayout.vue'),
     children: [
