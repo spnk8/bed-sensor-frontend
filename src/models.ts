@@ -44,8 +44,15 @@ export interface Sensor {
   patientID: string
   patientName: string
   id: string
-  sensorType: string
+  sensorType: SensorType | null
   sensorStatus: string
+}
+
+export interface SensorType {
+  id: number
+  name: string
+  created_date: Date | null
+  updated_date: Date | null
 }
 
 export interface Role {
