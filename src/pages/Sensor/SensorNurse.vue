@@ -135,9 +135,8 @@
             <q-btn
               class="button"
               label="ยืนยัน"
-              color="black"
               v-close-popup
-              style="margin-right: 26px"
+              style="margin-right: 26px; background-color: #222d32; color: white"
             />
             <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
           </q-card-actions>

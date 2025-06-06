@@ -54,12 +54,16 @@
             <div class="col-9" style="margin-top: 35px">
               <q-select
                 filled
-                v-model="sensorType"
+                v-model="sensorsType"
                 label="ประเภทเซ็นเซอร์"
                 dense
                 class="q-mb-md"
-                :error="!!sensorType"
-                :error-message="sensorType"
+                :options="sensorStore.sensorsType"
+                option-label="name"
+                option-value="id"
+                emit-value
+                map-options
+                :error="!sensorStore.sensorsType"
               />
             </div>
           </div>
@@ -68,25 +72,47 @@
 
       <!-- ปุ่มกด -->
       <div class="row justify-end q-mt-md">
-        <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
-        <q-btn label="ยกเลิก" @click="cancelForm" color="grey" flat />
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+
+const sensorStore = useSensorStore()
 
 const name = ref('')
 const mac = ref('')
-const sensorType = ref('')
 const router = useRouter()
+const sensorsType = ref('')
 
 const cancelForm = () => {
   router.go(-1)
 }
+
+onMounted(async () => {
+  await sensorStore.getSensorType()
+})
 </script>
 
-<style scoped></style>
+<style scoped>
+.black-border {
+  border: 1px solid black;
+}
+</style>

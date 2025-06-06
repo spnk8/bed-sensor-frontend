@@ -32,7 +32,12 @@
 
       <!-- Add Sensor -->
       <div class="rowcol-2">
-        <q-btn color="black" label="เพิ่ม" icon="add" class="q-mr-sm">
+        <q-btn
+          style="background-color: #222d32; color: white"
+          label="เพิ่ม"
+          icon="add"
+          class="q-mr-sm"
+        >
           <q-menu>
             <q-list style="min-width: 150px">
               <q-item clickable v-close-popup @click="router.push('/sensorsform-page')">
@@ -141,9 +146,8 @@
             <q-btn
               class="button"
               label="ยืนยัน"
-              color="black"
               v-close-popup
-              style="margin-right: 26px"
+              style="margin-right: 26px; background-color: #222d32; color: white"
             />
             <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
           </q-card-actions>

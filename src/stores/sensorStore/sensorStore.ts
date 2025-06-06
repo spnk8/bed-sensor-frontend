@@ -5,7 +5,7 @@ import { ref } from 'vue'
 
 export const useSensorStore = defineStore('sensorStore', () => {
   // API
-  const apiUrlSensorType = 'http://localhost:3000/sensortype'
+  const apiUrlSensorType = 'http://localhost:3000/sensor-type'
   const apiUrlSensor = 'http://localhost:3000/sensor'
 
   const sensorsType = ref<SensorType[]>([])
@@ -147,6 +147,8 @@ export const useSensorStore = defineStore('sensorStore', () => {
   }
 
   return {
+    sensors,
+    sensorsType,
     getSensors,
     getSensorsDB,
     getSensorType,
