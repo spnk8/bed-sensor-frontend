@@ -10,119 +10,33 @@ export const useSensorStore = defineStore('sensorStore', () => {
 
   const sensorsType = ref<SensorType[]>([])
   const sensors = ref<Sensor[]>([
-    {
-      patientID: '1',
-      patientName: 'Tony Stark',
-      id: '1',
-      sensorType: null,
-      sensorStatus: 'Active',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Active',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '2',
-      patientName: 'John Farmer',
-      id: '2',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '4',
-      patientName: 'John Farmer',
-      id: '4',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
-    {
-      patientID: '3',
-      patientName: 'John Farmer',
-      id: '3',
-      sensorType: null,
-      sensorStatus: 'Inactive',
-    },
+    // {
+    //   patientID: '1',
+    //   patientName: 'Tony Stark',
+    //   id: '1',
+    //   sensorType: null,
+    //   sensorStatus: 'Active',
+    // },
+    // {
+    //   patientID: '2',
+    //   patientName: 'John Farmer',
+    //   id: '2',
+    //   sensorType: null,
+    //   sensorStatus: 'Inactive',
+    // },
   ])
+
+  async function addSensor(newSensor: Partial<Sensor>) {
+    try {
+      newSensor.created_date = new Date()
+      newSensor.updated_date = new Date()
+      const response = await axios.post<Sensor>(apiUrlSensor, newSensor)
+      sensors.value.push(response.data)
+      return response.data
+    } catch (err) {
+      console.error('❌ Error creating patient:', err)
+    }
+  }
 
   async function getSensorType() {
     try {
@@ -152,5 +66,6 @@ export const useSensorStore = defineStore('sensorStore', () => {
     getSensors,
     getSensorsDB,
     getSensorType,
+    addSensor,
   }
 })

@@ -12,7 +12,7 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ตั้งค่าเซนเซอร์ Admin</q-toolbar-title>
+        <q-toolbar-title style="vertical-align: middle"> จัดการเซนเซอร์</q-toolbar-title>
       </div>
 
       <div class="rowcol-2">
@@ -92,7 +92,7 @@
       </q-table>
 
       <!-- Template Create -->
-      <q-dialog v-model="templateDialog">
+      <q-dialog v-model="templateDialog" persistent>
         <q-card style="width: 600px; height: 280px" class="card_template">
           <q-card-section>
             <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>

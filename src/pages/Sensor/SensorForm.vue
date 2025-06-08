@@ -16,7 +16,7 @@
       </div>
     </div>
 
-    <q-form>
+    <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
         <!-- ส่วนข้อมูลผู้ป่วย -->
         <div class="col-7">
@@ -32,8 +32,9 @@
                 filled
                 v-model="name"
                 lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']"
+                :rules="[(val) => !!val || 'กรุณาใส่ชื่อ Sensor']"
                 dense
+                style="margin-top: 15px"
               />
             </div>
           </div>
@@ -43,7 +44,23 @@
               <label style="font-size: large">Mac Address</label>
             </div>
             <div class="col-9">
-              <q-input filled v-model="mac" dense />
+              <q-input
+                filled
+                v-model="mac"
+                lazy-rules
+                :rules="[(val) => !!val || 'กรุณาใส่ Mac Address']"
+                dense
+                style="margin-top: 15px"
+              />
+            </div>
+          </div>
+
+          <div class="row q-mb-md">
+            <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large; margin-top: 20px">Description</label>
+            </div>
+            <div class="col-9">
+              <q-input filled v-model="desc" dense style="margin-top: 15px" />
             </div>
           </div>
 
@@ -61,9 +78,8 @@
                 :options="sensorStore.sensorsType"
                 option-label="name"
                 option-value="id"
-                emit-value
-                map-options
-                :error="!sensorStore.sensorsType"
+                lazy-rules
+                :rules="[(val) => !!val || 'กรุณาเลือกประเภทเซ็นเซอร์']"
               />
             </div>
           </div>
@@ -91,19 +107,52 @@
 </template>
 
 <script setup lang="ts">
+import { type Sensor } from 'src/models'
+import { type SensorType } from 'src/models'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const sensorStore = useSensorStore()
 
 const name = ref('')
 const mac = ref('')
+const desc = ref('')
+const sensorsType = ref<SensorType | null>(null)
 const router = useRouter()
-const sensorsType = ref('')
 
 const cancelForm = () => {
+  clearForm()
   router.go(-1)
+}
+
+const clearForm = () => {
+  name.value = ''
+  mac.value = ''
+  desc.value = ''
+  sensorsType.value = null
+}
+
+const submitForm = async () => {
+  if (!name.value || !mac.value || !sensorsType.value) {
+    return
+  }
+
+  const sensorformData: Partial<Sensor> = {
+    name: name.value.trim(),
+    mac: mac.value.trim(),
+    desc: desc.value?.trim(),
+    sensorType: sensorsType.value,
+  }
+
+  try {
+    await sensorStore.addSensor(sensorformData)
+    clearForm()
+    await nextTick()
+    router.go(-1)
+  } catch (error) {
+    console.error('Error adding sensor:', error)
+  }
 }
 
 onMounted(async () => {

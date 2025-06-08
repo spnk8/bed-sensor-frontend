@@ -81,7 +81,7 @@
       </q-table>
 
       <!-- Template Create -->
-      <q-dialog v-model="templateDialog">
+      <q-dialog v-model="templateDialog" persistent>
         <q-card style="width: 600px; height: 280px" class="card_template">
           <q-card-section>
             <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>

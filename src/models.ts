@@ -41,11 +41,14 @@ export interface Patient {
   broker_id: number | null
 }
 export interface Sensor {
-  patientID: string
-  patientName: string
   id: string
+  name: string
+  mac: string
+  desc: string
   sensorType: SensorType | null
   sensorStatus: string
+  created_date: Date | null
+  updated_date: Date | null
 }
 
 export interface SensorType {
