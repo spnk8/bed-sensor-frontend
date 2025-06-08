@@ -14,13 +14,16 @@
       </q-card-section>
 
       <q-card-actions align="center">
-        <q-btn label="ยืนยัน" class="confirm-button" @click="() => {
-          emit('confirm-noti', details['รหัสผู้ป่วย'])
-          closeDialog()
-        }" />
-
-
-
+        <q-btn
+          label="ยืนยัน"
+          class="confirm-button"
+          @click="
+            () => {
+              emit('confirm-noti', details['รหัสผู้ป่วย'])
+              closeDialog()
+            }
+          "
+        />
       </q-card-actions>
     </q-card>
   </q-dialog>
@@ -35,7 +38,6 @@ const { show, details } = defineProps<{
 }>()
 
 const emit = defineEmits(['update:show', 'confirm-noti'])
-
 
 const closeDialog = () => {
   emit('update:show', false)
