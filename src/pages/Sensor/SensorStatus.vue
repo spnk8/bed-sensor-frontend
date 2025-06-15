@@ -60,21 +60,21 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large; margin-top: 40px">Activate</label>
+              <label style="font-size: large; margin-top: 25px">Activate</label>
             </div>
-            <div class="col-9" style="margin-top: 35px">
+            <div class="col-9" style="margin-top: 25px">
               <q-toggle
                 v-model="status.active"
                 label="เปิดใช้งาน"
                 true-value="1"
                 false-value="0"
-                color="primary"
+                color="green"
               />
             </div>
           </div>
 
           <div class="row q-mb-md">
-            <label style="font-size: large; margin-top: 20px; margin-bottom: 3 0px">Image</label>
+            <label style="font-size: large; margin-top: 25px; margin-bottom: 30px">Image</label>
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center"></div>
             <div class="col-9">
               <q-card bordered class="upload-container">

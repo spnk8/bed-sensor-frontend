@@ -89,7 +89,13 @@
               icon="build"
               @click="router.push('/sensorssetting-page')"
             />
-            <q-btn color="grey" size="sm" icon="delete" style="margin: 6px" />
+            <q-btn
+              color="grey"
+              size="sm"
+              icon="delete"
+              style="margin: 6px"
+              @click="confirmDelete(props.row.id)"
+            />
           </q-td>
         </template>
       </q-table>
@@ -154,8 +160,8 @@
             />
             <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
           </q-card-actions>
-        </q-card>
-      </q-dialog>
+        </q-card> </q-dialog
+      ><confirmDialog v-if="showDialog" @close="showDialog = false" />
     </div>
   </q-page>
 </template>
@@ -164,13 +170,17 @@
 import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
+import confirmDialog from 'src/components/dialog/ConfirmDialog.vue'
 import { useRouter } from 'vue-router'
 import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
 
 const templateDialog = ref(false)
+const showDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
+const dialogStore = useDialogStore()
 
 // ข้อมูล Mock Frontend
 const sensors = ref<Sensor[]>([])
@@ -181,6 +191,16 @@ const rows = computed(() => {
   if (!search.value) return sensors.value
   return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
 })
+
+const confirmDelete = async (id: number) => {
+  const isConfirmed = await dialogStore.openDialog(
+    'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
+    'confirm-cancel',
+  )
+  if (isConfirmed) {
+    console.log(id)
+  }
+}
 
 onMounted(async () => {
   await sensorStore.getSensors()
@@ -227,7 +247,7 @@ const columns: QTableProps['columns'] = [
   {
     name: 'manage',
     label: 'Manage',
-    field: 'manage',
+    field: 'id',
     align: 'center',
     sortable: false,
   },
