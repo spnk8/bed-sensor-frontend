@@ -195,8 +195,19 @@
       </div>
       <!-- ปุ่มกด -->
       <div class="row justify-end q-mt-md">
-        <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
-        <q-btn label="ยกเลิก" @click="cancelForm" color="grey" flat />
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
@@ -467,6 +478,10 @@ const patientImageUrl = computed(() => {
   height: 100%;
   object-fit: cover;
   border-radius: 8px;
+}
+
+.black-border {
+  border: 1px solid black;
 }
 
 /* 🔹 ฟิลเตอร์สีเทาและไอคอนดินสอ */

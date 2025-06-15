@@ -12,7 +12,7 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ตั้งค่าเซนเซอร์ Admin</q-toolbar-title>
+        <q-toolbar-title style="vertical-align: middle"> จัดการเซนเซอร์</q-toolbar-title>
       </div>
 
       <div class="rowcol-2">
@@ -32,7 +32,12 @@
 
       <!-- Add Sensor -->
       <div class="rowcol-2">
-        <q-btn color="black" label="เพิ่ม" icon="add" class="q-mr-sm">
+        <q-btn
+          style="background-color: #222d32; color: white"
+          label="เพิ่ม"
+          icon="add"
+          class="q-mr-sm"
+        >
           <q-menu>
             <q-list style="min-width: 150px">
               <q-item clickable v-close-popup @click="router.push('/sensorsform-page')">
@@ -40,6 +45,9 @@
               </q-item>
               <q-item clickable v-close-popup @click="templateDialog = true">
                 <q-item-section>เทมเพลต</q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup @click="router.push('/sensorstatus-page')">
+                <q-item-section>สถานะ</q-item-section>
               </q-item>
             </q-list>
           </q-menu>
@@ -81,13 +89,19 @@
               icon="build"
               @click="router.push('/sensorssetting-page')"
             />
-            <q-btn color="grey" size="sm" icon="delete" style="margin: 6px" />
+            <q-btn
+              color="grey"
+              size="sm"
+              icon="delete"
+              style="margin: 6px"
+              @click="confirmDelete(props.row.id)"
+            />
           </q-td>
         </template>
       </q-table>
 
       <!-- Template Create -->
-      <q-dialog v-model="templateDialog">
+      <q-dialog v-model="templateDialog" persistent>
         <q-card style="width: 600px; height: 280px" class="card_template">
           <q-card-section>
             <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
@@ -141,14 +155,13 @@
             <q-btn
               class="button"
               label="ยืนยัน"
-              color="black"
               v-close-popup
-              style="margin-right: 26px"
+              style="margin-right: 26px; background-color: #222d32; color: white"
             />
             <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
           </q-card-actions>
-        </q-card>
-      </q-dialog>
+        </q-card> </q-dialog
+      ><confirmDialog v-if="showDialog" @close="showDialog = false" />
     </div>
   </q-page>
 </template>
@@ -157,13 +170,17 @@
 import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
+import confirmDialog from 'src/components/dialog/ConfirmDialog.vue'
 import { useRouter } from 'vue-router'
 import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
 
 const templateDialog = ref(false)
+const showDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
+const dialogStore = useDialogStore()
 
 // ข้อมูล Mock Frontend
 const sensors = ref<Sensor[]>([])
@@ -175,51 +192,62 @@ const rows = computed(() => {
   return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
 })
 
-onMounted(() => {
-  sensors.value = sensorStore.getSensors()
+const confirmDelete = async (id: number) => {
+  const isConfirmed = await dialogStore.openDialog(
+    'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
+    'confirm-cancel',
+  )
+  if (isConfirmed) {
+    console.log(id)
+  }
+}
+
+onMounted(async () => {
+  await sensorStore.getSensors()
+  sensors.value = sensorStore.sensors
 })
 
 // columns Table
 const columns: QTableProps['columns'] = [
   {
-    name: 'patientID',
-    label: 'Patient ID',
-    field: 'patientID',
-    align: 'left',
-    sortable: true,
-  },
-  {
-    name: 'patientName',
-    label: 'ชื่อ-นามสกุล',
-    field: 'patientName',
-    align: 'left',
-    sortable: true,
-  },
-  {
     name: 'id',
     label: 'Sensor ID',
     field: 'id',
-    align: 'left',
+    align: 'center',
     sortable: true,
   },
   {
-    name: 'sensorType',
+    name: 'name',
+    label: 'Sensor Name',
+    field: 'name',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'mac',
+    label: 'Mac Address',
+    field: 'mac',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'sensorType_id',
     label: 'Sensor Type',
-    field: 'sensorType',
-    align: 'left',
+    field: 'sensorType_id',
+    align: 'center',
     sortable: true,
   },
   {
-    name: 'sensorStatus',
-    label: 'Sensor Status',
-    field: 'sensorStatus',
+    name: 'patientID',
+    label: 'Patient ID',
+    field: 'patientID',
     align: 'center',
     sortable: true,
   },
   {
     name: 'manage',
     label: 'Manage',
-    field: 'manage',
+    field: 'id',
     align: 'center',
     sortable: false,
   },
