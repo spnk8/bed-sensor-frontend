@@ -1,7 +1,234 @@
 <template>
-  <q-page class="flex flex-center login-container">Building</q-page>
+  <q-page class="q-pa-md bg-page" style="overflow: hidden">
+    <!-- Header -->
+    <div class="row items-center justify-between q-mb-md">
+      <q-toolbar-title class="text-h4">จัดการอาคาร</q-toolbar-title>
+      <q-btn color="black" label="เพิ่ม" icon="add" />
+    </div>
+    <q-separator />
+    <br />
+
+    <!-- Main: Building List + Table -->
+    <div class="row q-col-gutter-md q-mb-md" style="min-height: 300px">
+      <!-- Left: Building List -->
+      <div class="col-12 col-md-3">
+        <div
+          class="table-section-header"
+          style="
+            border-radius: 8px 8px 0 0;
+            border: 1px solid #bbb;
+            font-size: 1.3rem;
+            text-align: center;
+          "
+        >
+          Building
+        </div>
+        <div
+          style="
+            background: #fff;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #bbb;
+            border-top: none;
+            min-height: 480px;
+            padding: 18px 0 18px 0;
+          "
+        >
+          <div
+            v-for="(building, idx) in buildings"
+            :key="building.id"
+            class="row items-center q-mx-md q-mb-md q-pa-sm transition"
+            :class="['building-btn', { selected: selectedBuilding === idx }]"
+            @click="selectBuilding(idx)"
+            style="user-select: none"
+          >
+            <span class="q-pl-md" style="flex: 1; font-size: 1.1rem">{{ building.name }}</span>
+            <q-btn flat round dense icon="more_vert" @click.stop>
+              <q-menu>
+                <q-list>
+                  <q-item clickable v-close-popup @click="addFloor(idx)">
+                    <q-item-section>เพิ่มชั้น</q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+            </q-btn>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Table Floor -->
+      <div class="col-12 col-md-9">
+        <div class="table-wrapper">
+          <div
+            class="table-section-header row q-py-xs"
+            style="border-radius: 8px 8px 0 0; border: 1px solid #bbb; border-bottom: none"
+          >
+            <div class="col text-center">ID</div>
+            <div class="col text-center">Name</div>
+            <div class="col text-center">Name EN</div>
+            <div class="col text-center">Remark</div>
+            <div class="col text-center">Action</div>
+          </div>
+          <div
+            class="table-body"
+            style="
+              background: #fff;
+              border-radius: 0 0 8px 8px;
+              min-height: 515px;
+              border: 1px solid #bbb;
+              border-top: none;
+              overflow-y: auto;
+            "
+          >
+            <div
+              v-for="floor in buildings[selectedBuilding]?.floors || []"
+              :key="floor.id"
+              class="row items-center q-py-sm table-row"
+              style="border-bottom: 1px solid #eee"
+            >
+              <div class="col text-center">{{ floor.id }}</div>
+              <div class="col text-center">{{ floor.name }}</div>
+              <div class="col text-center">{{ floor.nameEn }}</div>
+              <div class="col text-center">{{ floor.remark }}</div>
+              <div class="col text-center">
+                <q-btn flat dense color="primary" icon="edit" size="sm" />
+                <q-btn flat dense color="negative" icon="delete" size="sm" />
+              </div>
+            </div>
+            <!-- กรณีไม่มีข้อมูล -->
+            <div
+              v-if="!buildings[selectedBuilding]?.floors?.length"
+              class="q-pa-md text-grey-5 text-center"
+            >
+              ไม่มีข้อมูลชั้นอาคาร
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom: Google Map -->
+    <div class="q-mt-md">
+      <div
+        style="
+          background: #fff;
+          border-radius: 18px;
+          overflow: hidden;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+          height: 260px;
+          border: 1px solid #bbb;
+        "
+      >
+        <iframe
+          src="https://www.google.com/maps?q=13.7563,100.5018&hl=th&z=15&output=embed"
+          width="100%"
+          height="260"
+          frameborder="0"
+          style="border: 0; border-radius: 18px"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </q-page>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { ref } from 'vue'
 
-<style scoped></style>
+const buildings = ref([
+  {
+    id: 1,
+    name: 'อาคาร 1',
+    floors: [
+      { id: 1, name: 'ชั้น 1', nameEn: 'Floor 1', remark: 'Remark 1' },
+      { id: 2, name: 'ชั้น 2', nameEn: 'Floor 2', remark: 'Remark 2' },
+    ],
+  },
+  {
+    id: 2,
+    name: 'อาคาร 2',
+    floors: [
+      { id: 1, name: 'ชั้น 1', nameEn: 'Floor 1', remark: 'A' },
+      { id: 2, name: 'ชั้น 2', nameEn: 'Floor 2', remark: 'B' },
+      { id: 3, name: 'ชั้น 3', nameEn: 'Floor 3', remark: '-' },
+    ],
+  },
+  {
+    id: 3,
+    name: 'อาคาร 3',
+    floors: [{ id: 1, name: 'ชั้น 1', nameEn: 'First', remark: '-' }],
+  },
+  {
+    id: 4,
+    name: 'อาคาร 4',
+    floors: [
+      { id: 1, name: 'ชั้น 1', nameEn: 'F1', remark: '' },
+      { id: 2, name: 'ชั้น 2', nameEn: 'F2', remark: '' },
+      { id: 3, name: 'ชั้น 3', nameEn: 'F3', remark: '' },
+      { id: 4, name: 'ชั้น 4', nameEn: 'F4', remark: '' },
+    ],
+  },
+])
+
+const selectedBuilding = ref(0)
+
+function selectBuilding(idx: number) {
+  selectedBuilding.value = idx
+}
+
+function addFloor(idx: number) {
+  const building = buildings.value[idx]
+  if (!building) return
+  building.floors.push({
+    id: building.floors.length + 1,
+    name: 'ชั้นใหม่',
+    nameEn: 'New Floor',
+    remark: '',
+  })
+}
+</script>
+
+<style scoped>
+.bg-page {
+  background: #eceff1;
+}
+.table-wrapper {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+.building-btn {
+  border-radius: 22px;
+  background: #263238;
+  color: #fff;
+  font-weight: 400;
+  transition: background 0.18s;
+  min-height: 40px;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+.building-btn.selected {
+  background: #999999 !important;
+  color: #fff;
+  box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.13);
+}
+.table-section-header {
+  background: #222d32 !important;
+  color: #fff !important;
+  min-height: 60px;
+  font-size: 1.12rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  letter-spacing: 1px;
+}
+.table-header {
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+.table-body .table-row:hover {
+  background: #ececec;
+}
+</style>
