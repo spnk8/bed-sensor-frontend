@@ -78,6 +78,7 @@ async function btnLogin() {
   if (email.value && password.value) {
     try {
       const isLogin = await authStore.login(email.value, password.value)
+      console.log(email.value, password.value)
       if (isLogin) {
         if (authStore.currentUser?.role_id == 1) {
           await router.replace('/patients-page')

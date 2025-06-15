@@ -165,6 +165,18 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+        {
+    path: '/user-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'User Form ',
+        component: () => import('src/pages/UserManagement/UserF.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   {
     path: '/building-management',
     component: () => import('layouts/MainLayout.vue'),
