@@ -168,44 +168,45 @@ const rows = computed(() => {
   return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
 })
 
-onMounted(() => {
-  sensors.value = sensorStore.getSensors()
+onMounted(async () => {
+  await sensorStore.getSensors()
+  sensors.value = sensorStore.sensors
 })
 
 // columns Table
 const columns: QTableProps['columns'] = [
   {
-    name: 'patientID',
-    label: 'Patient ID',
-    field: 'patientID',
-    align: 'left',
-    sortable: true,
-  },
-  {
-    name: 'patientName',
-    label: 'ชื่อ-นามสกุล',
-    field: 'patientName',
-    align: 'left',
-    sortable: true,
-  },
-  {
     name: 'id',
     label: 'Sensor ID',
     field: 'id',
-    align: 'left',
+    align: 'center',
     sortable: true,
   },
   {
-    name: 'sensorType',
+    name: 'name',
+    label: 'Sensor Name',
+    field: 'name',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'mac',
+    label: 'Mac Address',
+    field: 'mac',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'sensorType_id',
     label: 'Sensor Type',
-    field: 'sensorType',
-    align: 'left',
+    field: 'sensorType_id',
+    align: 'center',
     sortable: true,
   },
   {
-    name: 'sensorStatus',
-    label: 'Sensor Status',
-    field: 'sensorStatus',
+    name: 'patientID',
+    label: 'Patient ID',
+    field: 'patientID',
     align: 'center',
     sortable: true,
   },

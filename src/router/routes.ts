@@ -103,6 +103,18 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+  {
+    path: '/sensorstatus-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorStatus',
+        component: () => import('pages/Sensor/SensorStatus.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   //Notification
   {
     path: '/notifications-page',

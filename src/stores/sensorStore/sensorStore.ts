@@ -6,7 +6,7 @@ import { ref } from 'vue'
 export const useSensorStore = defineStore('sensorStore', () => {
   // API
   const apiUrlSensorType = 'http://localhost:3000/sensor-type'
-  const apiUrlSensor = 'http://localhost:3000/sensor'
+  const apiUrlSensor = 'http://localhost:3000/sensors'
 
   const sensorsType = ref<SensorType[]>([])
   const sensors = ref<Sensor[]>([
@@ -38,6 +38,17 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
+  async function updateSensor(updateSensor: Partial<Sensor>) {
+    try {
+      updateSensor.updated_date = new Date()
+      const response = await axios.patch<Sensor>(apiUrlSensor, updateSensor)
+      sensors.value.push(response.data)
+      return response.data
+    } catch (err) {
+      console.error('❌ Error creating patient:', err)
+    }
+  }
+
   async function getSensorType() {
     try {
       const response = await axios.get<SensorType[]>(apiUrlSensorType)
@@ -47,8 +58,13 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
-  function getSensors() {
-    return sensors.value
+  async function getSensors() {
+    try {
+      const response = await axios.get<Sensor[]>(apiUrlSensor)
+      sensors.value = response.data
+    } catch (err) {
+      console.error('Failed to Get SensorTypes', err)
+    }
   }
 
   async function getSensorsDB() {
@@ -63,6 +79,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
   return {
     sensors,
     sensorsType,
+    updateSensor,
     getSensors,
     getSensorsDB,
     getSensorType,

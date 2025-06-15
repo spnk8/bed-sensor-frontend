@@ -40,6 +40,19 @@ export interface Patient {
   device_id: number | null
   broker_id: number | null
 }
+
+export interface PatientStatus {
+  id: number
+  name: string
+  name_img: string
+  status_group: number | null
+  active: boolean
+  create_userlogin: number | null
+  update_userlogin: number | null
+  created_at: Date | null
+  updated_at: Date | null
+}
+
 export interface Sensor {
   id: string
   name: string
