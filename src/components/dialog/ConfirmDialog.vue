@@ -5,8 +5,13 @@
         <p class="dialog-message">{{ dialogStore.dialogMessage }}</p>
         <div class="dialog-actions">
           <button class="confirm-btn" @click="dialogStore.confirm">ยืนยัน</button>
-          <button v-if="dialogStore.dialogMode === 'confirm-cancel'" class="cancel-btn"
-            @click="dialogStore.cancel">ยกเลิก</button>
+          <button
+            v-if="dialogStore.dialogMode === 'confirm-cancel'"
+            class="cancel-btn"
+            @click="dialogStore.cancel"
+          >
+            ยกเลิก
+          </button>
         </div>
       </div>
     </div>

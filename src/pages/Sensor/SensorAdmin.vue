@@ -1,0 +1,268 @@
+<template>
+  <q-page class="q-pa-md" style="overflow: hidden">
+    <div class="row items-center justify-between q-mb-md no-wrap">
+      <div class="row items-center col-8">
+        <div>
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
+        </div>
+        <q-toolbar-title style="vertical-align: middle"> จัดการเซนเซอร์</q-toolbar-title>
+      </div>
+
+      <div class="rowcol-2">
+        <q-input
+          outlined
+          dense
+          v-model="search"
+          placeholder="Sensor ID"
+          class="q-mx-md"
+          style="width: 330px"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </div>
+
+      <!-- Add Sensor -->
+      <div class="rowcol-2">
+        <q-btn
+          style="background-color: #222d32; color: white"
+          label="เพิ่ม"
+          icon="add"
+          class="q-mr-sm"
+        >
+          <q-menu>
+            <q-list style="min-width: 150px">
+              <q-item clickable v-close-popup @click="router.push('/sensorsform-page')">
+                <q-item-section>เซ็นเซอร์</q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup @click="templateDialog = true">
+                <q-item-section>เทมเพลต</q-item-section>
+              </q-item>
+              <q-item clickable v-close-popup @click="router.push('/sensorstatus-page')">
+                <q-item-section>สถานะ</q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu>
+        </q-btn>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div>
+      <q-table
+        :rows="rows"
+        :columns="columns"
+        row-key="id"
+        virtual-scroll
+        style="height: 770px"
+        flat
+        bordered
+        :rows-per-page-options="[15]"
+      >
+        <!-- Toggle Status -->
+        <template v-slot:body-cell-sensorStatus="props">
+          <q-td :props="props">
+            <q-toggle
+              v-model="props.row.sensorStatus"
+              true-value="Active"
+              false-value="Inactive"
+              color="blue"
+            />
+          </q-td>
+        </template>
+
+        <!-- ปุ่ม Action -->
+        <template v-slot:body-cell-manage="props">
+          <q-td :props="props">
+            <q-btn
+              label="Setting"
+              color="grey"
+              size="sm"
+              icon="build"
+              @click="router.push('/sensorssetting-page')"
+            />
+            <q-btn
+              color="grey"
+              size="sm"
+              icon="delete"
+              style="margin: 6px"
+              @click="confirmDelete(props.row.id)"
+            />
+          </q-td>
+        </template>
+      </q-table>
+
+      <!-- Template Create -->
+      <q-dialog v-model="templateDialog" persistent>
+        <q-card style="width: 600px; height: 280px" class="card_template">
+          <q-card-section>
+            <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
+          </q-card-section>
+
+          <q-card-section>
+            <div class="col q-col-gutter-md">
+              <div class="col-12">
+                <q-input
+                  outlined
+                  dense
+                  v-model="name"
+                  placeholder="Template Name"
+                  class="q-mx-md"
+                  style="width: 500px"
+                >
+                </q-input>
+              </div>
+              <div class="col-12" style="margin-left: 17px">
+                <q-btn-dropdown style="width: 500px" class="q-pa-xs">
+                  <template v-slot:label>
+                    <div class="row justify-between items-center full-width">
+                      <span class="text-left" style="margin-left: 7px">DROPDOWN BUTTON</span>
+                    </div>
+                  </template>
+                  <q-list>
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Photos</q-item-label>
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Videos</q-item-label>
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Articles</q-item-label>
+                      </q-item-section>
+                    </q-item>
+                  </q-list>
+                </q-btn-dropdown>
+              </div>
+            </div>
+          </q-card-section>
+
+          <q-card-actions align="center" style="margin: 12px">
+            <q-btn
+              class="button"
+              label="ยืนยัน"
+              v-close-popup
+              style="margin-right: 26px; background-color: #222d32; color: white"
+            />
+            <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
+          </q-card-actions>
+        </q-card> </q-dialog
+      ><confirmDialog v-if="showDialog" @close="showDialog = false" />
+    </div>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import type { QTableProps } from 'quasar'
+import type { Sensor } from 'src/models'
+import confirmDialog from 'src/components/dialog/ConfirmDialog.vue'
+import { useRouter } from 'vue-router'
+import { name } from '@vue/eslint-config-prettier/skip-formatting'
+import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+
+const templateDialog = ref(false)
+const showDialog = ref(false)
+const router = useRouter()
+const sensorStore = useSensorStore()
+const dialogStore = useDialogStore()
+
+// ข้อมูล Mock Frontend
+const sensors = ref<Sensor[]>([])
+
+// ค้นหาด้วย Sensor ID
+const search = ref('')
+const rows = computed(() => {
+  if (!search.value) return sensors.value
+  return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
+})
+
+const confirmDelete = async (id: number) => {
+  const isConfirmed = await dialogStore.openDialog(
+    'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
+    'confirm-cancel',
+  )
+  if (isConfirmed) {
+    console.log(id)
+  }
+}
+
+onMounted(async () => {
+  await sensorStore.getSensors()
+  sensors.value = sensorStore.sensors
+})
+
+// columns Table
+const columns: QTableProps['columns'] = [
+  {
+    name: 'id',
+    label: 'Sensor ID',
+    field: 'id',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'name',
+    label: 'Sensor Name',
+    field: 'name',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'mac',
+    label: 'Mac Address',
+    field: 'mac',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'sensorType_id',
+    label: 'Sensor Type',
+    field: 'sensorType_id',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'patientID',
+    label: 'Patient ID',
+    field: 'patientID',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'manage',
+    label: 'Manage',
+    field: 'id',
+    align: 'center',
+    sortable: false,
+  },
+]
+</script>
+
+<style scoped>
+.button {
+  width: 100px;
+  border: 1px solid black;
+  border-radius: 0%;
+}
+
+.card_template {
+  border: 1px solid black;
+  border-radius: 2;
+}
+</style>

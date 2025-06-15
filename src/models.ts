@@ -39,12 +39,35 @@ export interface Patient {
   device_id: number | null
   broker_id: number | null
 }
+
+export interface PatientStatus {
+  id: number
+  name: string
+  name_img: string
+  status_group: number | null
+  active: boolean
+  create_userlogin: number | null
+  update_userlogin: number | null
+  created_at: Date | null
+  updated_at: Date | null
+}
+
 export interface Sensor {
-  patientID: string
-  patientName: string
   id: string
-  sensorType: string
+  name: string
+  mac: string
+  desc: string
+  sensorType: SensorType | null
   sensorStatus: string
+  created_date: Date | null
+  updated_date: Date | null
+}
+
+export interface SensorType {
+  id: number
+  name: string
+  created_date: Date | null
+  updated_date: Date | null
 }
 
 export interface Role {
