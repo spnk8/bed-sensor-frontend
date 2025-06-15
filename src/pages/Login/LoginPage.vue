@@ -75,6 +75,7 @@ async function btnLogin() {
   if (email.value && password.value) {
     try {
       const isLogin = await authStore.login(email.value, password.value)
+      console.log(email.value, password.value)
       if (isLogin) {
         await router.replace('/patients-page')
         console.log('sucessfully to login')

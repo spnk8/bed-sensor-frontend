@@ -1,7 +1,240 @@
 <template>
-  <q-page class="flex flex-center login-container">User Management</q-page>
+  <q-page class="q-pa-md" style="overflow: hidden">
+    <div class="row items-center justify-between q-mb-md no-wrap">
+      <div class="row items-center col-8">
+        <div>
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
+        </div>
+        <q-toolbar-title style="vertical-align: middle"> จัดการข้อมูลผู้ใช้ </q-toolbar-title>
+      </div>
+
+      <div class="rowcol-2">
+        <q-input
+          outlined
+          dense
+          v-model="search"
+          placeholder="User ID"
+          class="q-mx-md"
+          style="width: 330px"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+      </div>
+
+      <!-- Template -->
+      <div class="rowcol-2">
+        <q-btn
+          @click="goToUserForm"
+          color="black"
+          label="เพิ่มผู้ใช้"
+          icon="add"
+          class="q-mr-sm"
+        />
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div>
+      <q-table
+        :rows="rows"
+        :columns="columns"
+        row-key="id"
+        virtual-scroll
+        style="height: 770px"
+        flat
+        bordered
+        :rows-per-page-options="[15]"
+      >
+        <!-- Toggle Status -->
+        <template v-slot:body-cell-status="props">
+          <q-td :props="props">
+            <q-toggle
+              v-model="props.row.status"
+              true-value="Active"
+              false-value="Inactive"
+              color="blue"
+            />
+          </q-td>
+        </template>
+
+        <!-- ปุ่ม Action -->
+        <template v-slot:body-cell-manage="props">
+          <q-td :props="props">
+            <q-btn
+              label="Setting"
+              color="grey"
+              size="sm"
+              icon="build"
+              @click="router.push('/sensorssetting-page')"
+            />
+          </q-td>
+        </template>
+      </q-table>
+
+      <!-- Template Create -->
+      <q-dialog v-model="templateDialog">
+        <q-card style="width: 600px; height: 280px" class="card_template">
+          <q-card-section>
+            <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
+          </q-card-section>
+
+          <q-card-section>
+            <div class="col q-col-gutter-md">
+              <div class="col-12">
+                <q-input
+                  outlined
+                  dense
+                  v-model="name"
+                  placeholder="Template Name"
+                  class="q-mx-md"
+                  style="width: 500px"
+                >
+                </q-input>
+              </div>
+              <div class="col-12" style="margin-left: 17px">
+                <q-btn-dropdown style="width: 500px" class="q-pa-xs">
+                  <template v-slot:label>
+                    <div class="row justify-between items-center full-width">
+                      <span class="text-left" style="margin-left: 7px">DROPDOWN BUTTON</span>
+                    </div>
+                  </template>
+                  <q-list>
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Photos</q-item-label>
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Videos</q-item-label>
+                      </q-item-section>
+                    </q-item>
+
+                    <q-item clickable v-close-popup>
+                      <q-item-section>
+                        <q-item-label>Articles</q-item-label>
+                      </q-item-section>
+                    </q-item>
+                  </q-list>
+                </q-btn-dropdown>
+              </div>
+            </div>
+          </q-card-section>
+
+          <q-card-actions align="center" style="margin: 12px">
+            <q-btn
+              class="button"
+              label="ยืนยัน"
+              color="black"
+              v-close-popup
+              style="margin-right: 26px"
+            />
+            <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+    </div>
+  </q-page>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import type { QTableProps } from 'quasar'
+import type { User } from 'src/models'
+import { useRouter } from 'vue-router'
+import { name } from '@vue/eslint-config-prettier/skip-formatting'
+import { useUserStore } from 'src/stores/userStore/userStore'
+const templateDialog = ref(false)
+const router = useRouter()
+const userStore = useUserStore()
+const goToUserForm = () => router.push('/user-form')
+// ข้อมูล Mock Frontend
+const users = ref<User[]>([])
 
-<style scoped></style>
+// ค้นหาด้วย Sensor ID
+const search = ref('')
+const rows = computed(() => {
+  if (!search.value) return users.value
+  return users.value.filter((row) => row.id)
+})
+
+onMounted(async () => {
+  users.value = await userStore.getUsers()
+})
+
+// columns Table
+const columns: QTableProps['columns'] = [
+  {
+    name: 'id',
+    label: 'User ID',
+    field: 'id',
+    align: 'left',
+    sortable: true,
+  },
+  {
+    name: 'name',
+    label: 'ชื่อ',
+    field: 'name',
+    align: 'left',
+    sortable: true,
+  },
+    {
+    name: 'Username',
+    label: 'Username',
+    field: 'Username',
+    align: 'left',
+    sortable: true,
+  },
+    {
+    name: 'last_name',
+    label: 'นามสกุล',
+    field: 'last_name',
+    align: 'left',
+    sortable: true,
+  },
+  {
+    name: 'roles_code',
+    label: 'ตำแหน่ง',
+    field: 'roles_code',
+    align: 'left',
+    sortable: true,
+  },
+  {
+    name: 'status',
+    label: 'Status',
+    field: 'status',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'manage',
+    label: 'Manage',
+    field: 'manage',
+    align: 'center',
+    sortable: false,
+  },
+]
+</script>
+
+<style scoped>
+.button {
+  width: 100px;
+  border: 1px solid black;
+  border-radius: 0%;
+}
+
+.card_template {
+  border: 1px solid black;
+  border-radius: 2;
+}
+</style>

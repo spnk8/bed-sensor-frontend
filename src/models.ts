@@ -1,34 +1,18 @@
 export interface User {
   id: number;
-  role_id: number;
-
+  role_id: number ;
   name: string;
-
-
   email: string;
-
   user_password: string;
-
-  tel: string;
-
-  created_date: string;
-
-
-  updated_date: string;
-
+  created_date: Date | null
+  updated_date: Date | null
   sites_id: number;
-
   user_name: string;
-
   last_name: string;
-
   build_id: number;
-
   status: string;
-
   roles_code: string;
-
-  floor_id: number;
+  floor_id: number | null;
 }
 
 export interface Patient {
