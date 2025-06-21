@@ -18,7 +18,7 @@
             <q-icon name="search" />
           </template>
         </q-input>
-        <q-btn color="black" label="เพิ่ม" icon="add" />
+        <q-btn color="black" label="เพิ่ม" icon="add" @click="$router.push('/sites-form')" />
       </div>
     </div>
     <q-separator />

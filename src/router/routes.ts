@@ -202,6 +202,18 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
+    path: '/sites-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Sites Form',
+        component: () => import('pages/LocationManagement/SitesForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
     //error page
     path: '/:catchAll(.*)*',
     component: () => import('pages/Permission/ErrorNotFound.vue'),
