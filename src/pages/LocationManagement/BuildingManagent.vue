@@ -20,7 +20,22 @@
             <q-icon name="search" />
           </template>
         </q-input>
-        <q-btn color="black" label="เพิ่ม" icon="add" class="q-ml-sm" />
+        <div class="rowcol-2">
+          <q-btn
+            style="background-color: #222d32; color: white"
+            label="เพิ่ม"
+            icon="add"
+            class="q-mr-sm"
+          >
+            <q-menu>
+              <q-list style="min-width: 150px">
+                <q-item clickable v-close-popup @click="router.push('/building-form')">
+                  <q-item-section>เพื่มอาคาร</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
+        </div>
       </div>
     </div>
     <q-separator />
@@ -63,7 +78,7 @@
             <q-btn flat round dense icon="more_vert" @click.stop>
               <q-menu>
                 <q-list>
-                  <q-item clickable v-close-popup @click="addFloorByBuilding(building)">
+                  <q-item clickable v-close-popup @click="router.push('/building-form')">
                     <q-item-section>เพิ่มชั้น</q-item-section>
                   </q-item>
                 </q-list>
@@ -147,6 +162,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 type FloorType = { id: number; name: string; nameEn: string; remark: string }
 type BuildingType = { id: number; name: string; floors: FloorType[] }
@@ -204,17 +221,6 @@ const selectedFloors = computed<FloorType[]>(() => {
 
 function selectBuilding(id: number) {
   currentBuildingId.value = id
-}
-
-function addFloorByBuilding(building: BuildingType) {
-  const target = buildings.value.find((b) => b.id === building.id)
-  if (!target) return
-  target.floors.push({
-    id: target.floors.length + 1,
-    name: 'ชั้นใหม่',
-    nameEn: 'New Floor',
-    remark: '',
-  })
 }
 </script>
 
