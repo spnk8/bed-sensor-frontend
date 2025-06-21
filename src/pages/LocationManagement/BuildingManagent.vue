@@ -1,9 +1,27 @@
 <template>
   <q-page class="q-pa-md bg-page" style="overflow: hidden">
     <!-- Header -->
-    <div class="row items-center justify-between q-mb-md">
-      <q-toolbar-title class="text-h4">จัดการอาคาร</q-toolbar-title>
-      <q-btn color="black" label="เพิ่ม" icon="add" />
+    <div class="row q-mb-md">
+      <div class="col-auto flex items-center">
+        <q-toolbar-title class="text-h4 q-pa-none" style="min-width: 0"
+          >จัดการอาคาร</q-toolbar-title
+        >
+      </div>
+      <div class="col flex items-center justify-end">
+        <q-input
+          outlined
+          dense
+          v-model="search"
+          placeholder="ค้นหา"
+          class="q-mr-sm"
+          style="width: 210px"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+        <q-btn color="black" label="เพิ่ม" icon="add" class="q-ml-sm" />
+      </div>
     </div>
     <q-separator />
     <br />
@@ -34,18 +52,18 @@
           "
         >
           <div
-            v-for="(building, idx) in buildings"
+            v-for="building in filteredBuildings"
             :key="building.id"
             class="row items-center q-mx-md q-mb-md q-pa-sm transition"
-            :class="['building-btn', { selected: selectedBuilding === idx }]"
-            @click="selectBuilding(idx)"
+            :class="['building-btn', { selected: currentBuildingId === building.id }]"
+            @click="selectBuilding(building.id)"
             style="user-select: none"
           >
             <span class="q-pl-md" style="flex: 1; font-size: 1.1rem">{{ building.name }}</span>
             <q-btn flat round dense icon="more_vert" @click.stop>
               <q-menu>
                 <q-list>
-                  <q-item clickable v-close-popup @click="addFloor(idx)">
+                  <q-item clickable v-close-popup @click="addFloorByBuilding(building)">
                     <q-item-section>เพิ่มชั้น</q-item-section>
                   </q-item>
                 </q-list>
@@ -80,7 +98,7 @@
             "
           >
             <div
-              v-for="floor in buildings[selectedBuilding]?.floors || []"
+              v-for="floor in selectedFloors"
               :key="floor.id"
               class="row items-center q-py-sm table-row"
               style="border-bottom: 1px solid #eee"
@@ -94,11 +112,7 @@
                 <q-btn flat dense color="negative" icon="delete" size="sm" />
               </div>
             </div>
-            <!-- กรณีไม่มีข้อมูล -->
-            <div
-              v-if="!buildings[selectedBuilding]?.floors?.length"
-              class="q-pa-md text-grey-5 text-center"
-            >
+            <div v-if="!selectedFloors.length" class="q-pa-md text-grey-5 text-center">
               ไม่มีข้อมูลชั้นอาคาร
             </div>
           </div>
@@ -132,9 +146,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-const buildings = ref([
+type FloorType = { id: number; name: string; nameEn: string; remark: string }
+type BuildingType = { id: number; name: string; floors: FloorType[] }
+
+const search = ref('')
+const buildings = ref<BuildingType[]>([
   {
     id: 1,
     name: 'อาคาร 1',
@@ -169,17 +187,30 @@ const buildings = ref([
   },
 ])
 
-const selectedBuilding = ref(0)
+const currentBuildingId = ref<number | null>(buildings.value[0]?.id ?? null)
 
-function selectBuilding(idx: number) {
-  selectedBuilding.value = idx
+const filteredBuildings = computed(() => {
+  if (!search.value) return buildings.value
+  const term = search.value.toLowerCase()
+  return buildings.value.filter(
+    (b) => b.name.toLowerCase().includes(term) || String(b.id).includes(term),
+  )
+})
+
+const selectedFloors = computed<FloorType[]>(() => {
+  const building = buildings.value.find((b) => b.id === currentBuildingId.value)
+  return building ? building.floors : []
+})
+
+function selectBuilding(id: number) {
+  currentBuildingId.value = id
 }
 
-function addFloor(idx: number) {
-  const building = buildings.value[idx]
-  if (!building) return
-  building.floors.push({
-    id: building.floors.length + 1,
+function addFloorByBuilding(building: BuildingType) {
+  const target = buildings.value.find((b) => b.id === building.id)
+  if (!target) return
+  target.floors.push({
+    id: target.floors.length + 1,
     name: 'ชั้นใหม่',
     nameEn: 'New Floor',
     remark: '',
