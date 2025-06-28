@@ -1,18 +1,18 @@
 export interface User {
-  id: number;
-  role_id: number ;
-  name: string;
-  email: string;
-  user_password: string;
+  id: number
+  role_id: number
+  name: string
+  email: string
+  user_password: string
   created_date: Date | null
   updated_date: Date | null
-  sites_id: number;
-  user_name: string;
-  last_name: string;
-  build_id: number;
-  status: string;
-  roles_code: string;
-  floor_id: number | null;
+  sites_id: number
+  user_name: string
+  last_name: string
+  build_id: number
+  status: string
+  roles_code: string
+  floor_id: number | null
 }
 
 export interface Patient {
@@ -53,11 +53,11 @@ export interface PatientStatus {
 }
 
 export interface Sensor {
-  id: string
+  id: number
   name: string
   mac: string
   desc: string
-  sensorType: SensorType | null
+  sensorType_Id: number
   sensorStatus: string
   created_date: Date | null
   updated_date: Date | null

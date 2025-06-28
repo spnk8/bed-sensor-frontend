@@ -9,29 +9,12 @@ export const useSensorStore = defineStore('sensorStore', () => {
   const apiUrlSensor = 'http://localhost:3000/sensors'
 
   const sensorsType = ref<SensorType[]>([])
-  const sensors = ref<Sensor[]>([
-    // {
-    //   patientID: '1',
-    //   patientName: 'Tony Stark',
-    //   id: '1',
-    //   sensorType: null,
-    //   sensorStatus: 'Active',
-    // },
-    // {
-    //   patientID: '2',
-    //   patientName: 'John Farmer',
-    //   id: '2',
-    //   sensorType: null,
-    //   sensorStatus: 'Inactive',
-    // },
-  ])
+  const sensors = ref<Sensor[]>([])
 
   async function addSensor(newSensor: Partial<Sensor>) {
     try {
-      newSensor.created_date = new Date()
-      newSensor.updated_date = new Date()
+      console.log(newSensor.sensorType_Id)
       const response = await axios.post<Sensor>(apiUrlSensor, newSensor)
-      sensors.value.push(response.data)
       return response.data
     } catch (err) {
       console.error('❌ Error creating patient:', err)
@@ -42,10 +25,19 @@ export const useSensorStore = defineStore('sensorStore', () => {
     try {
       updateSensor.updated_date = new Date()
       const response = await axios.patch<Sensor>(apiUrlSensor, updateSensor)
-      sensors.value.push(response.data)
       return response.data
     } catch (err) {
       console.error('❌ Error creating patient:', err)
+    }
+  }
+
+  async function deleteSensor(id: number) {
+    try {
+      await axios.delete(`${apiUrlSensor}/${id}`)
+      console.log(`✅ Sensor ${id} deleted`)
+      await getSensors()
+    } catch (err) {
+      console.error(`❌ Error deleting sensor ${id}:`, err)
     }
   }
 
@@ -67,22 +59,13 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
-  async function getSensorsDB() {
-    try {
-      const response = await axios.get<Sensor[]>(apiUrlSensor)
-      sensors.value = response.data
-    } catch (err) {
-      console.error('Failed to Get Sensors', err)
-    }
-  }
-
   return {
     sensors,
     sensorsType,
     updateSensor,
     getSensors,
-    getSensorsDB,
     getSensorType,
     addSensor,
+    deleteSensor,
   }
 })

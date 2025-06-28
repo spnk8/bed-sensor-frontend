@@ -142,7 +142,7 @@ const submitForm = async () => {
     name: name.value.trim(),
     mac: mac.value.trim(),
     desc: desc.value?.trim(),
-    sensorType: sensorsType.value,
+    sensorType_Id: sensorsType.value.id,
   }
 
   try {
