@@ -164,8 +164,9 @@ const cancelForm = () => {
 
 const clearForm = () => {}
 
-const submitForm = () => {
-  console.log(status.value)
+const submitForm = async () => {
+  console.log(sensorStore)
+  await sensorStore.addStatus(status.value)
   router.go(-1)
 }
 
