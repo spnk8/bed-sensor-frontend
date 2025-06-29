@@ -14,6 +14,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
 
   async function addSensor(newSensor: Partial<Sensor>) {
     try {
+      console.log('addNew')
       const response = await axios.post<Sensor>(apiUrlSensor, newSensor)
       return response.data
     } catch (err) {
@@ -21,13 +22,14 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
-  async function updateSensor(updateSensor: Partial<Sensor>) {
+  async function updateSensor(id: number, updateSensor: Partial<Sensor>) {
     try {
-      updateSensor.updated_date = new Date()
-      const response = await axios.patch<Sensor>(apiUrlSensor, updateSensor)
+      console.log('Update')
+      const response = await axios.patch<Sensor>(`${apiUrlSensor}/${id}`, updateSensor)
       return response.data
     } catch (err) {
-      console.error('❌ Error creating :', err)
+      console.error('❌ Error updating sensor:', err)
+      throw err
     }
   }
 
@@ -45,6 +47,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
     try {
       const response = await axios.get<SensorType[]>(apiUrlSensorType)
       sensorsType.value = response.data
+      console.log(sensorsType)
     } catch (err) {
       console.error('Failed to Get SensorTypes', err)
     }
@@ -54,6 +57,15 @@ export const useSensorStore = defineStore('sensorStore', () => {
     try {
       const response = await axios.get<Sensor[]>(apiUrlSensor)
       sensors.value = response.data
+    } catch (err) {
+      console.error('Failed to Get SensorTypes', err)
+    }
+  }
+
+  async function getSensorById(id: number) {
+    try {
+      const response = await axios.get<Sensor>(`${apiUrlSensor}/${id}`)
+      return response.data
     } catch (err) {
       console.error('Failed to Get SensorTypes', err)
     }
@@ -94,6 +106,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
     updateSensor,
     getSensors,
     getSensorType,
+    getSensorById,
     addSensor,
     deleteSensor,
     deleteStatus,

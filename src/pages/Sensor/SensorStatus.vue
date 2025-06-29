@@ -130,8 +130,9 @@
 import { QFile } from 'quasar'
 import { type PatientStatus } from 'src/models'
 import { useAuthStore } from 'src/stores/authStore/authStore'
+import { useImageStatusStore } from 'src/stores/sensorStore/ImageStatusStore'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const fileInput = ref<InstanceType<typeof QFile> | null>(null)
@@ -141,6 +142,7 @@ const previewUrl = ref<string | null>(null)
 
 const sensorStore = useSensorStore()
 const authStore = useAuthStore()
+const imageStatusStore = useImageStatusStore()
 const router = useRouter()
 if (!authStore.currentUser) {
   throw new Error('No current user')
@@ -165,7 +167,13 @@ const cancelForm = () => {
 const clearForm = () => {}
 
 const submitForm = async () => {
-  console.log(sensorStore)
+  if (file.value) {
+    const finalImageUrl = await imageStatusStore.uploadImage(file.value)
+    if (finalImageUrl) {
+      status.value.name_img = finalImageUrl
+      console.log(status.value)
+    }
+  }
   await sensorStore.addStatus(status.value)
   router.go(-1)
 }
@@ -187,6 +195,10 @@ const handleFileChange = (newFile: File | null) => {
 
 const statusImageUrl = computed(() => {
   return statusFormData.value?.name_img ? `${statusFormData.value.name_img}` : undefined
+})
+
+onMounted(async () => {
+  await sensorStore.getSensorType()
 })
 </script>
 

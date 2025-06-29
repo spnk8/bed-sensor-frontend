@@ -92,10 +92,11 @@
             <q-btn
               color="grey"
               size="sm"
-              icon="delete"
+              icon="edit"
               style="margin: 6px"
-              @click="confirmDelete(props.row.id)"
+              @click="router.push({ name: 'SensorForm', query: { id: props.row.id } })"
             />
+            <q-btn color="grey" size="sm" icon="delete" @click="confirmDelete(props.row.id)" />
           </q-td>
         </template>
       </q-table>
