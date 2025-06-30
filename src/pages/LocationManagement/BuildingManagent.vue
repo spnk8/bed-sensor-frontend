@@ -78,7 +78,7 @@
             <q-btn flat round dense icon="more_vert" @click.stop>
               <q-menu>
                 <q-list>
-                  <q-item clickable v-close-popup @click="router.push('/building-form')">
+                  <q-item clickable v-close-popup @click="router.push('/floor-form')">
                     <q-item-section>เพิ่มชั้น</q-item-section>
                   </q-item>
                 </q-list>

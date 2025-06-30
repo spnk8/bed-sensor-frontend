@@ -214,6 +214,18 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
+    path: '/floor-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Floor Form',
+        component: () => import('pages/LocationManagement/FloorForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
     //error page
     path: '/:catchAll(.*)*',
     component: () => import('pages/Permission/ErrorNotFound.vue'),
