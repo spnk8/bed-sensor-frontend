@@ -40,15 +40,15 @@ export const useUserStore = defineStore('user', () => {
   }
   async function getUserById(userId: number) {
     try {
-      console.log(userId)
-      const response = await axios.get<User>(`${apiUrl}/${userId}`)
+      console.log('a'+userId)
+      const response = await axios.get<User>(`${apiUrlUsers}/${userId}`)
       userData.value = {
         ...response.data,
-        created_date: response.data.created_date
-          ? new Date(response.data.created_date)
+        created_at: response.data.created_at
+          ? new Date(response.data.created_at)
           : new Date(),
-        updated_date: response.data.updated_date
-          ? new Date(response.data.updated_date)
+        updated_at: response.data.updated_at
+          ? new Date(response.data.updated_at)
           : new Date(),
       }
     } catch (err) {
@@ -60,19 +60,19 @@ async function getEmptyUser(): Promise<User> {
     const newId = await getLastUserId()
     return {
       id: newId,
-      role_id: 0,
+      role_id: null,
   name: '',
-  email: '',
   user_password: '',
-    sites_id: 0,
+    sites_id: null,
   user_name: '',
   last_name: '',
-  build_id: 0,
+  build_id: null,
   status: '',
   roles_code: '',
-  floor_id: 0,
-      created_date: new Date(),
-      updated_date: new Date(),
+  floor_id: null,
+      created_at: new Date(),
+      updated_at: new Date(),
+      profile_id: 1,
     }
   }
 
@@ -94,8 +94,8 @@ async function getEmptyUser(): Promise<User> {
   }
   async function updateUser(id: number, updatedFields: Partial<User>) {
     try {
-      const payload = { ...updatedFields, updated_date: new Date().toISOString() }
-      delete payload.created_date
+      const payload = { ...updatedFields, updated_at: new Date().toISOString() }
+      delete payload.created_at
 
       const response = await axios.patch(`${apiUrlUsers}/${id}`, payload)
 
@@ -118,8 +118,8 @@ async function getEmptyUser(): Promise<User> {
   
   async function createUser(newUser: User) {
     try {
-      newUser.created_date = new Date()
-      newUser.updated_date = new Date()
+      newUser.created_at = new Date()
+      newUser.updated_at = new Date()
       const response = await axios.post<User>(apiUrlUsers, newUser)
       users.value.push(response.data)
       return response.data
@@ -127,11 +127,20 @@ async function getEmptyUser(): Promise<User> {
       console.error('❌ Error creating patient:', err)
     }
   }
+    async function deleteUser(id: number) {
+    try {
+      await axios.delete(`${apiUrlUsers}/${id}`)
+      userData.value = null
+      users.value = users.value.filter((u) => u.id !== id)
+    } catch (err) {
+      console.error('❌ Error deleting patient:', err)
+    }
+  }
 
 
 
   return { users, getUserAuth, fetchAllUsers, getUserName,getUsers,getUserById, 
-    userData,getEmptyUser, getLastUserId, updateUser, createUser }
+    userData,getEmptyUser, getLastUserId, updateUser, createUser,deleteUser }
 })
 
 if (import.meta.hot) {

@@ -173,6 +173,10 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'User Form ',
         component: () => import('src/pages/UserManagement/UserF.vue'),
+      },      {
+        path: ':id',
+        name: 'Edit User',
+        component: () => import('src/pages/UserManagement/UserF.vue'),
       },
     ],
     meta: { requireAuth: true },
