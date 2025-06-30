@@ -111,10 +111,11 @@ import { type Sensor } from 'src/models'
 import { type SensorType } from 'src/models'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { nextTick, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 
 const sensorStore = useSensorStore()
 
+const route = useRoute()
 const name = ref('')
 const mac = ref('')
 const desc = ref('')
@@ -142,11 +143,17 @@ const submitForm = async () => {
     name: name.value.trim(),
     mac: mac.value.trim(),
     desc: desc.value?.trim(),
-    sensorType: sensorsType.value,
+    sensorType_Id: sensorsType.value.id,
   }
 
   try {
-    await sensorStore.addSensor(sensorformData)
+    console.log(route.query.id)
+    if (route.query.id) {
+      const sensorId = Number(route.query.id)
+      await sensorStore.updateSensor(sensorId, sensorformData) // ต้องมีฟังก์ชันนี้ใน store
+    } else {
+      await sensorStore.addSensor(sensorformData)
+    }
     clearForm()
     await nextTick()
     router.go(-1)
@@ -157,6 +164,18 @@ const submitForm = async () => {
 
 onMounted(async () => {
   await sensorStore.getSensorType()
+  if (route.query.id) {
+    const sensorId = Number(route.query.id)
+    const sensor = await sensorStore.getSensorById(sensorId)
+    if (sensor) {
+      name.value = sensor.name
+      mac.value = sensor.mac
+      desc.value = sensor.desc
+      // ค้นหา SensorType ที่ตรงกับ id
+      sensorsType.value =
+        sensorStore.sensorsType.find((type) => type.id === sensor.sensorType_Id) || null
+    }
+  }
 })
 </script>
 

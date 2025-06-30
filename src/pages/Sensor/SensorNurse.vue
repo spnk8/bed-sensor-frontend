@@ -165,9 +165,8 @@ const sensors = ref<Sensor[]>([])
 const search = ref('')
 const rows = computed(() => {
   if (!search.value) return sensors.value
-  return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
+  return sensors.value.filter((row) => row.id.toString().includes(search.value.toString()))
 })
-
 onMounted(async () => {
   await sensorStore.getSensors()
   sensors.value = sensorStore.sensors
@@ -197,9 +196,9 @@ const columns: QTableProps['columns'] = [
     sortable: true,
   },
   {
-    name: 'sensorType_id',
+    name: 'sensorType_Id',
     label: 'Sensor Type',
-    field: 'sensorType_id',
+    field: 'sensorType_Id',
     align: 'center',
     sortable: true,
   },

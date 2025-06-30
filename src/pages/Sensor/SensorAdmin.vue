@@ -92,10 +92,11 @@
             <q-btn
               color="grey"
               size="sm"
-              icon="delete"
+              icon="edit"
               style="margin: 6px"
-              @click="confirmDelete(props.row.id)"
+              @click="router.push({ name: 'SensorForm', query: { id: props.row.id } })"
             />
+            <q-btn color="grey" size="sm" icon="delete" @click="confirmDelete(props.row.id)" />
           </q-td>
         </template>
       </q-table>
@@ -188,8 +189,8 @@ const sensors = ref<Sensor[]>([])
 // ค้นหาด้วย Sensor ID
 const search = ref('')
 const rows = computed(() => {
-  if (!search.value) return sensors.value
-  return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
+  if (!search.value) return sensorStore.sensors
+  return sensors.value.filter((row) => row.id.toString().includes(search.value.toString()))
 })
 
 const confirmDelete = async (id: number) => {
@@ -198,7 +199,7 @@ const confirmDelete = async (id: number) => {
     'confirm-cancel',
   )
   if (isConfirmed) {
-    console.log(id)
+    await sensorStore.deleteSensor(id)
   }
 }
 
@@ -231,9 +232,9 @@ const columns: QTableProps['columns'] = [
     sortable: true,
   },
   {
-    name: 'sensorType_id',
+    name: 'sensorType_Id',
     label: 'Sensor Type',
-    field: 'sensorType_id',
+    field: 'sensorType_Id',
     align: 'center',
     sortable: true,
   },

@@ -95,11 +95,11 @@ export interface PatientStatus {
 }
 
 export interface Sensor {
-  id: string
+  id: number
   name: string
   mac: string
   desc: string
-  sensorType: SensorType | null
+  sensorType_Id: number
   sensorStatus: string
   created_date: Date | null
   updated_date: Date | null
