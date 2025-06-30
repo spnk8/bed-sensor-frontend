@@ -1,0 +1,136 @@
+<template>
+  <q-page class="q-pa-md bg-white page-no-scroll" style="min-height: 100vh">
+    <!-- Header -->
+    <div class="row items-center q-mb-md">
+      <q-toolbar-title class="form-title">เพิ่มชั้น (Floor)</q-toolbar-title>
+    </div>
+    <q-separator />
+    <br /><br />
+
+    <q-form @submit.prevent="submitForm" class="form-full">
+      <div class="row q-col-gutter-md">
+        <div class="col-7">
+          <!-- ชื่อ -->
+          <div class="row q-mb-md align-items-center">
+            <div class="col-3 text-left form-label">
+              <label>ชื่อ</label>
+            </div>
+            <div class="col-9">
+              <q-input
+                filled
+                v-model="floorForm.name"
+                dense
+                class="q-mb-md"
+                lazy-rules
+                :rules="[(val) => !!val || 'กรุณากรอกชื่อ']"
+              />
+            </div>
+          </div>
+          <!-- ชื่อภาษาอังกฤษ -->
+          <div class="row q-mb-md align-items-center">
+            <div class="col-3 text-left form-label">
+              <label>ชื่อ ภาษาอังกฤษ</label>
+            </div>
+            <div class="col-9">
+              <q-input
+                filled
+                v-model="floorForm.nameEn"
+                dense
+                class="q-mb-md"
+                lazy-rules
+                :rules="[(val) => !!val || 'กรุณากรอกชื่อภาษาอังกฤษ']"
+              />
+            </div>
+          </div>
+          <!-- หมายเหตุ -->
+          <div class="row q-mb-md align-items-start">
+            <div class="col-3 text-left form-label" style="padding-top: 8px">
+              <label>หมายเหตุ</label>
+            </div>
+            <div class="col-9">
+              <q-input
+                filled
+                v-model="floorForm.remark"
+                type="textarea"
+                autogrow
+                class="q-mb-md"
+                style="min-height: 0px; width: 100%"
+                placeholder="กรอกหมายเหตุ"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ปุ่ม -->
+      <div class="row justify-end q-mt-lg">
+        <q-btn label="บันทึก" type="submit" class="q-mr-sm btn-save" />
+        <q-btn label="ยกเลิก" @click="cancelForm" class="btn-cancel" />
+      </div>
+    </q-form>
+  </q-page>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import axios from 'axios'
+
+const router = useRouter()
+
+interface FloorForm {
+  name: string
+  nameEn: string
+  remark: string
+}
+
+const floorForm = ref<FloorForm>({
+  name: '',
+  nameEn: '',
+  remark: '',
+})
+
+const cancelForm = () => {
+  router.go(-1)
+}
+
+const submitForm = async () => {
+  try {
+    // เพิ่ม validate ถ้ามี field เพิ่มเติม
+    const payload = { ...floorForm.value }
+
+    await axios.post('http://localhost:3000/floors', payload)
+    await router.push('/floor-management')
+  } catch (error) {
+    alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล')
+  }
+}
+</script>
+
+<style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+.form-label {
+  font-size: 1.05rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+.btn-save {
+  background-color: #222d32;
+  color: white;
+  font-size: 1.1rem;
+}
+.btn-cancel {
+  background: white;
+  border: 1.5px solid #222d32;
+  color: #222d32;
+  font-size: 1.1rem;
+}
+.page-no-scroll {
+  overflow: hidden;
+}
+</style>

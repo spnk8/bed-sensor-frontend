@@ -173,6 +173,10 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'User Form ',
         component: () => import('src/pages/UserManagement/UserF.vue'),
+      },      {
+        path: ':id',
+        name: 'Edit User',
+        component: () => import('src/pages/UserManagement/UserF.vue'),
       },
     ],
     meta: { requireAuth: true },
@@ -185,6 +189,42 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'Building Management',
         component: () => import('pages/LocationManagement/BuildingManagent.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/building-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Building Form',
+        component: () => import('pages/LocationManagement/BuildingForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sites-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Sites Form',
+        component: () => import('pages/LocationManagement/SitesForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/floor-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Floor Form',
+        component: () => import('pages/LocationManagement/FloorForm.vue'),
       },
     ],
     meta: { requireAuth: true },
