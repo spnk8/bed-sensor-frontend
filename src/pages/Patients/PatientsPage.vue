@@ -38,7 +38,7 @@
           icon="add"
           class="q-mr-sm"
         />
-        <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
+        <q-btn-dropdown color="white" label="จัดเรียงตาม" text-color="primary">
           <q-list>
             <q-item clickable v-close-popup @click="setSortOrder('asc')">
               <q-item-section>หมายเลขเตียง น้อย-มาก</q-item-section>
