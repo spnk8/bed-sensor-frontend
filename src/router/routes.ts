@@ -115,6 +115,18 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+  {
+    path: '/bedsensor-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'BedSensorSetting',
+        component: () => import('pages/Sensor/BedSensorSetting.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   //Notification
   {
     path: '/notifications-page',
@@ -173,7 +185,8 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'User Form ',
         component: () => import('src/pages/UserManagement/UserF.vue'),
-      },      {
+      },
+      {
         path: ':id',
         name: 'Edit User',
         component: () => import('src/pages/UserManagement/UserF.vue'),

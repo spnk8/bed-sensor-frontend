@@ -201,6 +201,10 @@ const columns: QTableProps['columns'] = [
     field: 'sensorType_Id',
     align: 'center',
     sortable: true,
+    format: (val) => {
+      const type = sensorStore.sensorsType.find((t) => t.id === val)
+      return type ? type.name : '-'
+    },
   },
   {
     name: 'patientID',

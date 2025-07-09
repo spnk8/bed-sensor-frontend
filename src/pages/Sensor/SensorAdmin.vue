@@ -87,7 +87,7 @@
               color="grey"
               size="sm"
               icon="build"
-              @click="router.push('/sensorssetting-page')"
+              @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
             <q-btn
               color="grey"
@@ -237,6 +237,10 @@ const columns: QTableProps['columns'] = [
     field: 'sensorType_Id',
     align: 'center',
     sortable: true,
+    format: (val) => {
+      const type = sensorStore.sensorsType.find((t) => t.id === val)
+      return type ? type.name : '-'
+    },
   },
   {
     name: 'patientID',

@@ -102,6 +102,7 @@ const submitForm = async () => {
     await axios.post('http://localhost:3000/floors', payload)
     await router.push('/floor-management')
   } catch (error) {
+    console.log(error)
     alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล')
   }
 }
