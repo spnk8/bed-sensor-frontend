@@ -1,9 +1,12 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden; min-height: 100vh">
+  <q-page
+    class="q-pa-md bg-page"
+    style="overflow: hidden; min-height: 100vh; font-family: 'Sarabun', sans-serif"
+  >
     <!-- Header -->
     <div class="row items-center justify-between q-mb-md">
       <div>
-        <q-toolbar-title class="text-h4" style="padding: 0">จัดการโลเคชั่น</q-toolbar-title>
+        <q-toolbar-title class="form-title">จัดการโลเคชั่น</q-toolbar-title>
       </div>
       <div class="row items-center">
         <q-input
@@ -13,12 +16,31 @@
           placeholder="ค้นหา"
           class="q-mr-sm"
           style="width: 220px"
+          bg-color="white"
         >
           <template v-slot:append>
             <q-icon name="search" />
           </template>
         </q-input>
-        <q-btn color="black" label="เพิ่ม" icon="add" @click="$router.push('/sites-form')" />
+
+        <q-btn
+          class="q-px-md bg-white text-black"
+          flat
+          style="border: 1px solid #ccc"
+          @click="$router.push('/sites-form')"
+        >
+          <div class="row items-center no-wrap">
+            <span class="q-mr-sm">เพิ่ม</span>
+            <q-btn
+              round
+              icon="add"
+              color="black"
+              text-color="white"
+              class="q-ml-sm"
+              style="width: 2px; height: 2px; font-size: 10px"
+            />
+          </div>
+        </q-btn>
       </div>
     </div>
     <q-separator />
@@ -29,8 +51,8 @@
       <div class="col-12 col-md-4" style="max-height: 80vh; overflow-y: auto">
         <div v-for="(site, idx) in filteredSites" :key="site.id" class="q-mb-md my-location-card">
           <!-- Header ของ card -->
-          <div class="q-pa-sm bg-grey-2 row justify-between items-center text-grey-9">
-            <div>{{ site.name }}</div>
+          <div class="my-site-header row justify-between items-center">
+            <div class="site-title">{{ site.name }}</div>
             <q-btn flat round dense icon="more_vert" @click.stop>
               <q-menu>
                 <q-list>
@@ -41,21 +63,24 @@
               </q-menu>
             </q-btn>
           </div>
-          <!-- รูป กดแล้วโชว์แผนที่ขวา -->
+
+          <!-- รูป -->
           <img
             :src="site.image"
             alt="site"
             style="width: 100%; height: 300px; object-fit: cover; cursor: pointer"
             @click="showMapMock(idx)"
           />
+
           <!-- bottom stats -->
-          <div class="q-pa-sm bg-grey-2 row justify-around text-grey-9">
-            <div><q-icon name="person" size="20px" /> {{ site.userCount }}</div>
-            <div><q-icon name="apartment" size="20px" /> {{ site.buildingCount }}</div>
-            <div><q-icon name="memory" size="20px" /> {{ site.sensorCount }}</div>
+          <div class="q-pa-sm bg-grey-2 row justify-around my-site-stats">
+            <div><q-icon name="person" size="22px" /> {{ site.userCount }}</div>
+            <div><q-icon name="apartment" size="22px" /> {{ site.buildingCount }}</div>
+            <div><q-icon name="memory" size="22px" /> {{ site.sensorCount }}</div>
           </div>
         </div>
       </div>
+
       <!-- ขวา: แผนที่ -->
       <div class="col-12 col-md-8">
         <div
@@ -92,13 +117,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-const router = useRouter()
 
+const router = useRouter()
 const search = ref('')
+
 const sites = ref([
   {
     id: 1,
-    name: 'site 1',
+    name: 'ชื่อ site1',
     image:
       'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=600&q=80',
     userCount: 169,
@@ -164,14 +190,37 @@ const filteredSites = computed(() => {
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap');
+
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
 .bg-page {
   background: #f7f9fa;
+  font-family: 'Sarabun', sans-serif;
 }
+
 .my-location-card {
   position: relative;
   background: #fff;
-  border-radius: 8px;
+  border-radius: 4px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
   overflow: hidden;
+}
+
+.my-site-header {
+  background-color: #222d32;
+  color: white;
+  padding: 8px;
+}
+
+.site-title {
+  font-size: 20px; /* หรือใช้ rem เช่น 1.25rem */
+}
+
+.my-site-stats {
+  font-size: 1rem;
 }
 </style>
