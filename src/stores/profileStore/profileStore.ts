@@ -1,233 +1,180 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { useNotification } from 'src/stores/notificationStore/notificationStore'
-import { type Patient } from 'src/models'
+import { type Profile } from 'src/models'
 import { ref } from 'vue'
 import axios from 'axios'
 
 const notificationStore = useNotification()
 
-export const usePatientStore = defineStore('patientStore', () => {
-  const patients = ref<Patient[]>([]) // read all
-  const patientData = ref<Patient | null>(null) // read one
-  const apiUrl = 'http://localhost:3000/patient' // URL Backend
+export const useProfileStore = defineStore('profileStore', () => {
+  const profiles = ref<Profile[]>([]) // read all
+  const profileData = ref<Profile | null>(null) // read one
+  const apiUrl = 'http://localhost:3000/profile' // URL Backend
 
   //Read All
-  async function fetchAllPatients() {
+  async function fetchAllprofiles() {
     try {
-      const response = await axios.get<Patient[]>(apiUrl)
-      patients.value = response.data
+      const response = await axios.get<Profile[]>(apiUrl)
+      profiles.value = response.data
     } catch (err) {
-      console.error('❌ Error fetching all patients:', err)
+      console.error('❌ Error fetching all profiles:', err)
     }
   }
 
   // Read One
-  async function fetchPatientById(patient_id: number) {
+  async function fetchprofileById(profile_id: number) {
     try {
-      console.log(patient_id)
-      const response = await axios.get<Patient>(`${apiUrl}/${patient_id}`)
-      patientData.value = {
+      console.log(profile_id)
+      const response = await axios.get<Profile>(`${apiUrl}/${profile_id}`)
+      profileData.value = {
         ...response.data,
-        birthDate: response.data.birthDate ? new Date(response.data.birthDate) : null,
-        admitDate: response.data.admitDate ? new Date(response.data.admitDate) : null,
-        created_date: response.data.created_date
-          ? new Date(response.data.created_date)
+        created_at: response.data.created_at
+          ? new Date(response.data.created_at)
           : new Date(),
-        updated_date: response.data.updated_date
-          ? new Date(response.data.updated_date)
+        updated_at: response.data.updated_at
+          ? new Date(response.data.updated_at)
           : new Date(),
       }
     } catch (err) {
-      console.error('❌ Error fetching patient:', err)
+      console.error('❌ Error fetching profile:', err)
     }
   }
 
   // Create
-  async function createPatient(newPatient: Patient) {
+  async function createprofile(newprofile: Profile) {
     try {
-      newPatient.created_date = new Date()
-      newPatient.updated_date = new Date()
-      const response = await axios.post<Patient>(apiUrl, newPatient)
-      patients.value.push(response.data)
+      newprofile.created_at = new Date()
+      newprofile.updated_at = new Date()
+      const response = await axios.post<Profile>(apiUrl, newprofile)
+      profiles.value.push(response.data)
       return response.data
     } catch (err) {
-      console.error('❌ Error creating patient:', err)
+      console.error('❌ Error creating profile:', err)
     }
   }
 
   // Update
-  async function updatePatient(id: number, updatedFields: Partial<Patient>) {
+  async function updateprofile(id: number, updatedFields: Partial<Profile>) {
     try {
-      const payload = { ...updatedFields, updated_date: new Date().toISOString() }
-      delete payload.created_date
+      const payload = { ...updatedFields, updated_at: new Date().toISOString() }
+      delete payload.created_at
 
       const response = await axios.patch(`${apiUrl}/${id}`, payload)
 
-      const index = patients.value.findIndex((p) => p.patient_id === id)
+      const index = profiles.value.findIndex((p) => p.id === id)
       if (index === -1) {
         console.warn(`⚠️ ไม่พบผู้ป่วยที่มี ID ${id}`)
         return
       }
-      if (!patients.value[index]) {
-        console.warn(`⚠️ patients.value[${index}] เป็น undefined!`)
+      if (!profiles.value[index]) {
+        console.warn(`⚠️ profiles.value[${index}] เป็น undefined!`)
         return
       }
 
-      Object.assign(patients.value[index], payload)
+      Object.assign(profiles.value[index], payload)
       return response.data
     } catch (err) {
-      console.error('❌ Error updating patient:', err)
+      console.error('❌ Error updating profile:', err)
     }
   }
 
   // Delete
-  async function deletePatient(id: number) {
+  async function deleteprofile(id: number) {
     try {
       await axios.delete(`${apiUrl}/${id}`)
-      patientData.value = null
-      patients.value = patients.value.filter((p) => p.patient_id !== id)
+      profileData.value = null
+      profiles.value = profiles.value.filter((p) => p.id !== id)
       notificationStore.removeNotificationsByPatientId(id)
     } catch (err) {
-      console.error('❌ Error deleting patient:', err)
+      console.error('❌ Error deleting profile:', err)
     }
   }
 
   // getLastID
-  async function getLastPatientId(): Promise<number> {
+  async function getLastprofileId(): Promise<number> {
     try {
-      await fetchAllPatients() // ✅ ดึงข้อมูลใหม่ก่อน เพื่อให้ได้ ID ล่าสุด
-      if (patients.value.length === 0) return 1 // ถ้าไม่มีผู้ป่วย ให้เริ่มจาก 1
+      await fetchAllprofiles() // ✅ ดึงข้อมูลใหม่ก่อน เพื่อให้ได้ ID ล่าสุด
+      if (profiles.value.length === 0) return 1 // ถ้าไม่มีผู้ป่วย ให้เริ่มจาก 1
 
-      const lastPatient = patients.value.reduce(
-        (max, p) => (p.patient_id > max ? p.patient_id : max),
+      const lastprofile = profiles.value.reduce(
+        (max, p) => (p.id > max ? p.id : max),
         0,
       )
-      return lastPatient + 1 // ✅ +1 จาก ID สูงสุดที่มีในระบบ
+      return lastprofile + 1 // ✅ +1 จาก ID สูงสุดที่มีในระบบ
     } catch (error) {
       console.error('❌ ไม่สามารถดึง ID ล่าสุดได้:', error)
       return 1 // ถ้าเกิดข้อผิดพลาดให้เริ่มที่ 1
     }
   }
 
-  // createEmptyPatient
-  async function getEmptyPatient(): Promise<Patient> {
-    const newId = await getLastPatientId()
+  // createEmptyprofile
+  async function getEmptyprofile(): Promise<Profile> {
+    const newId = await getLastprofileId()
     return {
-      patient_id: newId,
-      bed_id: null,
-      room_id: null,
-      floor_id: null, //
+      id: newId,
       name: '',
-      created_user_id: null, //
-      update_user_id: null, //
-      sensor_id: null, //
-      device_id: null, //
-      broker_id: null, //
-      birthDate: new Date(),
-      admitDate: new Date(),
-      status: 0,
-      telFam: '',
-      image: '',
-      position: Math.floor(Math.random() * 5 + 1) as 1 | 2 | 3 | 4 | 5,
-      sex: null,
-      remark: null,
-      oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
-      heartRate: Math.floor(Math.random() * (120 - 60 + 1)) + 60, //สุ่ม
-      created_date: new Date(),
-      updated_date: new Date(),
+      surname: '',
+      email: '',
+      line_id: '',
+      photo: '',
+      sites_id: null ,
+      created_at: new Date(),
+      updated_at: new Date(),
     }
   }
-  // calculateAge
-  function calculateAge(birthDate: Date | string | null): number {
-    if (!birthDate) return 0
-    const birth = new Date(birthDate)
-    if (isNaN(birth.getTime())) return 0
-    const today = new Date()
-    let age = today.getFullYear() - birth.getFullYear()
 
-    if (
-      today.getMonth() < birth.getMonth() ||
-      (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())
-    ) {
-      age--
-    }
-    return age
-  }
-
-  //  แปลงเพศ
-  function getSexLabel(sex: 'M' | 'F' | null): string {
-    if (sex === 'M') return 'ชาย'
-    if (sex === 'F') return 'หญิง'
-    return 'ไม่ระบุ' //
-  }
-
-  //  แปลงระดับอาการ
-  function getPositionLabel(position: number, status: number): string {
-    if (status == 1) return 'ต้องการความช่วยเหลือ'
-
-    const positions: Record<number, string> = {
-      1: 'ไม่อยู่บนเตียง',
-      2: 'นั่งอยู่บนเตียง',
-      3: 'นอนกลาง',
-      4: 'นอนตะแคงซ้าย',
-      5: 'นอนตะแคงขวา',
-    }
-
-    return positions[position] || 'ไม่ทราบสถานะ'
-  }
-
-  // แปลงสถานะ
-  function getStatusLabel(status: number): string {
-    return status === 0 ? 'Normal' : 'Critical'
-  }
-
-  // แปลงรูปอาการ
-  function getImagePosition(position: number): string {
-    const positionImages: Record<number, string> = {
-      1: '/bedicon/outofbed.png',
-      2: '/bedicon/sit.png',
-      3: '/bedicon/center.png',
-      4: '/bedicon/left.png',
-      5: '/bedicon/right.png',
-    }
-    return positionImages[position] || '/bedicon/outofbed.png'
-  }
-
-  function getPatientDetails(id: number) {
-    const patient = patients.value.find((p) => p.patient_id === id)
-    if (patient) {
+  function getProfileDetails(id: number) {
+    const profile = profiles.value.find((p) => p.id === id)
+    if (profile) {
       return {
-        name: patient.name,
-        bed_id: patient.bed_id,
-        room_id: patient.room_id,
+        name: profile.name,
+        surname: profile.surname,
+        line_id : profile.line_id,
+        email : profile.email,
       }
     }
     return {
       name: 'ไม่ทราบชื่อ',
-      bed_id: null,
-      room_id: null,
+        surname: null,
+        line_id : null,
+        email : null,
+    }
+  }
+
+    async function getProfileById(userId: number) {
+    try {
+      console.log(userId)
+      const response = await axios.get<Profile>(`${apiUrl}/${userId}`)
+      profileData.value = {
+        ...response.data,
+        created_at: response.data.created_at
+          ? new Date(response.data.created_at)
+          : new Date(),
+        updated_at: response.data.updated_at
+          ? new Date(response.data.updated_at)
+          : new Date(),
+      }
+      console.log('profileData:', profileData.value)
+    } catch (err) {
+      console.error('❌ Error fetching patient:', err)
     }
   }
 
   return {
-    getImagePosition,
-    getStatusLabel,
-    getPositionLabel,
-    getSexLabel,
-    patients,
-    patientData,
-    fetchAllPatients,
-    fetchPatientById,
-    createPatient,
-    updatePatient,
-    deletePatient,
-    calculateAge,
-    getEmptyPatient,
-    getLastPatientId,
-    getPatientDetails,
+    getProfileById,
+    profiles,
+    profileData,
+    fetchAllprofiles,
+    fetchprofileById,
+    createprofile,
+    updateprofile,
+    deleteprofile,
+    getEmptyprofile,
+    getLastprofileId,
+    getProfileDetails,
   }
 })
 
 if (import.meta.hot) {
-  import.meta.hot.accept(acceptHMRUpdate(usePatientStore, import.meta.hot))
+  import.meta.hot.accept(acceptHMRUpdate(useProfileStore, import.meta.hot))
 }

@@ -54,30 +54,39 @@
         bordered
         :rows-per-page-options="[15]"
       >
-        <!-- Toggle Status -->
-        <template v-slot:body-cell-status="props">
-          <q-td :props="props">
-            <q-toggle
-              v-model="props.row.status"
-              true-value="Active"
-              false-value="Inactive"
-              color="blue"
-            />
-          </q-td>
-        </template>
+<template v-slot:body-cell-status="props">
+  <q-td :props="props">
+    <q-toggle
+      v-model="props.row.status"
+      :true-value="1"
+      :false-value="0"
+      color="blue"
+      :label="props.row.status === 1 ? 'Active' : 'Inactive'"
+      @update:model-value="val => updateStatus(props.row, val)"
+    />
+  </q-td>
+</template>
 
         <!-- ปุ่ม Action -->
-        <template v-slot:body-cell-manage="props">
-          <q-td :props="props">
-            <q-btn
-              label="Setting"
-              color="grey"
-              size="sm"
-              icon="build"
-              @click="router.push('/sensorssetting-page')"
-            />
-          </q-td>
-        </template>
+<template v-slot:body-cell-manage="props">
+  <q-td :props="props">
+    <q-btn
+      round
+      dense
+      color="primary"
+      icon="build"
+      @click="editData(props.row.id)"
+      class="q-mr-xs"
+    />
+    <q-btn
+      round
+      dense
+      color="negative"
+      icon="delete"
+      @click="confirmDelete (props.row.id)"
+    />
+  </q-td>
+</template>
       </q-table>
 
       <!-- Template Create -->
@@ -154,20 +163,42 @@ import type { User } from 'src/models'
 import { useRouter } from 'vue-router'
 import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useUserStore } from 'src/stores/userStore/userStore'
+import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import { useProfileStore } from 'src/stores/profileStore/profileStore'
 const templateDialog = ref(false)
 const router = useRouter()
 const userStore = useUserStore()
+const dialogStore = useDialogStore()
+const profileStore = useProfileStore()
 const goToUserForm = () => router.push('/user-form')
 // ข้อมูล Mock Frontend
 const users = ref<User[]>([])
+const editData = (user_id: number) => router.push(`/user-form/${user_id}`)
+const confirmDelete = async (user_id: number) => {
+  const isConfirmed = await dialogStore.openDialog(
+    'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
+    'confirm-cancel',
+  )
 
+  if (isConfirmed) {
+    await userStore.getUserById(user_id)
+    await profileStore.deleteprofile(userStore.userData?.profile_id || 0)
+    await userStore.deleteUser(user_id)
+    users.value = await userStore.getUsers()
+  }
+}
 // ค้นหาด้วย Sensor ID
 const search = ref('')
 const rows = computed(() => {
-  if (!search.value) return users.value
+  if (!search.value) return users.value 
   return users.value.filter((row) => row.id)
 })
-
+const updateStatus = async (row: User, newStatus: string) => {
+  // Update status in backend
+  await userStore.updateUser(row.id, { ...row, status: newStatus })
+  // Refresh table data
+  users.value = await userStore.getUsers()
+}
 onMounted(async () => {
   users.value = await userStore.getUsers()
 })
@@ -189,16 +220,16 @@ const columns: QTableProps['columns'] = [
     sortable: true,
   },
     {
-    name: 'Username',
-    label: 'Username',
-    field: 'Username',
+    name: 'last_name',
+    label: 'นามสกุล',
+    field: 'last_name',
     align: 'left',
     sortable: true,
   },
     {
-    name: 'last_name',
-    label: 'นามสกุล',
-    field: 'last_name',
+    name: 'user_name',
+    label: 'Username',
+    field: 'user_name',
     align: 'left',
     sortable: true,
   },

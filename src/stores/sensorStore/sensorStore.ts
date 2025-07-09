@@ -1,51 +1,47 @@
 import axios from 'axios'
 import { defineStore } from 'pinia'
-import type { Sensor, SensorType } from 'src/models'
+import type { PatientStatus, Sensor, SensorProfile, SensorType } from 'src/models'
 import { ref } from 'vue'
 
 export const useSensorStore = defineStore('sensorStore', () => {
   // API
   const apiUrlSensorType = 'http://localhost:3000/sensor-type'
   const apiUrlSensor = 'http://localhost:3000/sensors'
+  const apiUrlStatus = 'http://localhost:3000/master-status'
+  const apiUrlSensorProfile = 'http://localhost:3000/sensor-profile'
 
   const sensorsType = ref<SensorType[]>([])
-  const sensors = ref<Sensor[]>([
-    // {
-    //   patientID: '1',
-    //   patientName: 'Tony Stark',
-    //   id: '1',
-    //   sensorType: null,
-    //   sensorStatus: 'Active',
-    // },
-    // {
-    //   patientID: '2',
-    //   patientName: 'John Farmer',
-    //   id: '2',
-    //   sensorType: null,
-    //   sensorStatus: 'Inactive',
-    // },
-  ])
+  const sensors = ref<Sensor[]>([])
+  const templates = ref([])
 
   async function addSensor(newSensor: Partial<Sensor>) {
     try {
-      newSensor.created_date = new Date()
-      newSensor.updated_date = new Date()
+      console.log('addNew')
       const response = await axios.post<Sensor>(apiUrlSensor, newSensor)
-      sensors.value.push(response.data)
       return response.data
     } catch (err) {
-      console.error('❌ Error creating patient:', err)
+      console.error('❌ Error creating :', err)
     }
   }
 
-  async function updateSensor(updateSensor: Partial<Sensor>) {
+  async function updateSensor(id: number, updateSensor: Partial<Sensor>) {
     try {
-      updateSensor.updated_date = new Date()
-      const response = await axios.patch<Sensor>(apiUrlSensor, updateSensor)
-      sensors.value.push(response.data)
+      console.log('Update')
+      const response = await axios.patch<Sensor>(`${apiUrlSensor}/${id}`, updateSensor)
       return response.data
     } catch (err) {
-      console.error('❌ Error creating patient:', err)
+      console.error('❌ Error updating sensor:', err)
+      throw err
+    }
+  }
+
+  async function deleteSensor(id: number) {
+    try {
+      await axios.delete(`${apiUrlSensor}/${id}`)
+      console.log(`✅ Sensor ${id} deleted`)
+      await getSensors()
+    } catch (err) {
+      console.error(`❌ Error deleting sensor ${id}:`, err)
     }
   }
 
@@ -53,6 +49,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
     try {
       const response = await axios.get<SensorType[]>(apiUrlSensorType)
       sensorsType.value = response.data
+      console.log(sensorsType)
     } catch (err) {
       console.error('Failed to Get SensorTypes', err)
     }
@@ -67,22 +64,66 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
-  async function getSensorsDB() {
+  async function getSensorById(id: number) {
     try {
-      const response = await axios.get<Sensor[]>(apiUrlSensor)
-      sensors.value = response.data
+      const response = await axios.get<Sensor>(`${apiUrlSensor}/${id}`)
+      return response.data
     } catch (err) {
-      console.error('Failed to Get Sensors', err)
+      console.error('Failed to Get SensorTypes', err)
+    }
+  }
+
+  async function getSensorProfileById(id: number) {
+    try {
+      const response = await axios.get<SensorProfile>(`${apiUrlSensorProfile}/${id}`)
+      return response.data
+    } catch (err) {
+      console.error('Failed to Get SensorTypes', err)
+    }
+  }
+
+  // Set Status ที่แสดงของ Patient
+  async function addStatus(newStatus: PatientStatus) {
+    try {
+      const response = await axios.post<PatientStatus>(apiUrlStatus, newStatus)
+      return response.data
+    } catch (err) {
+      console.error('❌ Error creating:', err)
+    }
+  }
+
+  async function updateStatus(updateStatus: PatientStatus) {
+    try {
+      const response = await axios.patch<PatientStatus>(apiUrlStatus, updateStatus)
+      return response.data
+    } catch (err) {
+      console.error('❌ Error creating:', err)
+    }
+  }
+
+  async function deleteStatus(id: number) {
+    try {
+      await axios.delete(`${apiUrlStatus}/${id}`)
+      console.log(`✅ Status ${id} deleted`)
+      await getSensors()
+    } catch (err) {
+      console.error(`❌ Error deleting status ${id}:`, err)
     }
   }
 
   return {
     sensors,
     sensorsType,
+    templates,
     updateSensor,
     getSensors,
-    getSensorsDB,
     getSensorType,
+    getSensorById,
+    getSensorProfileById,
     addSensor,
+    deleteSensor,
+    deleteStatus,
+    addStatus,
+    updateStatus,
   }
 })

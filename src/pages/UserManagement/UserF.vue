@@ -1,6 +1,8 @@
 <template>
   <q-page padding>
-    <h3 class="text-h5" style="font-size: x-large">เพิ่มผู้ใช้</h3>
+    <h3 class="text-h5" style="font-size: x-large">
+      {{ isEditMode ? 'แก้ไขข้อมูล' : 'เพิ่มผู้ใช้' }}
+    </h3>
     <q-separator class="q-mb-md" />
 
     <q-form @submit.prevent="submitForm">
@@ -89,8 +91,8 @@
             <div class="col-6">
               <q-input
                 filled
-                v-if="UserFormData"
-                v-model="email"
+                v-if="ProfileFormData"
+                v-model="ProfileFormData.email"
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาใส่ Email']"
                 dense
@@ -107,8 +109,8 @@
             <div class="col-6">
               <q-input
                 filled
-                v-if="UserFormData"
-                v-model="line"
+                v-if="ProfileFormData"
+                v-model="ProfileFormData.line_id"
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาใส่ Id Line']"
                 dense
@@ -125,11 +127,7 @@
                 filled
                 v-model="rolesModel"
                 label="ตำแหน่ง"
-                :options="[
-                  { label: 'Admin', value: 2 },
-                  { label: 'Super Admin', value: 3 },
-                  { label: 'User', value: 1 },
-                ]"
+                :options="rolesOptions"
                 option-value="value"
                 option-label="label"
                 emit-value
@@ -151,12 +149,7 @@
                 filled
                 v-model="departmentModel"
                 label="แผนก"
-                :options="[
-                  { label: 'อายุรกรรม', value: 1 },
-                  { label: 'ศัลยกรรม', value: 2 },
-                  { label: 'กุมารเวชศาสตร์', value: 3 },
-                  { label: 'สูตินรีเวช', value: 4 },
-                ]"
+                :options="floorOptions"
                 option-value="value"
                 option-label="label"
                 emit-value
@@ -178,12 +171,8 @@
                 filled
                 v-model="siteModel"
                 label="สถานที่"
-                :options="[
-                  { label: 'โรงบาลบอบ้า', value: 1 },
-                  { label: 'โรงบาลดล', value: 2 },
-                  { label: 'โรงบาลไก่ทอด', value: 3 },
-                  { label: 'โรงบาลไม่ไหวแล้ว', value: 4 },
-                ]"
+                :options="
+                sitesOptions"
                 option-value="value"
                 option-label="label"
                 emit-value
@@ -205,12 +194,7 @@
                 filled
                 v-model="buildingModel"
                 label="อาคาร"
-                :options="[
-                  { label: 'อาคาร 1', value: 1 },
-                  { label: 'อาคาร 2', value: 2 },
-                  { label: 'อาคาร 3', value: 3 },
-                  { label: 'อาคาร 4', value: 4 },
-                ]"
+                :options="buildingOptions"
                 option-value="value"
                 option-label="label"
                 emit-value
@@ -219,6 +203,7 @@
                 class="q-mb-md"
                 :error="!!buildingError"
                 :error-message="buildingError"
+                :disable="!siteModel"
               />
             </div>
           </div>
@@ -280,14 +265,14 @@
               @update:model-value="handleFileChange"
             />
             <q-icon
-              v-if="!previewUrl"
+              v-if="!previewUrl&& !userImageUrl"
               name="add"
               class="upload-icon"
               @click.stop="triggerUpload"
             />
-            <div class="image-container" v-if="previewUrl">
+            <div class="image-container" v-if="previewUrl || userImageUrl">
               <q-img
-                :src="(previewUrl) || undefined"
+                :src="(previewUrl ?? userImageUrl) || undefined"
                 class="preview-img"
                 @click.stop="triggerUpload"
               />
@@ -313,10 +298,27 @@
 import { QFile } from 'quasar'
 import { useImagePatientStore } from 'src/stores/patientStore/ImagePatientStore'
 import { useRouter, useRoute } from 'vue-router'
-import { computed, onMounted, ref, onUnmounted } from 'vue'
-import { type User} from 'src/models'
+import { computed, onMounted, ref, onUnmounted, watch } from 'vue'
+import {type Profile,type User} from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useUserStore } from 'stores/userStore/userStore'
+import { useRoleStore } from 'stores/roleStore/roleStore' 
+import { useSiteStore } from 'stores/siteStore/siteStore' 
+import { useBuildingStore } from 'stores/buildingStore/buildingStore' // Add this import if you have a building store
+import { useProfileStore } from 'stores/profileStore/profileStore'
+import { useImageprofileStore } from 'src/stores/profileStore/ImageProfileStore'
+import { useFloorStore } from 'src/stores/floorStore/floorStore'
+
+const floorStore = useFloorStore() // Add this if you have a floor store
+const profileStore = useProfileStore()
+const imageProfileStore = useImageprofileStore()
+const buildingStore = useBuildingStore() // Add this if you have a building store
+const buildingOptions = ref<Array<{ label: string; value: number }>>([]) // For dynamic departments
+const roleStore = useRoleStore() 
+const siteStore = useSiteStore() 
+const rolesOptions = ref<Array<{ label: string; value: number }>>([])
+const sitesOptions = ref<Array<{ label: string; value: number }>>([])
+const floorOptions = ref<Array<{ label: string; value: number }>>([])
 const userStore = useUserStore()
 const imagePatientStore = useImagePatientStore()
 const dialogStore = useDialogStore()
@@ -334,8 +336,7 @@ const fileInput = ref<InstanceType<typeof QFile> | null>(null)
 const previewUrl = ref<string | null>(null)
 const file = ref<File | null>(null)
 const UserId = ref<number | null>(null)
-const email = ref('')
-const line = ref('')
+
 
 
 const triggerUpload = () => {
@@ -344,6 +345,8 @@ const triggerUpload = () => {
 }
 
 const uploadedImage = ref('')
+const ProfileFormData = ref<Profile | null>(null)
+
 
 //ref model
 const UserFormData = ref<User | null>(null)
@@ -352,19 +355,51 @@ const UserFormData = ref<User | null>(null)
 onMounted(async () => {
   if (isEditMode.value) {
     UserId.value = Number(route.params.id)
+    console.log('UserId:', UserId.value)
     await userStore.getUserById(UserId.value)
     if (userStore.userData) {
       UserFormData.value = { ...userStore.userData }
-      uploadedImage.value =''
+      console.log('UserasId:', UserFormData.value.profile_id)
+      await profileStore.getProfileById(UserFormData.value.profile_id)
+      ProfileFormData.value = profileStore.profileData
+      uploadedImage.value = ''
+      // 👉 Fetch buildings for the selected site in edit mode
+      if (UserFormData.value.sites_id) {
+        await buildingStore.getbuildingsBySiteId(UserFormData.value.sites_id)
+        buildingOptions.value = buildingStore.buildings.map(bui => ({
+          label: bui.build_name,
+          value: bui.id
+        }))
+      }
     }
   } else {
     UserFormData.value = await userStore.getEmptyUser()
+    ProfileFormData.value = await profileStore.getEmptyprofile()
   }
 })
 
 onUnmounted(async () => {
   await imagePatientStore.deleteTempImage()
 })
+
+onMounted(async () => {
+  await roleStore.getRoles() // 2. Fetch roles
+    rolesOptions.value = roleStore.roles.map(role => ({
+    label: role.roles_name,
+    value: role.id
+  }))
+    await siteStore.getsites() // 2. Fetch roles
+    sitesOptions.value = siteStore.sites.map(site => ({
+    label: site.sites_name,
+    value: site.id
+  }))
+      await floorStore.getfloors() // 2. Fetch roles
+    floorOptions.value = floorStore.floors.map(floor => ({
+      label: floor.floor_name,
+      value: floor.id
+    }))
+  })
+
 
 const rolesModel = computed({
   get: () => UserFormData.value?.role_id ?? null,
@@ -377,7 +412,7 @@ const rolesModel = computed({
 
 const buildingModel = computed({
   get: () => UserFormData.value?.build_id ?? null,
-  set: (value: number) => {
+  set: (value: number |null) => {
     if (UserFormData.value) {
       UserFormData.value.build_id = value
     }
@@ -393,8 +428,6 @@ const siteModel = computed({
   },
 })
 
-//เปลี่ยนค่า Date => String => Date
-
 const departmentModel = computed({
   get: () => UserFormData.value?.floor_id ?? null,
   set: (value: number | null) => {
@@ -403,6 +436,27 @@ const departmentModel = computed({
     }
   },
 })
+
+watch(
+  () => siteModel.value,
+  async (siteId) => {
+    if (siteId) {
+      await buildingStore.getbuildingsBySiteId(siteId)
+      buildingOptions.value = buildingStore.buildings.map(bui => ({
+        label: bui.build_name,
+        value: bui.id
+      }))
+      // Only reset buildingModel if not in edit mode or if the site actually changed
+      if (!isEditMode.value || UserFormData.value?.sites_id !== siteId) {
+        buildingModel.value = null
+      }
+    } else {
+      buildingOptions.value = []
+      buildingModel.value = null
+    }
+  }
+)
+
 
 
 const submitForm = async () => {
@@ -425,37 +479,62 @@ const submitForm = async () => {
     departmentError.value = 'กรุณาเลือกแผนก'
     hasError = true
   }
-  // if (!roomModel.value) {
-  //   roomError.value = 'กรุณาเลือกห้อง'
-  //   hasError = true
-  // }
-  // if (!bedModel.value) {
-  //   bedError.value = 'กรุณาเลือกเตียง'
-  //   hasError = true
-  // }
+
 
   if (hasError) return
 
   try {
+    await roleStore.getRoles()
+if (UserFormData.value && UserFormData.value.role_id) {
+  const matchedRole = roleStore.roles.find(r => r.id === UserFormData.value!.role_id)
+  UserFormData.value.roles_code = matchedRole ? matchedRole.roles_code : ''
+}
     // let UserId: number | null = null
-    if (isEditMode.value) {
+    let ProfileId: number | null = null
+          if (ProfileFormData.value) {
+        UserFormData.value.profile_id = ProfileFormData.value.id
+      }
+      else {
+        UserFormData.value.profile_id = 1
+      }
+    if (isEditMode.value ) {
+
       await userStore.updateUser(UserFormData.value.id, UserFormData.value)
+      if (ProfileFormData.value) {
+        ProfileFormData.value.name = UserFormData.value.name
+        ProfileFormData.value.surname = UserFormData.value.last_name
+        ProfileFormData.value.sites_id = UserFormData.value.sites_id
+        await profileStore.updateprofile(ProfileFormData.value.id, ProfileFormData.value)
+        ProfileId = ProfileFormData.value.id
+      }
       // UserId = UserFormData.value.id
+      
     } else {
-          await userStore.createUser(UserFormData.value)
-      // if (newUser && newUser.id) {
-      //   UserId = newUser.id
-      // } else {
-      //   console.error('❌ Error: createPatient() ไม่คืนค่า')
-      // }
+      const newUser = await userStore.createUser(UserFormData.value)
+      let newProfile = null
+      if (ProfileFormData.value) {
+        ProfileFormData.value.name = UserFormData.value.name
+        ProfileFormData.value.surname = UserFormData.value.last_name
+        ProfileFormData.value.sites_id = UserFormData.value.sites_id
+        newProfile = await profileStore.createprofile(ProfileFormData.value)
+      }
+      if (newUser && newUser.id) {
+        if (newProfile && newProfile.id) {
+          ProfileId = newProfile.id
+        }
+      } else {
+        console.error('❌ Error: createPatient() ไม่คืนค่า')
+      }
     }
 
-    // if (UserId && file.value) {
-    //   const finalImageUrl = await imagePatientStore.uploadImage(file.value, UserId)
-    //   if (finalImageUrl) {
-    //     UserFormData.value.image = finalImageUrl
-    //   }
-    // }
+if (ProfileId && file.value) {
+  const finalImageUrl = await imageProfileStore.uploadImage(file.value, ProfileId)
+  if (finalImageUrl && ProfileFormData.value) {
+    ProfileFormData.value.photo = finalImageUrl
+    // Update profile in backend with new photo
+    await profileStore.updateprofile(ProfileFormData.value.id, { ...ProfileFormData.value, photo: finalImageUrl })
+  }
+}
 
     router.go(-1)
     await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm')
@@ -479,9 +558,9 @@ const cancelForm = async () => {
   router.go(-1)
 }
 
-// const patientImageUrl = computed(() => {
-//   return patientFormData.value?.image ? `${patientFormData.value.image}` : undefined
-// })
+const userImageUrl = computed(() => {
+  return ProfileFormData.value?.photo ? `${ProfileFormData.value.photo}` : undefined
+})
 </script>
 <style scoped>
 .upload-container {

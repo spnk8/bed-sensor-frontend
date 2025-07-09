@@ -1,18 +1,60 @@
 export interface User {
-  id: number;
-  role_id: number ;
-  name: string;
-  email: string;
-  user_password: string;
-  created_date: Date | null
-  updated_date: Date | null
-  sites_id: number;
-  user_name: string;
-  last_name: string;
-  build_id: number;
-  status: string;
-  roles_code: string;
-  floor_id: number | null;
+  id: number
+  role_id: number | null
+  name: string
+  user_password: string
+  created_at: Date | null
+  updated_at: Date | null
+  sites_id: number | null
+  user_name: string
+  last_name: string
+  build_id: number | null
+  status: string
+  roles_code: string
+  floor_id: number | null
+  profile_id: number
+}
+export interface site {
+  id: number
+  sites_name: string
+  lat: number
+  lng: number
+  address: string
+  sites_type_id: number | null
+  prov_id: number | null
+  created_at: Date | null
+  updated_at: Date | null
+  site_global: string
+}
+export interface Building {
+  id: number
+  build_name: string
+  lat: number
+  lng: number
+  sites_id: number | null
+  global_id: number
+  created_at: Date | null
+  updated_at: Date | null
+}
+export interface Profile {
+  id: number
+  name: string
+  surname: string
+  email: string
+  line_id: string
+  photo: string
+  sites_id: number | null
+  created_at: Date | null
+  updated_at: Date | null
+}
+
+export interface Floor {
+  id: number
+  floor_name: string
+  floor_name_th: string
+  remark: string
+  created_at: Date
+  updated_at: Date
 }
 
 export interface Patient {
@@ -53,11 +95,11 @@ export interface PatientStatus {
 }
 
 export interface Sensor {
-  id: string
+  id: number
   name: string
   mac: string
   desc: string
-  sensorType: SensorType | null
+  sensorType_Id: number
   sensorStatus: string
   created_date: Date | null
   updated_date: Date | null
@@ -70,9 +112,22 @@ export interface SensorType {
   updated_date: Date | null
 }
 
+export interface SensorProfile {
+  id: number
+  sensor?: Sensor
+  sensorType_Id: number
+  config: string
+  created_at: Date | string
+  updated_at: Date | string
+}
+
 export interface Role {
   id: number
-  name: string
+  roles_name: string
+  desc: string
+  created_at: Date | null
+  updated_at: Date | null
+  roles_code: string
 }
 
 export interface Department {

@@ -2,28 +2,28 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
 
-export const useImagePatientStore = defineStore('ImagePatientStore', () => {
-  const apiUrl = 'http://localhost:3000/patient/upload' // URL สำหรับอัปโหลดรูป
+export const useImageprofileStore = defineStore('ImageProfileStore', () => {
+  const apiUrl = 'http://localhost:3000/profile/upload' // URL สำหรับอัปโหลดรูป
   const uploadedImageUrl = ref<string | undefined>(undefined) // เก็บ URL รูปที่อัปโหลดล่าสุด
 
   // **🔹 อัปโหลดรูปภาพ**
-  async function uploadImage(file: File, patientId?: number): Promise<string | undefined> {
+  async function uploadImage(file: File, profileId?: number): Promise<string | undefined> {
     try {
       const formData = new FormData()
       formData.append('image', file)
 
-      if (patientId) {
+      if (profileId) {
         // 👉 อัปโหลดแล้วอัปเดตเลย (ใช้ตอน Edit)
-        formData.append('patientId', patientId.toString())
+        formData.append('profileId', profileId.toString())
       }
 
       const response = await axios.post<{ imageUrl: string }>(
-        'http://localhost:3000/patient/upload',
+        'http://localhost:3000/profile/upload',
         formData,
       )
 
-      // 👉 ถ้าไม่มี patientId (ตอน Create) = เป็น temp preload
-      if (!patientId) {
+      // 👉 ถ้าไม่มี profileId (ตอน Create) = เป็น temp preload
+      if (!profileId) {
         uploadedImageUrl.value = response.data.imageUrl
       }
 
@@ -56,17 +56,17 @@ export const useImagePatientStore = defineStore('ImagePatientStore', () => {
     }
   }
 
-  // **🔹 อัปเดตรูปให้ `patientId` ใช้**
-  async function setImageForPatient(patientId: number) {
+  // **🔹 อัปเดตรูปให้ `profileId` ใช้**
+  async function setImageForProfile(profileId: number) {
     if (!uploadedImageUrl.value) return false // ✅ ถ้าไม่มีรูปให้ข้ามไปเลย
 
     try {
-      await axios.patch(`http://localhost:3000/patient/${patientId}/image`, {
-        imageUrl: uploadedImageUrl.value, // ✅ อัปเดต URL ของรูปให้ Patient
+      await axios.patch(`http://localhost:3000/profile/${profileId}/image`, {
+        imageUrl: uploadedImageUrl.value, // ✅ อัปเดต URL ของรูปให้ profile
       })
       return true
     } catch (err) {
-      console.error(`❌ Error updating image for Patient ID ${patientId}:`, err)
+      console.error(`❌ Error updating image for profile ID ${profileId}:`, err)
       return false
     }
   }
@@ -76,6 +76,6 @@ export const useImagePatientStore = defineStore('ImagePatientStore', () => {
     uploadImage,
     deleteImage,
     deleteTempImage,
-    setImageForPatient,
+    setImageForProfile,
   }
 })
