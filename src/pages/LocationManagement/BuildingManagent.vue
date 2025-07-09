@@ -1,11 +1,12 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden">
+  <q-page
+    class="q-pa-md bg-page"
+    style="overflow: hidden; min-height: 100vh; font-family: 'Sarabun', sans-serif"
+  >
     <!-- Header -->
     <div class="row q-mb-md">
       <div class="col-auto flex items-center">
-        <q-toolbar-title class="text-h4 q-pa-none" style="min-width: 0"
-          >จัดการอาคาร</q-toolbar-title
-        >
+        <q-toolbar-title class="form-title">จัดการอาคาร</q-toolbar-title>
       </div>
       <div class="col flex items-center justify-end">
         <q-input
@@ -14,7 +15,8 @@
           v-model="search"
           placeholder="ค้นหา"
           class="q-mr-sm"
-          style="width: 210px"
+          style="width: 220px"
+          bg-color="white"
         >
           <template v-slot:append>
             <q-icon name="search" />
@@ -22,18 +24,22 @@
         </q-input>
         <div class="rowcol-2">
           <q-btn
-            style="background-color: #222d32; color: white"
-            label="เพิ่ม"
-            icon="add"
-            class="q-mr-sm"
+            class="q-px-md bg-white text-black"
+            flat
+            style="border: 1px solid #ccc"
+            @click="$router.push('/building-form')"
           >
-            <q-menu>
-              <q-list style="min-width: 150px">
-                <q-item clickable v-close-popup @click="router.push('/building-form')">
-                  <q-item-section>เพื่มอาคาร</q-item-section>
-                </q-item>
-              </q-list>
-            </q-menu>
+            <div class="row items-center no-wrap">
+              <span class="q-mr-sm">เพิ่ม</span>
+              <q-btn
+                round
+                icon="add"
+                color="black"
+                text-color="white"
+                class="q-ml-sm"
+                style="width: 2px; height: 2px; font-size: 10px"
+              />
+            </div>
           </q-btn>
         </div>
       </div>
@@ -42,9 +48,9 @@
     <br />
 
     <!-- Main: Building List + Table -->
-    <div class="row q-col-gutter-md q-mb-md" style="min-height: 300px">
+    <div class="row q-col-gutter-md q-mb-md" style="height: calc(100vh - 170px)">
       <!-- Left: Building List -->
-      <div class="col-12 col-md-3">
+      <div class="col-12 col-md-3" style="height: 100%">
         <div
           class="table-section-header"
           style="
@@ -62,8 +68,9 @@
             border-radius: 0 0 8px 8px;
             border: 1px solid #bbb;
             border-top: none;
-            min-height: 480px;
-            padding: 18px 0 18px 0;
+            height: calc(100% - 48px);
+            padding: 18px 0;
+            overflow-y: auto;
           "
         >
           <div
@@ -89,8 +96,8 @@
       </div>
 
       <!-- Right: Table Floor -->
-      <div class="col-12 col-md-9">
-        <div class="table-wrapper">
+      <div class="col-12 col-md-9" style="height: 100%">
+        <div class="table-wrapper" style="height: 100%">
           <div
             class="table-section-header row q-py-xs"
             style="border-radius: 8px 8px 0 0; border: 1px solid #bbb; border-bottom: none"
@@ -106,9 +113,9 @@
             style="
               background: #fff;
               border-radius: 0 0 8px 8px;
-              min-height: 515px;
               border: 1px solid #bbb;
               border-top: none;
+              height: calc(100% - 48px);
               overflow-y: auto;
             "
           >
@@ -132,29 +139,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Bottom: Google Map -->
-    <div class="q-mt-md">
-      <div
-        style="
-          background: #fff;
-          border-radius: 18px;
-          overflow: hidden;
-          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
-          height: 260px;
-          border: 1px solid #bbb;
-        "
-      >
-        <iframe
-          src="https://www.google.com/maps?q=13.7563,100.5018&hl=th&z=15&output=embed"
-          width="100%"
-          height="260"
-          frameborder="0"
-          style="border: 0; border-radius: 18px"
-          allowfullscreen
-        ></iframe>
       </div>
     </div>
   </q-page>
@@ -225,8 +209,13 @@ function selectBuilding(id: number) {
 </script>
 
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
 .bg-page {
-  background: #eceff1;
+  background: #f7f9fa;
 }
 .table-wrapper {
   width: 100%;

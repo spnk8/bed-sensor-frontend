@@ -77,12 +77,9 @@
         </div>
       </div>
       <!-- ปุ่มล่างสุดขวา -->
-      <div
-        class="row justify-end q-mt-lg"
-        style="position: absolute; right: 48px; bottom: 0px; width: calc(100% - 80px); z-index: 9"
-      >
-        <q-btn label="บันทึก" type="submit" class="q-mr-sm q-px-xl btn-save" />
-        <q-btn label="ยกเลิก" @click="cancelForm" class="q-px-xl btn-cancel" />
+      <div class="row justify-end q-mt-lg">
+        <q-btn label="บันทึก" type="submit" class="q-mr-sm btn-save" />
+        <q-btn label="ยกเลิก" @click="cancelForm" class="btn-cancel" />
       </div>
     </q-form>
   </q-page>
@@ -150,7 +147,7 @@ onMounted(async () => {
   height: 100vh;
 }
 .form-title {
-  font-size: 2.4rem;
+  font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
   margin-bottom: 8px;
 }
@@ -170,19 +167,15 @@ onMounted(async () => {
   min-height: 64px;
 }
 .btn-save {
-  background-color: #222d32 !important;
-  color: white !important;
+  background-color: #222d32;
+  color: white;
   font-size: 1.1rem;
-  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
-  min-width: 130px;
 }
 .btn-cancel {
-  background: #fff;
+  background: white;
   border: 1.5px solid #222d32;
   color: #222d32;
   font-size: 1.1rem;
-  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
-  min-width: 110px;
 }
 .form-full {
   position: relative;
