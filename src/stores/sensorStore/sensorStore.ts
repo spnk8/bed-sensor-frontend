@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { defineStore } from 'pinia'
-import type { PatientStatus, Sensor, SensorType } from 'src/models'
+import type { PatientStatus, Sensor, SensorProfile, SensorType } from 'src/models'
 import { ref } from 'vue'
 
 export const useSensorStore = defineStore('sensorStore', () => {
@@ -8,9 +8,11 @@ export const useSensorStore = defineStore('sensorStore', () => {
   const apiUrlSensorType = 'http://localhost:3000/sensor-type'
   const apiUrlSensor = 'http://localhost:3000/sensors'
   const apiUrlStatus = 'http://localhost:3000/master-status'
+  const apiUrlSensorProfile = 'http://localhost:3000/sensor-profile'
 
   const sensorsType = ref<SensorType[]>([])
   const sensors = ref<Sensor[]>([])
+  const templates = ref([])
 
   async function addSensor(newSensor: Partial<Sensor>) {
     try {
@@ -71,6 +73,15 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
+  async function getSensorProfileById(id: number) {
+    try {
+      const response = await axios.get<SensorProfile>(`${apiUrlSensorProfile}/${id}`)
+      return response.data
+    } catch (err) {
+      console.error('Failed to Get SensorTypes', err)
+    }
+  }
+
   // Set Status ที่แสดงของ Patient
   async function addStatus(newStatus: PatientStatus) {
     try {
@@ -103,10 +114,12 @@ export const useSensorStore = defineStore('sensorStore', () => {
   return {
     sensors,
     sensorsType,
+    templates,
     updateSensor,
     getSensors,
     getSensorType,
     getSensorById,
+    getSensorProfileById,
     addSensor,
     deleteSensor,
     deleteStatus,

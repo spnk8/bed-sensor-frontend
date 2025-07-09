@@ -87,7 +87,7 @@
               color="grey"
               size="sm"
               icon="build"
-              @click="router.push('/sensorssetting-page')"
+              @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
             <q-btn
               color="grey"
