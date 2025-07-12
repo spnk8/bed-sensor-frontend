@@ -54,27 +54,23 @@
         bordered
         :rows-per-page-options="[15]"
       >
-        <!-- Toggle Status -->
-        <template v-slot:body-cell-sensorStatus="props">
-          <q-td :props="props">
-            <q-toggle
-              v-model="props.row.sensorStatus"
-              true-value="Active"
-              false-value="Inactive"
-              color="blue"
-            />
-          </q-td>
-        </template>
-
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
+            <q-btn
+              label="Patient "
+              color="grey"
+              size="sm"
+              icon="person_add"
+              class="q-mr-xs"
+              @click="router.push({ name: 'SensorSync', query: { id: props.row.id } })"
+            />
             <q-btn
               label="Setting"
               color="grey"
               size="sm"
               icon="build"
-              @click="router.push('/sensorssetting-page')"
+              @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
           </q-td>
         </template>
