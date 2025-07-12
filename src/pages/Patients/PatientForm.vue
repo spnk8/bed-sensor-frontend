@@ -362,26 +362,26 @@ const submitForm = async () => {
   roomError.value = ''
   bedError.value = ''
 
-  let hasError = false
+  // let hasError = false
 
-  if (!sexModel.value) {
-    sexError.value = 'กรุณาเลือกเพศโดยกำเนิด'
-    hasError = true
-  }
-  if (!departmentModel.value) {
-    departmentError.value = 'กรุณาเลือกแผนก'
-    hasError = true
-  }
-  if (!roomModel.value) {
-    roomError.value = 'กรุณาเลือกห้อง'
-    hasError = true
-  }
-  if (!bedModel.value) {
-    bedError.value = 'กรุณาเลือกเตียง'
-    hasError = true
-  }
+  // if (!sexModel.value) {
+  //   sexError.value = 'กรุณาเลือกเพศโดยกำเนิด'
+  //   hasError = true
+  // }
+  // if (!departmentModel.value) {
+  //   departmentError.value = 'กรุณาเลือกแผนก'
+  //   hasError = true
+  // }
+  // if (!roomModel.value) {
+  //   roomError.value = 'กรุณาเลือกห้อง'
+  //   hasError = true
+  // }
+  // if (!bedModel.value) {
+  //   bedError.value = 'กรุณาเลือกเตียง'
+  //   hasError = true
+  // }
 
-  if (hasError) return
+  // if (hasError) return
 
   try {
     let patientId: number | null = null
@@ -389,6 +389,7 @@ const submitForm = async () => {
       await patientStore.updatePatient(patientFormData.value.patient_id, patientFormData.value)
       patientId = patientFormData.value.patient_id
     } else {
+      console.log(patientFormData.value)
       const newPatient = await patientStore.createPatient(patientFormData.value)
       if (newPatient && newPatient.patient_id) {
         patientId = newPatient.patient_id
