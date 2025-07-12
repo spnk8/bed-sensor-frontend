@@ -149,10 +149,12 @@ import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
 import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import { usePatientStore } from 'src/stores/patientStore/patientStore'
 
 const templateDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
+const patientStore = usePatientStore()
 
 // ข้อมูล Mock Frontend
 const sensors = ref<Sensor[]>([])
@@ -165,6 +167,7 @@ const rows = computed(() => {
 })
 onMounted(async () => {
   await sensorStore.getSensors()
+  await patientStore.fetchAllPatients()
   sensors.value = sensorStore.sensors
 })
 
@@ -205,7 +208,10 @@ const columns: QTableProps['columns'] = [
   {
     name: 'patientID',
     label: 'Patient ID',
-    field: 'patientID',
+    field: (row) => {
+    const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
+    return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
+  },
     align: 'center',
     sortable: true,
   },

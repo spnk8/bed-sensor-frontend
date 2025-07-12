@@ -120,7 +120,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       name: '',
       created_user_id: null, //
       update_user_id: null, //
-      sensor_id: null, //
+      sensors_id: null, //
       device_id: null, //
       broker_id: null, //
       birthDate: new Date(),
