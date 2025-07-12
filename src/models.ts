@@ -112,14 +112,30 @@ export interface SensorType {
   updated_date: Date | null
 }
 
+//profile
+export interface SensorPose {
+  name: string
+  name_img: string
+  active: boolean
+  delay: number
+  repeat: number
+  sensitivity: number
+}
+
+export interface SensorProfileConfig {
+  poses: SensorPose[]
+  globalSensitivity: number
+}
+
 export interface SensorProfile {
   id: number
   sensor?: Sensor
   sensorType_Id: number
-  config: string
+  config: SensorProfileConfig
   created_at: Date | string
   updated_at: Date | string
 }
+//
 
 export interface Role {
   id: number

@@ -1,93 +1,131 @@
 <template>
   <q-page class="q-pa-md">
-    <q-card flat bordered class="q-pa-md bg-grey-1">
-      <div class="row q-gutter-md">
-        <div v-for="pose in poseList" :key="pose.id" class="col-12 col-sm-6 col-md-4 col-lg-2">
-          <q-card bordered class="q-pa-sm text-center">
-            <!-- สวิตช์เปิด/ปิดท่า -->
-            <q-toggle
-              v-model="pose.isActive"
-              color="primary"
-              label-class="text-subtitle2"
-              :label="pose.name"
-            />
+    <div class="row q-gutter-md">
+      <div
+        v-for="(pose, index) in configList"
+        :key="index"
+        class="col-12 col-sm-6 col-md-4 col-lg-3"
+      >
+        <q-card bordered class="q-pa-sm text-center q-pa-md card-color black-border">
+          <!-- เปิด ปิดท่า -->
+          <q-toggle v-model="pose.active" color="green" />
+          <div label-class="text-subtitle2" class="text-h5">{{ pose.name }}</div>
 
-            <!-- ระยะเวลา -->
-            <div class="q-mt-sm">
-              <q-icon name="hourglass_empty" />
-              <q-input
-                v-model.number="pose.delay"
-                type="number"
-                label="ระยะเวลา"
-                suffix="วินาที"
-                min="5"
-                max="20"
+          <!-- ระยะเวลา -->
+          <div class="q-mt-sm">
+            <q-input
+              v-model.number="pose.delay"
+              type="number"
+              label="ระยะเวลา"
+              suffix="วินาที"
+              min="5"
+              max="30"
+              dense
+              outlined
+              class="q-mt-xs text-subtitle1"
+            >
+              <template v-slot:append>
+                <q-icon name="hourglass_empty" size="sm" class="q-mt-xs" color="primary" />
+              </template>
+            </q-input>
+          </div>
+
+          <!-- จำนวนรอบ -->
+          <div class="q-mt-sm">
+            <q-input
+              v-model.number="pose.repeat"
+              type="number"
+              label="วนซ้ำ"
+              suffix="ครั้ง"
+              min="1"
+              dense
+              outlined
+              class="q-mt-xs text-subtitle1"
+              ><template v-slot:append>
+                <q-icon name="loop" size="sm" class="q-mt-xs" color="primary" /> </template
+            ></q-input>
+          </div>
+
+          <!-- ความไว -->
+          <div class="q-mt-sm text-subtitle1">
+            <div>Sensitivity</div>
+            <div class="row items-center justify-center">
+              <q-btn
+                round
                 dense
-                outlined
-                class="q-mt-xs"
+                flat
+                icon="remove"
+                @click="pose.sensitivity = Math.max(1, pose.sensitivity - 1)"
               />
+              <div class="q-mx-md text-subtitle1">{{ pose.sensitivity }}</div>
+              <q-btn round dense flat icon="add" @click="pose.sensitivity = pose.sensitivity + 1" />
             </div>
-
-            <!-- จำนวนรอบ -->
-            <div class="q-mt-sm">
-              <q-icon name="loop" />
-              <q-input
-                v-model.number="pose.repeat"
-                type="number"
-                label="จำนวนรอบ"
-                suffix="ครั้ง"
-                min="1"
-                dense
-                outlined
-                class="q-mt-xs"
-              />
-            </div>
-
-            <!-- ความไว -->
-            <div class="q-mt-sm">
-              <div>Sensitivity</div>
-              <div class="row items-center justify-center">
-                <q-btn
-                  round
-                  dense
-                  flat
-                  icon="remove"
-                  @click="pose.sensitivity = Math.max(1, pose.sensitivity - 1)"
-                />
-                <div class="q-mx-md">{{ pose.sensitivity }}</div>
-                <q-btn
-                  round
-                  dense
-                  flat
-                  icon="add"
-                  @click="pose.sensitivity = pose.sensitivity + 1"
-                />
-              </div>
-            </div>
-          </q-card>
-        </div>
+          </div>
+        </q-card>
       </div>
-    </q-card>
+    </div>
+    <!-- ปุ่มกด -->
+    <div class="row justify-end q-mt-md">
+      <q-btn
+        label="บันทึก"
+        type="submit"
+        class="q-mr-sm q-px-lg"
+        style="background-color: #222d32; color: white"
+        @click="submitForm()"
+      />
+      <q-btn
+        label="ยกเลิก"
+        @click="router.go(-1)"
+        color="white"
+        class="black-border q-px-lg"
+        text-color="black"
+      />
+    </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import { type SensorPose } from 'src/models'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
+const router = useRouter()
 const sensorStore = useSensorStore()
-const poseList = ref([
-  { id: 1, name: 'นอนหงายตรงกลาง', isActive: true, delay: 5, repeat: 5, sensitivity: 5 },
-  { id: 2, name: 'นอนตะแคงซ้าย', isActive: false, delay: 5, repeat: 5, sensitivity: 5 },
-])
+const configList = ref<SensorPose[]>([])
+
+const submitForm = () => {
+  router.go(-1)
+}
 
 onMounted(async () => {
   await sensorStore.getSensorType()
-  await sensorStore.getSensorProfileById(Number(route.query.id))
-  console.log(sensorStore.getSensorProfileById(Number(route.query.id)))
+
+  const profile = await sensorStore.getSensorProfileBySensorID(Number(route.query.id))
+  // ตรวจว่า profile และ config.poses มีจริงก่อน
+  if (profile!.config) {
+    configList.value = profile!.config.poses
+  }
+  console.log(profile?.config)
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+.black-border {
+  border: 1px solid black;
+}
+
+.card-color {
+  color: 'primary';
+  background-color: #d9e5ff;
+  opacity: 0.85;
+}
+
+.custom-icon-adjust {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+</style>

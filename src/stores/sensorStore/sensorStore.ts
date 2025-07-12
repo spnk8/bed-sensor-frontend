@@ -20,7 +20,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
       const response = await axios.post<Sensor>(apiUrlSensor, newSensor)
       return response.data
     } catch (err) {
-      console.error('❌ Error creating :', err)
+      console.error('Error creating :', err)
     }
   }
 
@@ -30,7 +30,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
       const response = await axios.patch<Sensor>(`${apiUrlSensor}/${id}`, updateSensor)
       return response.data
     } catch (err) {
-      console.error('❌ Error updating sensor:', err)
+      console.error('Error updating sensor:', err)
       throw err
     }
   }
@@ -41,7 +41,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
       console.log(`✅ Sensor ${id} deleted`)
       await getSensors()
     } catch (err) {
-      console.error(`❌ Error deleting sensor ${id}:`, err)
+      console.error(`Error deleting sensor ${id}:`, err)
     }
   }
 
@@ -49,7 +49,6 @@ export const useSensorStore = defineStore('sensorStore', () => {
     try {
       const response = await axios.get<SensorType[]>(apiUrlSensorType)
       sensorsType.value = response.data
-      console.log(sensorsType)
     } catch (err) {
       console.error('Failed to Get SensorTypes', err)
     }
@@ -60,7 +59,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
       const response = await axios.get<Sensor[]>(apiUrlSensor)
       sensors.value = response.data
     } catch (err) {
-      console.error('Failed to Get SensorTypes', err)
+      console.error('Failed to Get Sensor', err)
     }
   }
 
@@ -69,16 +68,16 @@ export const useSensorStore = defineStore('sensorStore', () => {
       const response = await axios.get<Sensor>(`${apiUrlSensor}/${id}`)
       return response.data
     } catch (err) {
-      console.error('Failed to Get SensorTypes', err)
+      console.error('Failed to Get Sensor', err)
     }
   }
 
-  async function getSensorProfileById(id: number) {
+  async function getSensorProfileBySensorID(id: number) {
     try {
-      const response = await axios.get<SensorProfile>(`${apiUrlSensorProfile}/${id}`)
+      const response = await axios.get<SensorProfile>(`${apiUrlSensorProfile}/bySensor/${id}`)
       return response.data
     } catch (err) {
-      console.error('Failed to Get SensorTypes', err)
+      console.error('Failed to Get Sensor', err)
     }
   }
 
@@ -88,7 +87,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
       const response = await axios.post<PatientStatus>(apiUrlStatus, newStatus)
       return response.data
     } catch (err) {
-      console.error('❌ Error creating:', err)
+      console.error('Error creating:', err)
     }
   }
 
@@ -97,17 +96,17 @@ export const useSensorStore = defineStore('sensorStore', () => {
       const response = await axios.patch<PatientStatus>(apiUrlStatus, updateStatus)
       return response.data
     } catch (err) {
-      console.error('❌ Error creating:', err)
+      console.error('Error creating:', err)
     }
   }
 
   async function deleteStatus(id: number) {
     try {
       await axios.delete(`${apiUrlStatus}/${id}`)
-      console.log(`✅ Status ${id} deleted`)
+      console.log(`Status ${id} deleted`)
       await getSensors()
     } catch (err) {
-      console.error(`❌ Error deleting status ${id}:`, err)
+      console.error(`Error deleting status ${id}:`, err)
     }
   }
 
@@ -119,7 +118,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
     getSensors,
     getSensorType,
     getSensorById,
-    getSensorProfileById,
+    getSensorProfileBySensorID,
     addSensor,
     deleteSensor,
     deleteStatus,
