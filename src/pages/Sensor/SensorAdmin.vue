@@ -206,6 +206,7 @@ const confirmDelete = async (id: number) => {
 
 onMounted(async () => {
   await sensorStore.getSensors()
+  await sensorStore.getSensorType()
   await patientStore.fetchAllPatients()
   sensors.value = sensorStore.sensors
 })
@@ -248,9 +249,9 @@ const columns: QTableProps['columns'] = [
     name: 'patientID',
     label: 'Patient ID',
     field: (row) => {
-    const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
-    return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
-  },
+      const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
+      return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
+    },
     align: 'center',
     sortable: true,
   },

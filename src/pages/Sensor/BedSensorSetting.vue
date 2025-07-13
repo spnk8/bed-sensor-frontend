@@ -18,8 +18,7 @@
               type="number"
               label="ระยะเวลา"
               suffix="วินาที"
-              min="5"
-              max="30"
+              min="1"
               dense
               outlined
               class="q-mt-xs text-subtitle1"
@@ -85,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { type SensorPose } from 'src/models'
+import { type SensorPose, type SensorProfile } from 'src/models'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -94,20 +93,30 @@ const route = useRoute()
 const router = useRouter()
 const sensorStore = useSensorStore()
 const configList = ref<SensorPose[]>([])
+const profile = ref<SensorProfile>()
 
 const submitForm = () => {
-  router.go(-1)
+  if (profile.value?.id != null) {
+    sensorStore
+      .updateSensorProfile(profile.value?.id, profile.value)
+      .then(() => {
+        router.go(-1)
+      })
+      .catch((error) => {
+        console.error('Error updating sensor profile:', error)
+      })
+  }
 }
 
 onMounted(async () => {
   await sensorStore.getSensorType()
 
-  const profile = await sensorStore.getSensorProfileBySensorID(Number(route.query.id))
+  profile.value = await sensorStore.getSensorProfileBySensorID(Number(route.query.id))
   // ตรวจว่า profile และ config.poses มีจริงก่อน
-  if (profile!.config) {
-    configList.value = profile!.config.poses
+  if (profile.value!.config) {
+    configList.value = profile.value!.config.poses
   }
-  console.log(profile?.config)
+  console.log(profile.value?.config)
 })
 </script>
 

@@ -67,7 +67,7 @@ const patientOptions = computed(() =>
   patientStore.patients.map((p) => ({
     label: `${p.name} (ID: ${p.patient_id})`,
     value: p.patient_id,
-  }))
+  })),
 )
 
 const bindSensorToPatient = async () => {
@@ -88,7 +88,7 @@ const bindSensorToPatient = async () => {
 
   const confirmed = await dialogStore.openDialog(
     `คุณต้องการผูกเซนเซอร์ (ID: ${sensorId}) กับผู้ป่วย ${patient.name} ใช่หรือไม่?`,
-    'confirm-cancel'
+    'confirm-cancel',
   )
 
   if (!confirmed) {

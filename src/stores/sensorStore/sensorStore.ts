@@ -81,6 +81,19 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
+  async function updateSensorProfile(id: number, updateSensorProfile: SensorProfile) {
+    try {
+      console.log('Sensor Profile Updated:', updateSensorProfile)
+      const response = await axios.patch<SensorProfile>(
+        `${apiUrlSensorProfile}/${id}`,
+        updateSensorProfile,
+      )
+      return response.data
+    } catch (err) {
+      console.error('Error creating:', err)
+    }
+  }
+
   // Set Status ที่แสดงของ Patient
   async function addStatus(newStatus: PatientStatus) {
     try {
@@ -119,6 +132,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
     getSensorType,
     getSensorById,
     getSensorProfileBySensorID,
+    updateSensorProfile,
     addSensor,
     deleteSensor,
     deleteStatus,
