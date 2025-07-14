@@ -8,7 +8,6 @@ export const useAuthStore = defineStore('auth', () => {
   const currentUser = ref<User | null>(null)
   loadLocalStorage()
   async function login(email: string, password: string): Promise<boolean> {
-    console.log('a'+email, password)
     const response = await userStore.getUserAuth(email, password)
     if (!response) {
       return false

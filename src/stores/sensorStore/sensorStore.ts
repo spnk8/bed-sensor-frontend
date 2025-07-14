@@ -12,6 +12,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
 
   const sensorsType = ref<SensorType[]>([])
   const sensors = ref<Sensor[]>([])
+  const selectedSensorType = ref<SensorType | null>(null)
   const templates = ref([])
 
   async function addSensor(newSensor: Partial<Sensor>) {
@@ -123,9 +124,15 @@ export const useSensorStore = defineStore('sensorStore', () => {
     }
   }
 
+  // Add Template
+  function addTemplate(newTemplate: { name: string; sensorType_Id: number | null }) {
+    console.log(newTemplate)
+  }
+
   return {
     sensors,
     sensorsType,
+    selectedSensorType,
     templates,
     updateSensor,
     getSensors,
@@ -138,5 +145,6 @@ export const useSensorStore = defineStore('sensorStore', () => {
     deleteStatus,
     addStatus,
     updateStatus,
+    addTemplate,
   }
 })

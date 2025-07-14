@@ -80,7 +80,7 @@
       <q-dialog v-model="templateDialog" persistent>
         <q-card style="width: 600px; height: 280px" class="card_template">
           <q-card-section>
-            <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
+            <div class="text-h4" style="text-align: center">Set Template</div>
           </q-card-section>
 
           <q-card-section>
@@ -89,7 +89,7 @@
                 <q-input
                   outlined
                   dense
-                  v-model="name"
+                  v-model="template_name"
                   placeholder="Template Name"
                   class="q-mx-md"
                   style="width: 500px"
@@ -100,25 +100,21 @@
                 <q-btn-dropdown style="width: 500px" class="q-pa-xs">
                   <template v-slot:label>
                     <div class="row justify-between items-center full-width">
-                      <span class="text-left" style="margin-left: 7px">DROPDOWN BUTTON</span>
+                      <span class="text-left" style="margin-left: 7px">{{
+                        sensorStore.selectedSensorType?.name || 'Select Sensor Type'
+                      }}</span>
                     </div>
                   </template>
                   <q-list>
-                    <q-item clickable v-close-popup>
+                    <q-item
+                      v-for="type in sensorStore.sensorsType"
+                      :key="type.id"
+                      clickable
+                      v-close-popup
+                      @click="sensorStore.selectedSensorType = type"
+                    >
                       <q-item-section>
-                        <q-item-label>Photos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Videos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Articles</q-item-label>
+                        <q-item-label>{{ type.name }}</q-item-label>
                       </q-item-section>
                     </q-item>
                   </q-list>
@@ -133,8 +129,21 @@
               label="ยืนยัน"
               v-close-popup
               style="margin-right: 26px; background-color: #222d32; color: white"
+              @click="
+                sensorStore.addTemplate({
+                  name: template_name,
+                  sensorType_Id: sensorStore.selectedSensorType?.id ?? null,
+                })
+              "
             />
-            <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
+            <q-btn
+              flat
+              class="button"
+              label="ยกเลิก"
+              color="secondry"
+              v-close-popup
+              @click="reset()"
+            />
           </q-card-actions>
         </q-card>
       </q-dialog>
@@ -147,7 +156,6 @@ import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
-import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 
@@ -155,8 +163,7 @@ const templateDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
 const patientStore = usePatientStore()
-
-// ข้อมูล Mock Frontend
+const template_name = ref('')
 const sensors = ref<Sensor[]>([])
 
 // ค้นหาด้วย Sensor ID
@@ -165,6 +172,12 @@ const rows = computed(() => {
   if (!search.value) return sensors.value
   return sensors.value.filter((row) => row.id.toString().includes(search.value.toString()))
 })
+
+const reset = () => {
+  template_name.value = ''
+  sensorStore.selectedSensorType = null
+}
+
 onMounted(async () => {
   await sensorStore.getSensors()
   await patientStore.fetchAllPatients()
@@ -209,9 +222,9 @@ const columns: QTableProps['columns'] = [
     name: 'patientID',
     label: 'Patient ID',
     field: (row) => {
-    const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
-    return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
-  },
+      const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
+      return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
+    },
     align: 'center',
     sortable: true,
   },
