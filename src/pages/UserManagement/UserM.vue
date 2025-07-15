@@ -16,18 +16,19 @@
       </div>
 
       <div class="rowcol-2">
-        <q-input
-          outlined
-          dense
-          v-model="search"
-          placeholder="User ID"
-          class="q-mx-md"
-          style="width: 330px"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+<q-input
+  outlined
+  dense
+  v-model="search"
+  type="text"
+  placeholder="ค้นหา"
+  class="q-mx-md"
+  style="width: 330px"
+>
+  <template v-slot:append>
+    <q-icon name="search" />
+  </template>
+</q-input>
       </div>
 
       <!-- Template -->
@@ -176,6 +177,7 @@ const goToUserForm = () => router.push('/user-form')
 // ข้อมูล Mock Frontend
 const users = ref<User[]>([])
 const editData = (user_id: number) => router.push(`/user-form/${user_id}`)
+
 const confirmDelete = async (user_id: number) => {
   const isConfirmed = await dialogStore.openDialog(
     'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
@@ -191,9 +193,20 @@ const confirmDelete = async (user_id: number) => {
 }
 // ค้นหาด้วย Sensor ID
 const search = ref('')
+
 const rows = computed(() => {
-  if (!search.value) return users.value 
-  return users.value.filter((row) => row.id)
+  if (!search.value) return users.value
+  const keyword = String(search.value).toLowerCase()
+  return users.value.filter(row => {
+    return (
+      String(row.id).includes(keyword) ||
+      (row.name && row.name.toLowerCase().includes(keyword)) ||
+      (row.last_name && row.last_name.toLowerCase().includes(keyword)) ||
+      (row.user_name && row.user_name.toLowerCase().includes(keyword)) ||
+      (row.roles_code && row.roles_code.toLowerCase().includes(keyword)) ||
+      getRoleName(row.roles_code).toLowerCase().includes(keyword)
+    )
+  })
 })
 const updateStatus = async (row: User, newStatus: string) => {
   // Update status in backend
