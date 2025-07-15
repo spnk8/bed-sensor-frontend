@@ -15,31 +15,45 @@
             v-model="template"
             label="เลือกเท็มเพลต"
             dense
-            :options="sensorStore.sensors"
+            :options="sensorStore.templates"
             option-label="name"
             option-value="id"
             style="width: 350px"
+            @update:model-value="templateDialog = true"
           />
         </div>
       </div>
-      <!-- <div class="col-4">
-        <q-card flat bordered class="q-pa-md">
-          <q-toolbar-title class="text-subtitle1">ประเภทเซ็นเซอร์</q-toolbar-title>
-          <q-select
-            filled
-            v-model="sensorsType"
-            label="เลือกประเภทเซ็นเซอร์"
-            dense
-            :options="sensorStore.sensorsType"
-            option-label="name"
-            option-value="id"
-            class="q-mt-sm"
-          />
-        </q-card>
-      </div> -->
     </div>
     <q-separator />
 
+    <q-dialog v-model="templateDialog" persistent>
+      <q-card style="width: 500px; height: 250px" class="card_template">
+        <q-card-section align="center" style="margin-top: 40px">
+          <div class="text-h4" style="text-align: center">ต้องการใช้ Template นี้ใช่หรือไม่</div>
+        </q-card-section>
+
+        <q-card-actions align="center" style="margin-top: 40px">
+          <q-btn
+            class="button"
+            label="ยืนยัน"
+            v-close-popup
+            style="margin-right: 26px; background-color: #222d32; color: white"
+            @click="
+              // sensorStore.applyTemplate(templateSelected)
+              templateDialog = false
+            "
+          />
+          <q-btn
+            flat
+            class="button black-border"
+            label="ยกเลิก"
+            color="secondry"
+            v-close-popup
+            @click="templateDialog = false"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
     <!-- Body Setting -->
     <BedSensorSetting v-if="sensorsType?.sensorType_Id === 1" :id="sensorId" />
   </q-page>
@@ -57,11 +71,18 @@ const template = ref('')
 const sensorStore = useSensorStore()
 const route = useRoute()
 const sensorId = ref(route.query.id)
+const templateDialog = ref(false)
+// const templateSelected = ref<SensorTemplate | null>(null)
 
 onMounted(async () => {
   await sensorStore.getSensorType()
+  await sensorStore.getTemplates()
   sensorsType.value = (await sensorStore.getSensorById(Number(route.query.id))) || null
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+.black-border {
+  border: 1px solid black;
+}
+</style>

@@ -132,8 +132,17 @@ export interface SensorProfile {
   sensor?: Sensor
   sensorType_Id: number
   config: SensorProfileConfig
-  created_at: Date | string
-  updated_at: Date | string
+  created_at: Date | null
+  updated_at: Date | null
+}
+
+export interface SensorTemplate {
+  id: number
+  name: string
+  sensorType_Id: number | null
+  config: SensorProfileConfig
+  created_at: Date | null
+  updated_at: Date | null
 }
 //
 

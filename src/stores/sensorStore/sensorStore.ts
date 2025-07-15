@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { defineStore } from 'pinia'
-import type { PatientStatus, Sensor, SensorProfile, SensorType } from 'src/models'
+import type { PatientStatus, Sensor, SensorProfile, SensorTemplate, SensorType } from 'src/models'
 import { ref } from 'vue'
 
 export const useSensorStore = defineStore('sensorStore', () => {
@@ -9,11 +9,12 @@ export const useSensorStore = defineStore('sensorStore', () => {
   const apiUrlSensor = 'http://localhost:3000/sensors'
   const apiUrlStatus = 'http://localhost:3000/master-status'
   const apiUrlSensorProfile = 'http://localhost:3000/sensor-profile'
+  const apiUrlTemplate = 'http://localhost:3000/sensor-templates'
 
   const sensorsType = ref<SensorType[]>([])
   const sensors = ref<Sensor[]>([])
   const selectedSensorType = ref<SensorType | null>(null)
-  const templates = ref([])
+  const templates = ref<SensorTemplate[]>([])
 
   async function addSensor(newSensor: Partial<Sensor>) {
     try {
@@ -129,11 +130,25 @@ export const useSensorStore = defineStore('sensorStore', () => {
     console.log(newTemplate)
   }
 
+  function applyTemplate(template: SensorTemplate) {
+    console.log('Applying Template:', template)
+  }
+
+  async function getTemplates() {
+    try {
+      const response = await axios.get(apiUrlTemplate)
+      templates.value = response.data
+    } catch (err) {
+      console.error('Failed to Get Templates', err)
+    }
+  }
+
   return {
     sensors,
     sensorsType,
     selectedSensorType,
     templates,
+    applyTemplate,
     updateSensor,
     getSensors,
     getSensorType,
@@ -146,5 +161,6 @@ export const useSensorStore = defineStore('sensorStore', () => {
     addStatus,
     updateStatus,
     addTemplate,
+    getTemplates,
   }
 })
