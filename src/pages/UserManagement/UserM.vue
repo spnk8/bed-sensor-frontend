@@ -165,6 +165,8 @@ import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useUserStore } from 'src/stores/userStore/userStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
+import { useRoleStore } from 'src/stores/roleStore/roleStore'
+const roleStore = useRoleStore()
 const templateDialog = ref(false)
 const router = useRouter()
 const userStore = useUserStore()
@@ -199,8 +201,10 @@ const updateStatus = async (row: User, newStatus: string) => {
   // Refresh table data
   users.value = await userStore.getUsers()
 }
+
 onMounted(async () => {
   users.value = await userStore.getUsers()
+  await roleStore.getRoles()
 })
 
 // columns Table
@@ -233,13 +237,13 @@ const columns: QTableProps['columns'] = [
     align: 'left',
     sortable: true,
   },
-  {
-    name: 'roles_code',
-    label: 'ตำแหน่ง',
-    field: 'roles_code',
-    align: 'left',
-    sortable: true,
-  },
+{
+  name: 'roles_code',
+  label: 'ตำแหน่ง',
+  field: row => getRoleName(row.roles_code), // Use the helper here
+  align: 'left',
+  sortable: true,
+},
   {
     name: 'status',
     label: 'Status',
@@ -254,7 +258,15 @@ const columns: QTableProps['columns'] = [
     align: 'center',
     sortable: false,
   },
+  
 ]
+
+
+
+function getRoleName(code: string) {
+  const role = roleStore.roles.find(r => r.roles_code === code)
+  return role ? role.roles_name : code
+}
 </script>
 
 <style scoped>

@@ -95,7 +95,9 @@
         <q-item>
           <q-item-section avatar>
             <q-avatar size="60px">
-              <img :src="'https://cdn.quasar.dev/img/avatar.png'" />
+                            <q-img
+                :src="userImageUrl"
+              />
             </q-avatar>
           </q-item-section>
           <q-item-section>
@@ -140,13 +142,35 @@ import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
+import { useProfileStore } from 'src/stores/profileStore/profileStore'
+// import { watch } from 'vue'
+import { onMounted } from 'vue'
+
+// watch(
+//   () => authStore.currentUser,
+//   async () => {
+//     // Refetch user image when currentUser changes
+//     await fetchUserImageUrl()
+//   }
+// )
+
 interface EssentialLinkProps extends BaseEssentialLinkProps {
   role: number[] | number
 }
 const showDialog = ref(false)
 const selectedNotification = ref<Record<string, string | number>>({})
+const profileStore = useProfileStore()
+const userImageUrl = ref<string | undefined>(undefined)
+// In your main layout or App.vue setup
+async function fetchUserImageUrl() {
+  await profileStore.getCurrentProfileById(authStore.currentUser?.profile_id || 0)
+  console.log('[✅ userImageUrl]', profileStore.currentProfile)
+  userImageUrl.value = profileStore.currentProfile?.photo || undefined
+}
+onMounted(async () => {
+  await fetchUserImageUrl()
+})
 
-//NotiDetail
 function openNotiDetail(noti: Notification) {
   selectedNotification.value = {
     รหัสผู้ป่วย: noti.id,
@@ -179,6 +203,7 @@ const authStore = useAuthStore()
 const notificationStore = useNotification()
 const patientStore = usePatientStore()
 const leftDrawerOpen = ref(false)
+authStore.loadLocalStorage()
 
 // ✅ รายการลิงก์ของ Sidebar
 const linksList: EssentialLinkProps[] = [
