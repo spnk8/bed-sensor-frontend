@@ -180,6 +180,7 @@ const reset = () => {
 
 onMounted(async () => {
   await sensorStore.getSensors()
+  await sensorStore.getSensorType()
   await patientStore.fetchAllPatients()
   sensors.value = sensorStore.sensors
 })

@@ -95,9 +95,7 @@
         <q-item>
           <q-item-section avatar>
             <q-avatar size="60px">
-                            <q-img
-                :src="userImageUrl"
-              />
+              <q-img :src="userImageUrl" />
             </q-avatar>
           </q-item-section>
           <q-item-section>
