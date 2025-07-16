@@ -32,7 +32,7 @@
             <div class="col-9">
               <q-input
                 filled
-                v-model="mac"
+                v-model="lat"
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาใส่ละติจูด']"
                 dense
@@ -47,7 +47,7 @@
             <div class="col-9">
               <q-input
                 filled
-                v-model="desc"
+                v-model="lng"
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาใส่ลองติจูด']"
                 dense
@@ -62,12 +62,12 @@
             <div class="col-9">
               <q-select
                 filled
-                v-model="sensorsType"
-                label="ประเภทเซ็นเซอร์"
+                v-model="selectedSite"
+                label="เลือกโลเคชั่น"
                 dense
                 class="form-input"
-                :options="sensorStore.sensorsType"
-                option-label="name"
+                :options="siteStore.sites"
+                option-label="sites_name"
                 option-value="id"
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาเลือกโลเคชั่น']"
@@ -86,51 +86,52 @@
 </template>
 
 <script setup lang="ts">
-import { type Sensor } from 'src/models'
-import { type SensorType } from 'src/models'
-import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
-import { nextTick, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
+import { useSiteStore } from 'src/stores/locationStore/siteStore'
+import { ref, onMounted } from 'vue'
 
-const sensorStore = useSensorStore()
-const name = ref('')
-const mac = ref('')
-const desc = ref('')
-const sensorsType = ref<SensorType | null>(null)
+const siteStore = useSiteStore()
+const selectedSite = ref(null)
+
+onMounted(async () => {
+  await siteStore.fetchSites() // โหลดข้อมูลโลเคชั่นเข้ามา
+})
+
 const router = useRouter()
+const buildingStore = useBuildingStore()
+
+const name = ref('')
+const lat = ref('')
+const lng = ref('')
+const siteId = ref<number | null>(null) // ปรับให้ดึง site จาก select จริง
+const globalId = ref<number>(1) // หรือ ref เป็นค่าที่ต้องการ
 
 const cancelForm = () => {
-  clearForm()
   router.go(-1)
 }
-const clearForm = () => {
-  name.value = ''
-  mac.value = ''
-  desc.value = ''
-  sensorsType.value = null
-}
+
 const submitForm = async () => {
-  if (!name.value || !mac.value || !desc.value || !sensorsType.value) {
+  if (!name.value || !lat.value || !lng.value || !siteId.value) {
     return
   }
-  const sensorformData: Partial<Sensor> = {
-    name: name.value.trim(),
-    mac: mac.value.trim(),
-    desc: desc.value?.trim(),
-    sensorType_Id: sensorsType.value.id,
+
+  const payload = {
+    build_name: name.value.trim(),
+    lat: parseFloat(lat.value),
+    lng: parseFloat(lng.value),
+    sites_id: siteId.value,
+    global_id: globalId.value,
   }
+
   try {
-    await sensorStore.addSensor(sensorformData)
-    clearForm()
-    await nextTick()
-    router.go(-1)
+    await buildingStore.createBuilding(payload)
+    await router.push('/building-management') // ปรับ path ตามจริง
   } catch (error) {
-    console.error('Error adding sensor:', error)
+    console.error('Error creating building:', error)
+    alert('เกิดข้อผิดพลาดในการเพิ่มอาคาร')
   }
 }
-onMounted(async () => {
-  await sensorStore.getSensorType()
-})
 </script>
 
 <style scoped>

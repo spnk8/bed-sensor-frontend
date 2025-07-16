@@ -74,20 +74,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import axios from 'axios'
+import { useFloorStore } from 'src/stores/locationStore/floorStore'
 
 const router = useRouter()
+const floorStore = useFloorStore()
 
-interface FloorForm {
-  name: string
-  nameEn: string
-  remark: string
-}
-
-const floorForm = ref<FloorForm>({
+const floorForm = ref({
   name: '',
   nameEn: '',
   remark: '',
+  buildId: null as number | null, // ต้องเลือก building จาก dropdown
 })
 
 const cancelForm = () => {
@@ -95,15 +91,24 @@ const cancelForm = () => {
 }
 
 const submitForm = async () => {
-  try {
-    // เพิ่ม validate ถ้ามี field เพิ่มเติม
-    const payload = { ...floorForm.value }
+  if (!floorForm.value.name || !floorForm.value.nameEn || !floorForm.value.buildId) {
+    alert('กรุณากรอกข้อมูลให้ครบถ้วน')
+    return
+  }
 
-    await axios.post('http://localhost:3000/floors', payload)
-    await router.push('/floor-management')
+  const payload = {
+    floor_name: floorForm.value.name.trim(),
+    floor_name_th: floorForm.value.nameEn.trim(),
+    remark: floorForm.value.remark?.trim() || '',
+    build_id: floorForm.value.buildId,
+  }
+
+  try {
+    await floorStore.createFloor(payload)
+    await router.push('/floor-management') // ปรับ path ตามจริง
   } catch (error) {
-    console.log(error)
-    alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล')
+    console.error('Error creating floor:', error)
+    alert('เกิดข้อผิดพลาดในการเพิ่มชั้น')
   }
 }
 </script>
