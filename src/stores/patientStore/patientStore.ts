@@ -3,6 +3,7 @@ import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { type Patient } from 'src/models'
 import { ref } from 'vue'
 import axios from 'axios'
+import { useAuthStore } from '../authStore/authStore'
 
 const notificationStore = useNotification()
 
@@ -10,7 +11,7 @@ export const usePatientStore = defineStore('patientStore', () => {
   const patients = ref<Patient[]>([]) // read all
   const patientData = ref<Patient | null>(null) // read one
   const apiUrl = 'http://localhost:3000/patient' // URL Backend
-
+  const authStore = useAuthStore()
   //Read All
   async function fetchAllPatients() {
     try {
@@ -118,11 +119,9 @@ export const usePatientStore = defineStore('patientStore', () => {
       room_id: null,
       floor_id: null, //
       name: '',
-      created_user_id: null, //
-      update_user_id: null, //
-      sensors_id: null, //
-      device_id: null, //
-      broker_id: null, //
+      created_user_id: authStore.currentUser?.id ?? null, //
+      update_user_id: authStore.currentUser?.id ?? null, //
+      sensor_id: null, //
       birthDate: new Date(),
       admitDate: new Date(),
       status: 0,

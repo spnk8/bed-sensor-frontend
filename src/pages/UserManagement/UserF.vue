@@ -446,10 +446,7 @@ watch(
         label: bui.build_name,
         value: bui.id
       }))
-      // Only reset buildingModel if not in edit mode or if the site actually changed
-      if (!isEditMode.value || UserFormData.value?.sites_id !== siteId) {
-        buildingModel.value = null
-      }
+      buildingModel.value = null // Always reset building when site changes
     } else {
       buildingOptions.value = []
       buildingModel.value = null
@@ -506,6 +503,7 @@ if (UserFormData.value && UserFormData.value.role_id) {
         ProfileFormData.value.sites_id = UserFormData.value.sites_id
         await profileStore.updateprofile(ProfileFormData.value.id, ProfileFormData.value)
         ProfileId = ProfileFormData.value.id
+        await profileStore.getCurrentProfileById(ProfileId)
       }
       // UserId = UserFormData.value.id
       
@@ -537,7 +535,7 @@ if (ProfileId && file.value) {
 }
 
     router.go(-1)
-    await dialogStore.openDialog('บันทึกข้อมูลผู้ป่วยสำเร็จ', 'confirm')
+    await dialogStore.openDialog('บันทึกข้อมูลผู้ใช้สำเร็จ', 'confirm')
   } catch (error) {
     console.error('❌ Error submitting form:', error)
   }

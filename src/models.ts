@@ -77,9 +77,7 @@ export interface Patient {
   update_user_id: number | null
   created_date: Date | null
   updated_date: Date | null
-  sensors_id: number | null
-  device_id: number | null
-  broker_id: number | null
+  sensor_id: number | null
 }
 
 export interface PatientStatus {

@@ -1,12 +1,13 @@
 import { ref, computed } from 'vue'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { useUserStore } from '../userStore/userStore'
+// import { useProfileStore } from '../profileStore/profileStore'
+
 import { type User } from 'src/models'
 
 export const useAuthStore = defineStore('auth', () => {
   const userStore = useUserStore()
   const currentUser = ref<User | null>(null)
-  loadLocalStorage()
   async function login(email: string, password: string): Promise<boolean> {
     const response = await userStore.getUserAuth(email, password)
     if (!response) {
@@ -15,6 +16,7 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('access_token', response.data.access_token)
     localStorage.setItem('user', JSON.stringify(response.data.user))
     currentUser.value = response.data.data
+    // await profileStore.getCurrentProfileById(currentUser.value?.id || 0)
     saveLocalStorage()
     return true
   }
