@@ -99,7 +99,7 @@ const bindSensorToPatient = async () => {
   try {
     await patientStore.updatePatient(patientId, {
       ...patient,
-      sensors_id: sensorId, // ✅ ใช้ field ให้ตรงกับฐานข้อมูลจริง
+      sensor_id: sensorId, // ✅ ใช้ field ให้ตรงกับฐานข้อมูลจริง
     })
 
     Notify.create({ type: 'positive', message: '✅ ผูกเซนเซอร์กับผู้ป่วยเรียบร้อยแล้ว' })

@@ -222,7 +222,7 @@ const columns: QTableProps['columns'] = [
     name: 'patientID',
     label: 'Patient ID',
     field: (row) => {
-      const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
+      const patient = patientStore.patients.find((p) => p.sensor_id === row.id)
       return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
     },
     align: 'center',
