@@ -47,6 +47,25 @@ export interface Profile {
   created_at: Date| null;
   updated_at: Date| null;
 }
+export interface HistoryNotification {
+ Id: number;
+  Patient_Id: number| null;
+  Noti_time:string| null;
+  Noti_type:string;
+  Noti_desc:string;
+  Noti_id: number| null;
+  Noti_setting_id: number| null;
+    Status: number| null;
+    Sensor_id: number| null;
+    Sensor_type: string| null;
+    Device_id: string| null;
+    User_id: number;
+    Patient_indate: string | null;
+    Patient_remark: string;
+    Patient_department: string;
+    Patient_room_num: number| null;
+}
+
 
 export interface Floor {
   id: number;

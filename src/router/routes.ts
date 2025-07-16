@@ -193,6 +193,18 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+    {
+    path: '/notification-history',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Notification History',
+        component: () => import('pages/Notification History/NotificationHistory.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   {
     //error page
     path: '/:catchAll(.*)*',

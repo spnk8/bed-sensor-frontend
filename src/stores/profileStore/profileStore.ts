@@ -172,7 +172,7 @@ export const useProfileStore = defineStore('profileStore', () => {
           ? new Date(response.data.updated_at)
           : new Date(),
       }
-      console.log('profileData:', profileData.value)
+      console.log('profileData:', currentProfile.value)
     } catch (err) {
       console.error('❌ Error fetching patient:', err)
     }

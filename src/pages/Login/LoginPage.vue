@@ -86,6 +86,9 @@ async function btnLogin() {
         if (authStore.currentUser?.role_id == 2) {
           await router.replace('/sensorsmanagementadmin-page')
         }
+        if (authStore.currentUser?.role_id == 3) {
+          await router.replace('/sensorsmanagementadmin-page')
+        }
         console.log('sucessfully to login')
       } else {
         showDialog.value = true
