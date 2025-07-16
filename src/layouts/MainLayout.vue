@@ -1,8 +1,8 @@
 <template>
   <q-layout view="hHh Lpr lFf">
-    <q-header elevated>
+    <q-header elevated style="background-color: #00aed6">
       <q-toolbar>
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+        <q-toolbar-title> Health Mate </q-toolbar-title>
 
         <q-menu anchor="bottom right" self="top right">
           <!-- <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" /> -->

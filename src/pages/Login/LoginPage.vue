@@ -51,7 +51,6 @@
               type="summit"
               class="full-width login-btn"
               style="background-color: #222d32; color: white"
-              @click="btnLogin"
             />
           </q-card-section>
         </q-form>
@@ -78,7 +77,6 @@ async function btnLogin() {
   if (email.value && password.value) {
     try {
       const isLogin = await authStore.login(email.value, password.value)
-      console.log(email.value, password.value)
       if (isLogin) {
         if (authStore.currentUser?.role_id == 1) {
           await router.replace('/patients-page')

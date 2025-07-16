@@ -9,8 +9,6 @@ export const useAuthStore = defineStore('auth', () => {
   const userStore = useUserStore()
   const currentUser = ref<User | null>(null)
   async function login(email: string, password: string): Promise<boolean> {
-    // const profileStore = useProfileStore() // <-- Move here!
-    console.log('a'+email, password)
     const response = await userStore.getUserAuth(email, password)
     if (!response) {
       return false
