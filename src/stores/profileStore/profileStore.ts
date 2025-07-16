@@ -10,8 +10,8 @@ export const useProfileStore = defineStore('profileStore', () => {
   const profiles = ref<Profile[]>([]) // read all
   const profileData = ref<Profile | null>(null) // read one
   const apiUrl = 'http://localhost:3000/profile' // URL Backend
-
-  //Read All
+  const currentProfile = ref<Profile| null>(null)
+  //Read A
   async function fetchAllprofiles() {
     try {
       const response = await axios.get<Profile[]>(apiUrl)
@@ -159,8 +159,28 @@ export const useProfileStore = defineStore('profileStore', () => {
       console.error('❌ Error fetching patient:', err)
     }
   }
+      async function getCurrentProfileById(userId: number) {
+    try {
+      console.log(userId)
+      const response = await axios.get<Profile>(`${apiUrl}/${userId}`)
+      currentProfile.value = {
+        ...response.data,
+        created_at: response.data.created_at
+          ? new Date(response.data.created_at)
+          : new Date(),
+        updated_at: response.data.updated_at
+          ? new Date(response.data.updated_at)
+          : new Date(),
+      }
+      console.log('profileData:', profileData.value)
+    } catch (err) {
+      console.error('❌ Error fetching patient:', err)
+    }
+  }
+
 
   return {
+    getCurrentProfileById,
     getProfileById,
     profiles,
     profileData,
@@ -172,6 +192,7 @@ export const useProfileStore = defineStore('profileStore', () => {
     getEmptyprofile,
     getLastprofileId,
     getProfileDetails,
+    currentProfile
   }
 })
 
