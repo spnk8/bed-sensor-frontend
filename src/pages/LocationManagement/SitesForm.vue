@@ -1,7 +1,20 @@
 <template>
-  <q-page class="q-pa-md bg-white page-no-scroll" style="min-height: 100vh">
+  <q-page
+    class="q-pa-md bg-white page-no-scroll"
+    style="overflow: hidden; font-family: 'Sarabun', sans-serif"
+  >
     <!-- Header -->
     <div class="row items-center q-mb-md">
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
+      </div>
       <q-toolbar-title class="form-title">เพิ่มสถานที่ (Site)</q-toolbar-title>
     </div>
     <q-separator />

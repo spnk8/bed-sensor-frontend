@@ -1,7 +1,17 @@
 <template>
-  <q-page class="q-pa-md bg-white page-no-scroll">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <!-- Header -->
-    <div class="row items-center q-mb-md">
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
+      </div>
       <q-toolbar-title class="form-title">เพิ่มชั้น (Floor)</q-toolbar-title>
     </div>
     <q-separator />
@@ -119,7 +129,7 @@ const submitForm = async () => {
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 .form-label {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
   display: flex;
   align-items: center;

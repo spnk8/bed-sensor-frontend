@@ -110,10 +110,14 @@
       </q-table>
 
       <!-- Template Create -->
-      <q-dialog v-model="templateDialog" persistent>
-        <q-card style="width: 600px; height: 280px" class="card_template">
+      <q-dialog
+        v-model="templateDialog"
+        persistent
+        style="overflow: hidden; font-family: 'Sarabun', sans-serif"
+      >
+        <q-card style="width: 700px; height: 370px" class="card_template">
           <q-card-section>
-            <div class="text-h4" style="text-align: center">ตั้งค่าเทมเพลต</div>
+            <div class="text-h4" style="text-align: center; margin-top: 50px">ตั้งค่าเทมเพลต</div>
           </q-card-section>
 
           <q-card-section>
@@ -316,7 +320,6 @@ const columns: QTableProps['columns'] = [
 :deep(.sensor-table thead th) {
   color: white; /* ตัวอักษรสีขาว */
   font-size: 16px;
-  font-weight: bold;
   border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
 }
 

@@ -1,11 +1,19 @@
 <template>
   <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <!-- Header -->
-    <div class="row q-mb-md">
-      <div class="col-auto flex items-center">
-        <q-toolbar-title class="form-title">จัดการอาคาร</q-toolbar-title>
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
       </div>
-      <div class="col flex items-center justify-end">
+      <q-toolbar-title class="form-title">จัดการอาคาร</q-toolbar-title>
+      <div class="row items-center">
         <q-input
           outlined
           dense
@@ -19,28 +27,28 @@
             <q-icon name="search" />
           </template>
         </q-input>
-        <div class="rowcol-2">
-          <q-btn
-            class="q-px-md bg-white text-black"
-            flat
-            style="border: 1px solid #ccc"
-            @click="$router.push('/building-form')"
-          >
-            <div class="row items-center no-wrap">
-              <span class="q-mr-sm">เพิ่ม</span>
-              <q-btn
-                round
-                icon="add"
-                color="black"
-                text-color="white"
-                class="q-ml-sm"
-                style="width: 2px; height: 2px; font-size: 10px"
-              />
-            </div>
-          </q-btn>
-        </div>
+
+        <q-btn
+          class="q-px-md bg-white text-black"
+          flat
+          style="border: 1px solid #ccc"
+          @click="$router.push('/building-form')"
+        >
+          <div class="row items-center no-wrap">
+            <span class="q-mr-sm">เพิ่ม</span>
+            <q-btn
+              round
+              icon="add"
+              color="black"
+              text-color="white"
+              class="q-ml-sm"
+              style="width: 2px; height: 2px; font-size: 10px"
+            />
+          </div>
+        </q-btn>
       </div>
     </div>
+
     <q-separator />
     <br />
 

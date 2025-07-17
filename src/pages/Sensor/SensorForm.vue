@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="overflow: hidden">
+  <q-page class="q-pa-md" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -12,9 +12,12 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ตั้งค่าเซนเซอร์ </q-toolbar-title>
+
+        <q-toolbar-title class="form-title">ตั้งค่าเซนเซอร์</q-toolbar-title>
       </div>
     </div>
+    <q-separator />
+    <br />
 
     <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
@@ -182,5 +185,10 @@ onMounted(async () => {
 <style scoped>
 .black-border {
   border: 1px solid black;
+}
+.form-title {
+  font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+  font-size: 2rem;
+  line-height: 2;
 }
 </style>

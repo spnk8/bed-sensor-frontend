@@ -3,8 +3,18 @@
     <!-- Header -->
     <div class="row items-center justify-between q-mb-md">
       <div>
-        <q-toolbar-title class="form-title">จัดการโลเคชั่น</q-toolbar-title>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
       </div>
+
+      <q-toolbar-title class="form-title">จัดการโลเคชั่น</q-toolbar-title>
+
       <div class="row items-center">
         <q-input
           outlined

@@ -1,8 +1,18 @@
 <template>
-  <q-page class="q-pa-md bg-white page-no-scroll">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <!-- Header -->
-    <div class="row items-center q-mb-md">
-      <q-toolbar-title class="form-title">เพิ่มอาคาร</q-toolbar-title>
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
+      </div>
+      <q-toolbar-title class="form-title">เพิ่มอาคาร (Building)</q-toolbar-title>
     </div>
     <q-separator />
     <br /><br />

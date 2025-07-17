@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="overflow: hidden">
+  <q-page class="q-pa-md" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -12,9 +12,11 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ตั้งค่าสถานะเซนเซอร์ </q-toolbar-title>
+        <q-toolbar-title class="form-title"> ตั้งค่าสถานะเซนเซอร์ </q-toolbar-title>
       </div>
     </div>
+    <q-separator />
+    <br />
     <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
         <div class="col-7">
@@ -60,9 +62,9 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large; margin-top: 25px">สถานะ</label>
+              <label style="font-size: large; margin-top: 5px">สถานะ</label>
             </div>
-            <div class="col-9" style="margin-top: 25px">
+            <div class="col-9" style="margin-top: 5px">
               <q-toggle
                 v-model="status.active"
                 label="เปิดใช้งาน"
@@ -203,6 +205,12 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.form-title {
+  font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+  font-size: 2rem;
+  line-height: 2;
+}
+
 .upload-container {
   width: 300px;
   height: 300px;
