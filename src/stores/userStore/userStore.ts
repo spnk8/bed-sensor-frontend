@@ -35,7 +35,7 @@ export const useUserStore = defineStore('user', () => {
 
   async function getUsers() {
     await fetchAllUsers()
-    console.log('Fetched users:', users.value)
+    console.log('Fetched users:', users.value[1]?.build_id)
     return users.value
   }
   async function getUserById(userId: number) {
@@ -61,7 +61,7 @@ async function getEmptyUser(): Promise<User> {
   user_name: '',
   last_name: '',
   build_id: null,
-  status: '',
+  status: 1,
   roles_code: '',
   floor_id: null,
 

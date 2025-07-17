@@ -373,12 +373,11 @@ const UserFormData = ref<User | null>(null)
 onMounted(async () => {
   if (isEditMode.value) {
     UserId.value = Number(route.params.id)
-    console.log('UserId:', UserId.value)
     await userStore.getUserById(UserId.value)
     if (userStore.userData) {
       UserFormData.value = { ...userStore.userData }
-      console.log('UserasId:', UserFormData.value.profile_id)
       await profileStore.getProfileById(UserFormData.value.profile_id)
+      console.log('UserFormData.value vuaaild', UserFormData.value.build_id)
       ProfileFormData.value = profileStore.profileData
       uploadedImage.value = ''
       // 👉 Fetch buildings for the selected site in edit mode
@@ -388,6 +387,8 @@ onMounted(async () => {
           label: bui.build_name,
           value: bui.id,
         }))
+        // Set buildingModel to user's building
+        buildingModel.value = userStore.userData.build_id
       }
     }
   } else {

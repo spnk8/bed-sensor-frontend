@@ -7,7 +7,7 @@ export interface User {
   user_name: string
   last_name: string
   build_id: number | null
-  status: string
+  status: number
   roles_code: string
   floor_id: number | null
   profile_id: number

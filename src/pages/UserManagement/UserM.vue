@@ -220,7 +220,7 @@ const rows = computed(() => {
     )
   })
 })
-const updateStatus = async (row: User, newStatus: string) => {
+const updateStatus = async (row: User, newStatus: number) => {
   // Update status in backend
   await userStore.updateUser(row.id, { ...row, status: newStatus })
   // Refresh table data
