@@ -219,6 +219,7 @@ const linksList: EssentialLinkProps[] = [
     link: '/notifications-page',
     role: [1, 2, 3],
   },
+  { title: 'Dashboard', icon: 'desktop_windows', link: '/dashboard-nurse', role: [1] },
   { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3] },
   { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2, 3] },
 ]
