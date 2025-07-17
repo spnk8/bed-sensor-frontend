@@ -57,7 +57,7 @@
 
                     <!-- แถวที่สอง: เวลา + ปุ่ม -->
                     <div class="row justify-between items-center">
-                      <q-item-label caption>{{ noti.createdDate }}</q-item-label>
+                      <q-item-label caption>{{ }}</q-item-label>
 
                       <div class="row items-center">
                         <q-btn
@@ -173,7 +173,6 @@ function openNotiDetail(noti: Notification) {
   selectedNotification.value = {
     รหัสผู้ป่วย: noti.id,
     'ชื่อผู้ป่วย (ชื่อ-นามสกุล)': noti.patientName,
-    วันที่แจ้งเตือน: noti.createdDate,
     ประเภท: noti.notificationTitle,
     รายละเอียด: noti.notificationInfo,
     ห้อง: `ห้อง ${noti.patientroom_id} / เตียง ${noti.patientbed_id}`,
@@ -192,7 +191,6 @@ interface Notification {
   patientbed_id: number
   patientroom_id: number
   userName: string
-  createdDate: string
   isActive: boolean
 }
 
@@ -252,7 +250,6 @@ watchEffect(() => {
         patientbed_id: Number(patientDetails.bed_id) || 0,
         patientroom_id: Number(patientDetails.room_id) || 0,
         userName: authStore.currentUser?.name || 'ไม่ทราบชื่อผู้แจ้งเตือน',
-        createdDate: formatDate(noti.createdDate),
         isActive: noti.isActive,
       }
     })
@@ -275,9 +272,7 @@ const activeNotificationsCount = computed(() => {
   return notifications.value.filter((noti) => noti.isActive).length
 })
 
-function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleString()
-}
+
 
 function getNotificationTitle(notificationType: number): string {
   switch (notificationType) {

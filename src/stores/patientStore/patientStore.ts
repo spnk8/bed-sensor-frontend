@@ -33,12 +33,8 @@ export const usePatientStore = defineStore('patientStore', () => {
         ...response.data,
         birthDate: response.data.birthDate ? new Date(response.data.birthDate) : null,
         admitDate: response.data.admitDate ? new Date(response.data.admitDate) : null,
-        created_date: response.data.created_date
-          ? new Date(response.data.created_date)
-          : new Date(),
-        updated_date: response.data.updated_date
-          ? new Date(response.data.updated_date)
-          : new Date(),
+
+
       }
     } catch (err) {
       console.error('❌ Error fetching patient:', err)
@@ -48,8 +44,6 @@ export const usePatientStore = defineStore('patientStore', () => {
   // Create
   async function createPatient(newPatient: Patient) {
     try {
-      newPatient.created_date = new Date()
-      newPatient.updated_date = new Date()
       const response = await axios.post<Patient>(apiUrl, newPatient)
       patients.value.push(response.data)
       return response.data
@@ -61,8 +55,7 @@ export const usePatientStore = defineStore('patientStore', () => {
   // Update
   async function updatePatient(id: number, updatedFields: Partial<Patient>) {
     try {
-      const payload = { ...updatedFields, updated_date: new Date().toISOString() }
-      delete payload.created_date
+      const payload = { ...updatedFields }
 
       const response = await axios.patch(`${apiUrl}/${id}`, payload)
 
@@ -134,8 +127,6 @@ export const usePatientStore = defineStore('patientStore', () => {
       remark: null,
       oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
       heartRate: Math.floor(Math.random() * (120 - 60 + 1)) + 60, //สุ่ม
-      created_date: new Date(),
-      updated_date: new Date(),
     }
   }
   // calculateAge

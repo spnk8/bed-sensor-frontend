@@ -44,12 +44,6 @@ export const useUserStore = defineStore('user', () => {
       const response = await axios.get<User>(`${apiUrlUsers}/${userId}`)
       userData.value = {
         ...response.data,
-        created_at: response.data.created_at
-          ? new Date(response.data.created_at)
-          : new Date(),
-        updated_at: response.data.updated_at
-          ? new Date(response.data.updated_at)
-          : new Date(),
       }
     } catch (err) {
       console.error('❌ Error fetching patient:', err)
@@ -70,8 +64,7 @@ async function getEmptyUser(): Promise<User> {
   status: '',
   roles_code: '',
   floor_id: null,
-      created_at: new Date(),
-      updated_at: new Date(),
+
       profile_id: 1,
     }
   }
@@ -95,7 +88,6 @@ async function getEmptyUser(): Promise<User> {
   async function updateUser(id: number, updatedFields: Partial<User>) {
     try {
       const payload = { ...updatedFields, updated_at: new Date().toISOString() }
-      delete payload.created_at
 
       const response = await axios.patch(`${apiUrlUsers}/${id}`, payload)
 
@@ -115,11 +107,10 @@ async function getEmptyUser(): Promise<User> {
       console.error('❌ Error updating patient:', err)
     }
   }
-  
+
   async function createUser(newUser: User) {
     try {
-      newUser.created_at = new Date()
-      newUser.updated_at = new Date()
+
       const response = await axios.post<User>(apiUrlUsers, newUser)
       users.value.push(response.data)
       return response.data
@@ -139,7 +130,7 @@ async function getEmptyUser(): Promise<User> {
 
 
 
-  return { users, getUserAuth, fetchAllUsers, getUserName,getUsers,getUserById, 
+  return { users, getUserAuth, fetchAllUsers, getUserName,getUsers,getUserById,
     userData,getEmptyUser, getLastUserId, updateUser, createUser,deleteUser }
 })
 

@@ -27,8 +27,6 @@ export const useFloorStore = defineStore('floorStore', () => {
 
   async function addfloor(newfloor: Partial<Floor>) {
     try {
-      newfloor.created_at = new Date()
-      newfloor.updated_at = new Date()
       const response = await axios.post<Floor>(apiUrlfloor, newfloor)
       floors.value.push(response.data)
       return response.data
@@ -39,7 +37,6 @@ export const useFloorStore = defineStore('floorStore', () => {
 
   async function updatefloor(updatefloor: Partial<Floor>) {
     try {
-      updatefloor.updated_at = new Date()
       const response = await axios.patch<Floor>(apiUrlfloor, updatefloor)
       floors.value.push(response.data)
       return response.data
