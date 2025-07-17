@@ -23,7 +23,7 @@
               class="col-3 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">Status Name</label>
+              <label style="font-size: large">ชื่อ สถานะ</label>
             </div>
             <div class="col-9">
               <q-input
@@ -39,9 +39,9 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large">Group Type</label>
+              <label style="font-size: large">ประเภท</label>
             </div>
-            <div class="col-9" style="margin-top: 35px">
+            <div class="col-9" style="margin-top: 20px">
               <q-select
                 filled
                 v-model="status.status_group"
@@ -60,7 +60,7 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large; margin-top: 25px">Activate</label>
+              <label style="font-size: large; margin-top: 25px">สถานะ</label>
             </div>
             <div class="col-9" style="margin-top: 25px">
               <q-toggle
@@ -74,7 +74,7 @@
           </div>
 
           <div class="row q-mb-md">
-            <label style="font-size: large; margin-top: 25px; margin-bottom: 30px">Image</label>
+            <label style="font-size: large; margin-top: 25px; margin-bottom: 30px">รูปภาพ</label>
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center"></div>
             <div class="col-9">
               <q-card bordered class="upload-container">

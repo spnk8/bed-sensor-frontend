@@ -25,7 +25,7 @@
               class="col-3 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">Sensor Name</label>
+              <label style="font-size: large">ชื่อเซนเซอร์</label>
             </div>
             <div class="col-9">
               <q-input
@@ -57,7 +57,7 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large; margin-top: 20px">Description</label>
+              <label style="font-size: large; margin-top: 20px">หมายเหตุ</label>
             </div>
             <div class="col-9">
               <q-input filled v-model="desc" dense style="margin-top: 15px" />
@@ -66,7 +66,7 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large">Type</label>
+              <label style="font-size: large">ประเภทเซนเซอร์</label>
             </div>
             <div class="col-9" style="margin-top: 35px">
               <q-select

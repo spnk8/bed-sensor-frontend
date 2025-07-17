@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-white page-no-scroll" style="min-height: 100vh">
+  <q-page class="q-pa-md bg-white page-no-scroll">
     <!-- Header -->
     <div class="row items-center q-mb-md">
       <q-toolbar-title class="form-title">เพิ่มอาคาร</q-toolbar-title>
@@ -138,14 +138,10 @@ const submitForm = async () => {
 .bg-white {
   background: #fff;
   overflow: hidden !important;
-  min-height: 100vh;
-  height: 100vh; /* เพิ่มให้สูงแค่พอดีจอ */
 }
 .page-no-scroll {
   /* เพิ่มกัน scroll ซ้ำอีกชั้น */
   overflow: hidden !important;
-  min-height: 100vh;
-  height: 100vh;
 }
 .form-title {
   font-size: 2rem;

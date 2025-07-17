@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-white page-no-scroll" style="min-height: 100vh">
+  <q-page class="q-pa-md bg-white page-no-scroll">
     <!-- Header -->
     <div class="row items-center q-mb-md">
       <q-toolbar-title class="form-title">เพิ่มชั้น (Floor)</q-toolbar-title>

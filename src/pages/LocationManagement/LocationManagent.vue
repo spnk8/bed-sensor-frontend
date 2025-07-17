@@ -1,8 +1,5 @@
 <template>
-  <q-page
-    class="q-pa-md bg-page"
-    style="overflow: hidden; min-height: 100vh; font-family: 'Sarabun', sans-serif"
-  >
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <!-- Header -->
     <div class="row items-center justify-between q-mb-md">
       <div>

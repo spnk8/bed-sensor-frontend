@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="overflow: hidden">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -12,7 +12,9 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> จัดการเซนเซอร์</q-toolbar-title>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          จัดการเซนเซอร์</q-toolbar-title
+        >
       </div>
 
       <div class="rowcol-2">
@@ -32,25 +34,30 @@
 
       <!-- Add Sensor -->
       <div class="rowcol-2">
-        <q-btn
-          style="background-color: #222d32; color: white"
-          label="เพิ่ม"
-          icon="add"
-          class="q-mr-sm"
-        >
+        <q-btn class="q-px-md bg-white text-black" flat style="border: 1px solid #ccc">
           <q-menu>
             <q-list style="min-width: 150px">
               <q-item clickable v-close-popup @click="router.push('/sensorsform-page')">
-                <q-item-section>Sensor</q-item-section>
+                <q-item-section>เพิ่มเซนเซอร์</q-item-section>
               </q-item>
               <q-item clickable v-close-popup @click="templateDialog = true">
-                <q-item-section>Template</q-item-section>
+                <q-item-section>เพิ่มเทมเพลต</q-item-section>
               </q-item>
               <q-item clickable v-close-popup @click="router.push('/sensorstatus-page')">
-                <q-item-section>Sensor Status</q-item-section>
+                <q-item-section>เซนเซอร์สเตตัส</q-item-section>
               </q-item>
             </q-list>
           </q-menu>
+          <span class="q-mr-sm">เพิ่ม</span>
+          <q-btn
+            round
+            icon="add"
+            color="black"
+            text-color="white"
+            class="q-ml-sm"
+            style="width: 2px; height: 2px; font-size: 10px"
+          >
+          </q-btn>
         </q-btn>
       </div>
     </div>
@@ -63,6 +70,7 @@
         row-key="id"
         virtual-scroll
         style="height: 770px"
+        class="sensor-table"
         flat
         bordered
         :rows-per-page-options="[15]"
@@ -105,7 +113,7 @@
       <q-dialog v-model="templateDialog" persistent>
         <q-card style="width: 600px; height: 280px" class="card_template">
           <q-card-section>
-            <div class="text-h4" style="text-align: center">Set Template</div>
+            <div class="text-h4" style="text-align: center">ตั้งค่าเทมเพลต</div>
           </q-card-section>
 
           <q-card-section>
@@ -115,7 +123,7 @@
                   outlined
                   dense
                   v-model="template_name"
-                  placeholder="Template Name"
+                  placeholder="ชื่อเทมเพลต"
                   class="q-mx-md"
                   style="width: 500px"
                 >
@@ -126,7 +134,7 @@
                   <template v-slot:label>
                     <div class="row justify-between items-center full-width">
                       <span class="text-left" style="margin-left: 7px">{{
-                        sensorStore.selectedSensorType?.name || 'Select Sensor Type'
+                        sensorStore.selectedSensorType?.name || 'เลือกประเภทเซนเซอร์'
                       }}</span>
                     </div>
                   </template>
@@ -233,14 +241,14 @@ onMounted(async () => {
 const columns: QTableProps['columns'] = [
   {
     name: 'id',
-    label: 'Sensor ID',
+    label: 'รหัสเซนเซอร์',
     field: 'id',
     align: 'center',
     sortable: true,
   },
   {
     name: 'name',
-    label: 'Sensor Name',
+    label: 'ชื่อเซนเซอร์',
     field: 'name',
     align: 'center',
     sortable: true,
@@ -254,7 +262,7 @@ const columns: QTableProps['columns'] = [
   },
   {
     name: 'sensorType_Id',
-    label: 'Sensor Type',
+    label: 'ประเภทเซนเซอร์',
     field: 'sensorType_Id',
     align: 'center',
     sortable: true,
@@ -265,7 +273,7 @@ const columns: QTableProps['columns'] = [
   },
   {
     name: 'patientID',
-    label: 'Patient ID',
+    label: 'รหัสผู้ป่วย',
     field: (row) => {
       const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
       return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
@@ -275,7 +283,7 @@ const columns: QTableProps['columns'] = [
   },
   {
     name: 'manage',
-    label: 'Manage',
+    label: 'จัดการ',
     field: 'id',
     align: 'center',
     sortable: false,
@@ -293,5 +301,37 @@ const columns: QTableProps['columns'] = [
 .card_template {
   border: 1px solid black;
   border-radius: 2;
+}
+
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
+/* หัวตาราง */
+:deep(.sensor-table thead tr) {
+  background-color: #222d32; /* พื้นหลังดำ */
+}
+
+:deep(.sensor-table thead th) {
+  color: white; /* ตัวอักษรสีขาว */
+  font-size: 16px;
+  font-weight: bold;
+  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+}
+
+/* ลบเส้นขวาสุดของหัวตาราง */
+:deep(.sensor-table thead th:last-child) {
+  border-right: none;
+}
+
+/* แถวข้อมูล */
+:deep(.sensor-table tbody td) {
+  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+}
+
+/* ลบเส้นขวาสุดของข้อมูล */
+:deep(.sensor-table tbody td:last-child) {
+  border-right: none;
 }
 </style>
