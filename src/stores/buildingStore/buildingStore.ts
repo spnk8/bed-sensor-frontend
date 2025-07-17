@@ -27,8 +27,6 @@ export const useBuildingStore = defineStore('buildingStore', () => {
 
   async function addbuilding(newbuilding: Partial<Building>) {
     try {
-      newbuilding.created_at = new Date()
-      newbuilding.updated_at = new Date()
       const response = await axios.post<Building>(apiUrlbuilding, newbuilding)
       buildings.value.push(response.data)
       return response.data
@@ -39,7 +37,6 @@ export const useBuildingStore = defineStore('buildingStore', () => {
 
   async function updatebuilding(updatebuilding: Partial<Building>) {
     try {
-      updatebuilding.updated_at = new Date()
       const response = await axios.patch<Building>(apiUrlbuilding, updatebuilding)
       buildings.value.push(response.data)
       return response.data

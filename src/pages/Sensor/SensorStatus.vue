@@ -157,8 +157,6 @@ const status = ref<PatientStatus>({
   active: false,
   create_userlogin: authStore.currentUser.id,
   update_userlogin: authStore.currentUser.id,
-  created_at: new Date(),
-  updated_at: new Date(),
 })
 
 const cancelForm = () => {

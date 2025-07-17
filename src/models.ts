@@ -3,8 +3,6 @@ export interface User {
   role_id: number | null
   name: string
   user_password: string
-  created_at: Date | null
-  updated_at: Date | null
   sites_id: number | null
   user_name: string
   last_name: string
@@ -22,8 +20,6 @@ export interface site {
   address: string
   sites_type_id: number | null
   prov_id: number | null
-  created_at: Date | null
-  updated_at: Date | null
   site_global: string
 }
 export interface Building {
@@ -33,8 +29,6 @@ export interface Building {
   lng: number
   sites_id: number | null
   global_id: number
-  created_at: Date | null
-  updated_at: Date | null
 }
 export interface Profile {
   id: number
@@ -44,8 +38,6 @@ export interface Profile {
   line_id: string
   photo: string
   sites_id: number | null
-  created_at: Date | null
-  updated_at: Date | null
 }
 
 export interface Floor {
@@ -53,8 +45,6 @@ export interface Floor {
   floor_name: string
   floor_name_th: string
   remark: string
-  created_at: Date
-  updated_at: Date
 }
 export interface HistoryNotification {
  Id: number;
@@ -93,8 +83,6 @@ export interface Patient {
   heartRate: number
   create_user_id: number | null
   update_user_id: number | null
-  created_date: Date | null
-  updated_date: Date | null
   sensors_id: number | null
 }
 
@@ -106,8 +94,6 @@ export interface PatientStatus {
   active: boolean
   create_userlogin: number | null
   update_userlogin: number | null
-  created_at: Date | null
-  updated_at: Date | null
 }
 
 export interface Sensor {
@@ -117,15 +103,11 @@ export interface Sensor {
   desc: string
   sensorType_Id: number
   sensorStatus: string
-  created_date: Date | null
-  updated_date: Date | null
 }
 
 export interface SensorType {
   id: number
   name: string
-  created_date: Date | null
-  updated_date: Date | null
 }
 
 //profile
@@ -148,8 +130,6 @@ export interface SensorProfile {
   sensor?: Sensor
   sensorType_Id: number
   config: SensorProfileConfig
-  created_at: Date | null
-  updated_at: Date | null
 }
 
 export interface SensorTemplate {
@@ -157,8 +137,6 @@ export interface SensorTemplate {
   name: string
   sensorType_Id: number | null
   config: SensorProfileConfig
-  created_at: Date | null
-  updated_at: Date | null
 }
 //
 
@@ -166,8 +144,6 @@ export interface Role {
   id: number
   roles_name: string
   desc: string
-  created_at: Date | null
-  updated_at: Date | null
   roles_code: string
 }
 
@@ -183,7 +159,6 @@ export interface Notification {
   notificationType: number
   notificationInfo: string
   isActive: boolean
-  createdDate: string
 }
 
 export interface NotificationSetting {

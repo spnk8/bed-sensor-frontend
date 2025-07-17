@@ -27,8 +27,6 @@ export const useRoleStore = defineStore('roleStore', () => {
 
   async function addRole(newRole: Partial<Role>) {
     try {
-      newRole.created_at = new Date()
-      newRole.updated_at = new Date()
       const response = await axios.post<Role>(apiUrlRole, newRole)
       roles.value.push(response.data)
       return response.data
@@ -39,7 +37,6 @@ export const useRoleStore = defineStore('roleStore', () => {
 
   async function updateRole(updateRole: Partial<Role>) {
     try {
-      updateRole.updated_at = new Date()
       const response = await axios.patch<Role>(apiUrlRole, updateRole)
       roles.value.push(response.data)
       return response.data

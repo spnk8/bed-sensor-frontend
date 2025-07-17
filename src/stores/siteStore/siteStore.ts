@@ -27,8 +27,6 @@ export const useSiteStore = defineStore('siteStore', () => {
 
   async function addsite(newsite: Partial<site>) {
     try {
-      newsite.created_at = new Date()
-      newsite.updated_at = new Date()
       const response = await axios.post<site>(apiUrlsite, newsite)
       sites.value.push(response.data)
       return response.data
@@ -39,7 +37,6 @@ export const useSiteStore = defineStore('siteStore', () => {
 
   async function updatesite(updatesite: Partial<site>) {
     try {
-      updatesite.updated_at = new Date()
       const response = await axios.patch<site>(apiUrlsite, updatesite)
       sites.value.push(response.data)
       return response.data

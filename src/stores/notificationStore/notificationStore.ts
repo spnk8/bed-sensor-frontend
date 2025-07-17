@@ -33,7 +33,6 @@ export const useNotification = defineStore('notificationStore', () => {
     const userId = authStore.currentUser?.id ?? 0
 
     patients.forEach((patient) => {
-      const currentTime = new Date().toISOString()
       // ✅ Oxygen ต่ำ
       if (patient.oxygen < settings.oxygen.minValue) {
         const alertId = patient.patient_id * 100 + 1
@@ -45,7 +44,6 @@ export const useNotification = defineStore('notificationStore', () => {
             patientId: patient.patient_id, // ✅ เก็บแค่ patientId
             notificationType: 1,
             isActive: true,
-            createdDate: currentTime,
             notificationInfo: `${getNotificationTitle(1)} อยู่ที่ ${patient.oxygen}%`,
           })
         }
@@ -64,7 +62,6 @@ export const useNotification = defineStore('notificationStore', () => {
             patientId: patient.patient_id,
             notificationType: 2,
             isActive: true,
-            createdDate: currentTime,
             notificationInfo: `${getNotificationTitle(2)} อยู่ที่ ${patient.heartRate} BPM`,
           })
         }
@@ -80,7 +77,6 @@ export const useNotification = defineStore('notificationStore', () => {
             patientId: patient.patient_id,
             notificationType: 3,
             isActive: true,
-            createdDate: currentTime,
             notificationInfo: `${getNotificationTitle(3, patient.position)}`,
           })
         }

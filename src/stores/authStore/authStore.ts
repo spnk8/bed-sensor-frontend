@@ -53,7 +53,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function saveLocalStorage() {
-    localStorage.setItem('user', JSON.stringify(currentUser.value)) // ✅ ใช้ key "user" ให้ตรงกัน
+    localStorage.setItem('user', JSON.stringify(currentUser.value)) 
   }
 
   return { login, logout, isLogin, currentUser, getCurrentUser, loadLocalStorage }
