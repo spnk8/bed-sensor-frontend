@@ -11,7 +11,9 @@ export const usePatientStore = defineStore('patientStore', () => {
   const patients = ref<Patient[]>([]) // read all
   const patientData = ref<Patient | null>(null) // read one
   const apiUrl = 'http://localhost:3000/patient' // URL Backend
+  const apiUrlAnalyseLLM = 'http://localhost:3000/llm-patient/summary'
   const authStore = useAuthStore()
+  const analyseMessage = ref<string>('')
   //Read All
   async function fetchAllPatients() {
     try {
@@ -119,7 +121,7 @@ export const usePatientStore = defineStore('patientStore', () => {
       room_id: null,
       floor_id: null, //
       name: '',
-      created_user_id: authStore.currentUser?.id ?? null, //
+      create_user_id: authStore.currentUser?.id ?? null, //
       update_user_id: authStore.currentUser?.id ?? null, //
       sensors_id: null, //
       birthDate: new Date(),
@@ -208,7 +210,23 @@ export const usePatientStore = defineStore('patientStore', () => {
     }
   }
 
+  // AI
+  async function analysePatient(patient: Patient) {
+    try {
+      const response = await axios.get(`${apiUrlAnalyseLLM}/${patient.patient_id}`)
+      analyseMessage.value = response.data as string
+      console.log('AI Analysis:', analyseMessage.value)
+      return analyseMessage.value
+    } catch (err) {
+      console.error('Error analysing patient:', err)
+      analyseMessage.value = 'ไม่สามารถวิเคราะห์ผู้ป่วยได้'
+      console.log('AI Analysis:', analyseMessage.value)
+      return analyseMessage.value
+    }
+  }
+
   return {
+    analysePatient,
     getImagePosition,
     getStatusLabel,
     getPositionLabel,

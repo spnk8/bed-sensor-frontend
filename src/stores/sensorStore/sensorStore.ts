@@ -41,7 +41,6 @@ export const useSensorStore = defineStore('sensorStore', () => {
     try {
       await axios.delete(`${apiUrlSensor}/${id}`)
       console.log(`✅ Sensor ${id} deleted`)
-      await getSensors()
     } catch (err) {
       console.error(`Error deleting sensor ${id}:`, err)
     }
@@ -54,6 +53,11 @@ export const useSensorStore = defineStore('sensorStore', () => {
     } catch (err) {
       console.error('Failed to Get SensorTypes', err)
     }
+  }
+
+  async function refresh() {
+    await getSensorType()
+    await getSensors()
   }
 
   async function getSensors() {
@@ -148,6 +152,7 @@ export const useSensorStore = defineStore('sensorStore', () => {
     sensorsType,
     selectedSensorType,
     templates,
+    refresh,
     applyTemplate,
     updateSensor,
     getSensors,

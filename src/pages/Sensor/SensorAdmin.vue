@@ -214,6 +214,8 @@ const confirmDelete = async (id: number) => {
   )
   if (isConfirmed) {
     await sensorStore.deleteSensor(id)
+    await sensorStore.getSensors()
+    sensors.value = sensorStore.sensors
   }
 }
 

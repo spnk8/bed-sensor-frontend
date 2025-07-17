@@ -73,7 +73,7 @@ export interface Patient {
   remark: string | null
   oxygen: number
   heartRate: number
-  created_user_id: number | null
+  create_user_id: number | null
   update_user_id: number | null
   created_date: Date | null
   updated_date: Date | null
