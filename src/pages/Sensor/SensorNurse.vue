@@ -54,37 +54,33 @@
         bordered
         :rows-per-page-options="[15]"
       >
-        <!-- Toggle Status -->
-        <template v-slot:body-cell-sensorStatus="props">
-          <q-td :props="props">
-            <q-toggle
-              v-model="props.row.sensorStatus"
-              true-value="Active"
-              false-value="Inactive"
-              color="blue"
-            />
-          </q-td>
-        </template>
-
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
+            <q-btn
+              label="Patient "
+              color="grey"
+              size="sm"
+              icon="person_add"
+              class="q-mr-xs"
+              @click="router.push({ name: 'SensorSync', query: { id: props.row.id } })"
+            />
             <q-btn
               label="Setting"
               color="grey"
               size="sm"
               icon="build"
-              @click="router.push('/sensorssetting-page')"
+              @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
           </q-td>
         </template>
       </q-table>
 
       <!-- Template Create -->
-      <q-dialog v-model="templateDialog">
+      <q-dialog v-model="templateDialog" persistent>
         <q-card style="width: 600px; height: 280px" class="card_template">
           <q-card-section>
-            <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
+            <div class="text-h4" style="text-align: center">Set Template</div>
           </q-card-section>
 
           <q-card-section>
@@ -93,7 +89,7 @@
                 <q-input
                   outlined
                   dense
-                  v-model="name"
+                  v-model="template_name"
                   placeholder="Template Name"
                   class="q-mx-md"
                   style="width: 500px"
@@ -104,25 +100,21 @@
                 <q-btn-dropdown style="width: 500px" class="q-pa-xs">
                   <template v-slot:label>
                     <div class="row justify-between items-center full-width">
-                      <span class="text-left" style="margin-left: 7px">DROPDOWN BUTTON</span>
+                      <span class="text-left" style="margin-left: 7px">{{
+                        sensorStore.selectedSensorType?.name || 'Select Sensor Type'
+                      }}</span>
                     </div>
                   </template>
                   <q-list>
-                    <q-item clickable v-close-popup>
+                    <q-item
+                      v-for="type in sensorStore.sensorsType"
+                      :key="type.id"
+                      clickable
+                      v-close-popup
+                      @click="sensorStore.selectedSensorType = type"
+                    >
                       <q-item-section>
-                        <q-item-label>Photos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Videos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Articles</q-item-label>
+                        <q-item-label>{{ type.name }}</q-item-label>
                       </q-item-section>
                     </q-item>
                   </q-list>
@@ -135,11 +127,23 @@
             <q-btn
               class="button"
               label="ยืนยัน"
-              color="black"
               v-close-popup
-              style="margin-right: 26px"
+              style="margin-right: 26px; background-color: #222d32; color: white"
+              @click="
+                sensorStore.addTemplate({
+                  name: template_name,
+                  sensorType_Id: sensorStore.selectedSensorType?.id ?? null,
+                })
+              "
             />
-            <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
+            <q-btn
+              flat
+              class="button"
+              label="ยกเลิก"
+              color="secondry"
+              v-close-popup
+              @click="reset()"
+            />
           </q-card-actions>
         </q-card>
       </q-dialog>
@@ -152,61 +156,76 @@ import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
-import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import { usePatientStore } from 'src/stores/patientStore/patientStore'
 
 const templateDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
-
-// ข้อมูล Mock Frontend
+const patientStore = usePatientStore()
+const template_name = ref('')
 const sensors = ref<Sensor[]>([])
 
 // ค้นหาด้วย Sensor ID
 const search = ref('')
 const rows = computed(() => {
   if (!search.value) return sensors.value
-  return sensors.value.filter((row) => row.id.toLowerCase().includes(search.value.toLowerCase()))
+  return sensors.value.filter((row) => row.id.toString().includes(search.value.toString()))
 })
 
-onMounted(() => {
-  sensors.value = sensorStore.getSensors()
+const reset = () => {
+  template_name.value = ''
+  sensorStore.selectedSensorType = null
+}
+
+onMounted(async () => {
+  await sensorStore.getSensors()
+  await sensorStore.getSensorType()
+  await patientStore.fetchAllPatients()
+  sensors.value = sensorStore.sensors
 })
 
 // columns Table
 const columns: QTableProps['columns'] = [
   {
-    name: 'patientID',
-    label: 'Patient ID',
-    field: 'patientID',
-    align: 'left',
-    sortable: true,
-  },
-  {
-    name: 'patientName',
-    label: 'ชื่อ-นามสกุล',
-    field: 'patientName',
-    align: 'left',
-    sortable: true,
-  },
-  {
     name: 'id',
     label: 'Sensor ID',
     field: 'id',
-    align: 'left',
+    align: 'center',
     sortable: true,
   },
   {
-    name: 'sensorType',
+    name: 'name',
+    label: 'Sensor Name',
+    field: 'name',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'mac',
+    label: 'Mac Address',
+    field: 'mac',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'sensorType_Id',
     label: 'Sensor Type',
-    field: 'sensorType',
-    align: 'left',
+    field: 'sensorType_Id',
+    align: 'center',
     sortable: true,
+    format: (val) => {
+      const type = sensorStore.sensorsType.find((t) => t.id === val)
+      return type ? type.name : '-'
+    },
   },
   {
-    name: 'sensorStatus',
-    label: 'Sensor Status',
-    field: 'sensorStatus',
+    name: 'patientID',
+    label: 'Patient ID',
+    field: (row) => {
+      const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
+      return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
+    },
     align: 'center',
     sortable: true,
   },

@@ -29,7 +29,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
-        path: ':id',
+        path: ':patient_id',
         name: 'PatientInfo',
         component: () => import('pages/Patients/PatientInfo.vue'),
         meta: { requireAuth: true },
@@ -68,13 +68,85 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
-    path: '/sensorssetting-page',
+    path: '/sensorsetting-page',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '',
         name: 'SensorSetting',
         component: () => import('pages/Sensor/SensorSetting.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sensorsync-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorSync',
+        component: () => import('pages/Sensor/SensorSync.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sensorsmanagementadmin-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorAdmin',
+        component: () => import('pages/Sensor/SensorAdmin.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sensorstemplate-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorTemplate',
+        component: () => import('pages/Sensor/SensorTemplate.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sensorsform-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorForm',
+        component: () => import('pages/Sensor/SensorForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sensorstatus-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SensorStatus',
+        component: () => import('pages/Sensor/SensorStatus.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/bedsensor-page',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'BedSensorSetting',
+        component: () => import('pages/Sensor/BedSensorSetting.vue'),
       },
     ],
     meta: { requireAuth: true },
@@ -94,13 +166,126 @@ const routes: RouteRecordRaw[] = [
   },
   //Dashboard
   {
-    path: '/dashboard-page',
+    path: '/dashboard-nurse',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '',
         name: 'DashboardNurse',
         component: () => import('pages/Dashboard/DashboardNurse.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sleep-dashboard',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'SleepDashboard',
+        component: () => import('pages/Dashboard/SleepDashboard.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/user-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'UserManagement',
+        component: () => import('pages/UserManagement/UserM.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/location-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Location Management',
+        component: () => import('pages/LocationManagement/LocationManagent.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/user-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'User Form ',
+        component: () => import('src/pages/UserManagement/UserF.vue'),
+      },
+      {
+        path: ':id',
+        name: 'Edit User',
+        component: () => import('src/pages/UserManagement/UserF.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/building-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Building Management',
+        component: () => import('pages/LocationManagement/BuildingManagent.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/building-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Building Form',
+        component: () => import('pages/LocationManagement/BuildingForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/sites-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Sites Form',
+        component: () => import('pages/LocationManagement/SitesForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/floor-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Floor Form',
+        component: () => import('pages/LocationManagement/FloorForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+      {
+    path: '/notification-history',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Notification History',
+        component: () => import('pages/Notification History/NotificationHistory.vue'),
       },
     ],
     meta: { requireAuth: true },

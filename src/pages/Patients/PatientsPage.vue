@@ -1,6 +1,6 @@
 <template>
-  <q-page padding>
-    <div class="row items-center justify-between q-mb-md no-wrap">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md">
       <div class="row items-center">
         <div>
           <q-icon
@@ -12,33 +12,55 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ข้อมูลผู้ป่วย </q-toolbar-title>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          ข้อมูลผู้ป่วย
+        </q-toolbar-title>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input
-        outlined
-        dense
-        v-model="search"
-        placeholder="กรอกรหัสผู้ป่วย"
-        class="q-mx-md"
-        style="max-width: 250px"
-      >
-        <template v-slot:append>
-          <q-icon name="search" />
-        </template>
-      </q-input>
 
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
-      <div class="row items-center">
-        <q-btn
-          @click="goToPatientForm"
-          color="primary"
-          label="เพิ่มผู้ป่วย"
-          icon="add"
+      <div class="row items-center q-gutter-x-sm">
+        <q-input
+          outlined
+          dense
+          v-model="search"
+          placeholder="ค้นหารหัสผู้ป่วย"
           class="q-mr-sm"
-        />
-        <q-btn-dropdown color="secondary" label="จัดเรียงตาม">
+          style="width: 280px"
+          bg-color="white"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+
+        <q-btn
+          class="q-px-md bg-white text-black"
+          flat
+          style="border: 1px solid #ccc"
+          @click="goToPatientForm"
+        >
+          <div class="row items-center no-wrap">
+            <span class="q-mr-sm">เพิ่ม</span>
+            <q-btn
+              round
+              icon="add"
+              color="black"
+              text-color="white"
+              class="q-ml-sm"
+              style="width: 2px; height: 2px; font-size: 10px"
+            />
+          </div>
+        </q-btn>
+
+        <q-btn-dropdown
+          color="white"
+          label="จัดเรียงตาม"
+          text-color="primary"
+          flat
+          style="border: 1px solid #ccc"
+        >
           <q-list>
             <q-item clickable v-close-popup @click="setSortOrder('asc')">
               <q-item-section>หมายเลขเตียง น้อย-มาก</q-item-section>
@@ -61,21 +83,26 @@
       <div v-for="(patient, index) in displayedPatients" :key="index" class="col-12 col-md-6">
         <div class="patient-container bordered black-border">
           <!-- Header -->
-          <div class="header-section row items-center q-pa-sm bg-dark text-white border-bottom">
-            <div class="col">เตียง {{ patient.bedID }} - {{ patient.name }}</div>
+          <div
+            class="header-section row items-center q-pa-sm text-white border-bottom"
+            style="background-color: #222d32"
+          >
+            <div class="col" style="font-size: 19px">
+              เตียง {{ patient.bed_id }} - {{ patient.name }}
+            </div>
             <q-icon v-if="patient.statusLabel === 'Critical'" name="error" color="red" size="sm" />
             <q-space />
             <q-btn dense round flat icon="more_vert">
               <q-menu>
                 <q-list style="min-width: 150px">
-                  <q-item clickable v-close-popup @click="viewDetails(patient.id)">
+                  <q-item clickable v-close-popup @click="viewDetails(patient.patient_id)">
                     <q-item-section>ดูข้อมูลเพิ่มเติม</q-item-section>
                   </q-item>
-                  <q-item clickable @click="editData(patient.id)">
+                  <q-item clickable @click="editData(patient.patient_id)">
                     <q-item-section>แก้ไขข้อมูล</q-item-section>
                   </q-item>
 
-                  <q-item clickable v-close-popup @click="confirmDelete(patient.id)">
+                  <q-item clickable v-close-popup @click="confirmDelete(patient.patient_id)">
                     <q-item-section>ลบข้อมูล</q-item-section>
                   </q-item>
                 </q-list>
@@ -86,7 +113,6 @@
           <!-- Content -->
           <div class="row no-wrap equal-height">
             <div class="col-6 flex flex-center column q-pa-md border-right image-container">
-              <!-- <div class="text-bold">{{ patient.positionLabel }}</div> -->
               <q-img :src="patient.positionImage" alt="position" class="icon-img" contain />
             </div>
 
@@ -99,7 +125,18 @@
           <!-- BPM Section -->
           <div class="row border-top bpm-section">
             <div class="col-6 q-pa-md row items-center justify-center">
-              <div class="text-bold">{{ patient.positionLabel }}</div>
+              <!-- <div class="text-bold">{{ patient.positionLabel }}</div> -->
+              <q-btn
+                color="primary"
+                class="q-mb-md"
+                style="width: auto; height: auto; font-size: 18px"
+                @click="patientStore.analysePatient(patient)"
+              >
+                <template v-slot:default>
+                  <q-icon name="medical_information" class="q-mr-sm" />
+                  วิเคราะห์ผู้ป่วย
+                </template>
+              </q-btn>
             </div>
             <div class="col-6 q-pa-md border-left row items-center justify-center">
               <div class="text-h4">{{ patient.heartRate }}</div>
@@ -150,8 +187,8 @@ const filteredPatients = computed(() => {
 const sortedPatients = computed(() => {
   const patients = filteredPatients.value
   return patients.sort((a, b) => {
-    const bedA = typeof a.bedID === 'number' ? a.bedID : parseInt(String(a.bedID), 10)
-    const bedB = typeof b.bedID === 'number' ? b.bedID : parseInt(String(b.bedID), 10)
+    const bedA = typeof a.bed_id === 'number' ? a.bed_id : parseInt(String(a.bed_id), 10)
+    const bedB = typeof b.bed_id === 'number' ? b.bed_id : parseInt(String(b.bed_id), 10)
 
     if (sortOrder.value === 'asc') {
       return bedA - bedB
@@ -168,7 +205,7 @@ const sortedPatients = computed(() => {
 
 const displayedPatients = computed(() => {
   return sortedPatients.value.map((patient) => {
-    const liveVitals = patientVitals.value.find((p) => p.id === patient.id) ?? {
+    const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id) ?? {
       heartRate: patient.heartRate,
       oxygen: patient.oxygen,
       position: patient.position,
@@ -192,24 +229,28 @@ const displayedPatients = computed(() => {
 // ไปหน้าเพิ่ม
 const goToPatientForm = () => router.push('/patientform-page')
 // ไปหน้า Details
-const viewDetails = (id: number) => router.push(`/patientinfo-page/${id}`)
+const viewDetails = (patient_id: number) => router.push(`/patientinfo-page/${patient_id}`)
 // ไปหน้า แก้ไข
-const editData = (id: number) => router.push(`/patientform-page/${id}`)
+const editData = (patient_id: number) => router.push(`/patientform-page/${patient_id}`)
 // ไปหน้า ลบ
-const confirmDelete = async (id: number) => {
+const confirmDelete = async (patient_id: number) => {
   const isConfirmed = await dialogStore.openDialog(
     'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
     'confirm-cancel',
   )
 
   if (isConfirmed) {
-    await patientStore.deletePatient(id)
+    await patientStore.deletePatient(patient_id)
     await router.push('/patients-page')
   }
 }
 </script>
 
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
 /* ทำให้ทุกกล่องสูงเท่ากัน */
 .equal-height {
   display: flex;
@@ -257,7 +298,7 @@ const confirmDelete = async (id: number) => {
 
 /* กล่องออกซิเจน */
 .status-box {
-  border: 1px solid #333;
+  border: 1px solid #222d32;
   text-align: center;
   margin: 8px;
 }
@@ -299,10 +340,9 @@ const confirmDelete = async (id: number) => {
 /* ส่วนหัวข้อ "ออกซิเจนในเลือด" */
 .oxygen-header {
   font-size: 18px;
-  background: #2c2c2c;
+  background: #222d32;
   color: white;
   padding: 5px 10px;
-  font-weight: bold;
   text-align: center;
   border-radius: 8px 8px 0 0;
   width: 100%;

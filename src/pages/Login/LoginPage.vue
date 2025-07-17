@@ -51,17 +51,18 @@
               type="summit"
               class="full-width login-btn"
               style="background-color: #222d32; color: white"
-              @click="btnLogin"
             />
           </q-card-section>
         </q-form>
       </q-card-section>
+      <LoginFailedDialog v-if="showDialog" @close="showDialog = false" />
     </q-card>
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { useAuthStore } from 'src/stores/authStore/authStore'
+import LoginFailedDialog from 'src/components/dialog/LoginFailedDialog.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -70,13 +71,22 @@ const email = ref('')
 const password = ref('')
 const authStore = useAuthStore()
 const hidePass = ref(true)
+const showDialog = ref(false)
 
 async function btnLogin() {
   if (email.value && password.value) {
     try {
       const isLogin = await authStore.login(email.value, password.value)
       if (isLogin) {
-        await router.replace('/patients-page')
+        if (authStore.currentUser?.role_id == 1) {
+          await router.replace('/patients-page')
+        }
+        if (authStore.currentUser?.role_id == 2) {
+          await router.replace('/sensorsmanagementadmin-page')
+        }
+        console.log('sucessfully to login')
+      } else {
+        showDialog.value = true
       }
     } catch (e) {
       console.error('Error to login:', e)

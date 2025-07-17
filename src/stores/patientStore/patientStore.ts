@@ -3,6 +3,7 @@ import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { type Patient } from 'src/models'
 import { ref } from 'vue'
 import axios from 'axios'
+import { useAuthStore } from '../authStore/authStore'
 
 const notificationStore = useNotification()
 
@@ -10,7 +11,9 @@ export const usePatientStore = defineStore('patientStore', () => {
   const patients = ref<Patient[]>([]) // read all
   const patientData = ref<Patient | null>(null) // read one
   const apiUrl = 'http://localhost:3000/patient' // URL Backend
-
+  const apiUrlAnalyseLLM = 'http://localhost:3000/llm-patient/summary'
+  const authStore = useAuthStore()
+  const analyseMessage = ref<string>('')
   //Read All
   async function fetchAllPatients() {
     try {
@@ -22,9 +25,10 @@ export const usePatientStore = defineStore('patientStore', () => {
   }
 
   // Read One
-  async function fetchPatientById(id: number) {
+  async function fetchPatientById(patient_id: number) {
     try {
-      const response = await axios.get<Patient>(`${apiUrl}/${id}`)
+      console.log(patient_id)
+      const response = await axios.get<Patient>(`${apiUrl}/${patient_id}`)
       patientData.value = {
         ...response.data,
         birthDate: response.data.birthDate ? new Date(response.data.birthDate) : null,
@@ -62,7 +66,7 @@ export const usePatientStore = defineStore('patientStore', () => {
 
       const response = await axios.patch(`${apiUrl}/${id}`, payload)
 
-      const index = patients.value.findIndex((p) => p.id === id)
+      const index = patients.value.findIndex((p) => p.patient_id === id)
       if (index === -1) {
         console.warn(`⚠️ ไม่พบผู้ป่วยที่มี ID ${id}`)
         return
@@ -84,7 +88,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     try {
       await axios.delete(`${apiUrl}/${id}`)
       patientData.value = null
-      patients.value = patients.value.filter((p) => p.id !== id)
+      patients.value = patients.value.filter((p) => p.patient_id !== id)
       notificationStore.removeNotificationsByPatientId(id)
     } catch (err) {
       console.error('❌ Error deleting patient:', err)
@@ -97,7 +101,10 @@ export const usePatientStore = defineStore('patientStore', () => {
       await fetchAllPatients() // ✅ ดึงข้อมูลใหม่ก่อน เพื่อให้ได้ ID ล่าสุด
       if (patients.value.length === 0) return 1 // ถ้าไม่มีผู้ป่วย ให้เริ่มจาก 1
 
-      const lastPatient = patients.value.reduce((max, p) => (p.id > max ? p.id : max), 0)
+      const lastPatient = patients.value.reduce(
+        (max, p) => (p.patient_id > max ? p.patient_id : max),
+        0,
+      )
       return lastPatient + 1 // ✅ +1 จาก ID สูงสุดที่มีในระบบ
     } catch (error) {
       console.error('❌ ไม่สามารถดึง ID ล่าสุดได้:', error)
@@ -109,11 +116,14 @@ export const usePatientStore = defineStore('patientStore', () => {
   async function getEmptyPatient(): Promise<Patient> {
     const newId = await getLastPatientId()
     return {
-      id: newId,
-      bedID: null,
-      roomID: null,
-      departmentID: null,
+      patient_id: newId,
+      bed_id: null,
+      room_id: null,
+      floor_id: null, //
       name: '',
+      create_user_id: authStore.currentUser?.id ?? null, //
+      update_user_id: authStore.currentUser?.id ?? null, //
+      sensors_id: null, //
       birthDate: new Date(),
       admitDate: new Date(),
       status: 0,
@@ -185,22 +195,38 @@ export const usePatientStore = defineStore('patientStore', () => {
   }
 
   function getPatientDetails(id: number) {
-    const patient = patients.value.find((p) => p.id === id)
+    const patient = patients.value.find((p) => p.patient_id === id)
     if (patient) {
       return {
         name: patient.name,
-        bedID: patient.bedID,
-        roomID: patient.roomID,
+        bed_id: patient.bed_id,
+        room_id: patient.room_id,
       }
     }
     return {
       name: 'ไม่ทราบชื่อ',
-      bedID: null,
-      roomID: null,
+      bed_id: null,
+      room_id: null,
+    }
+  }
+
+  // AI
+  async function analysePatient(patient: Patient) {
+    try {
+      const response = await axios.get(`${apiUrlAnalyseLLM}/${patient.patient_id}`)
+      analyseMessage.value = response.data as string
+      console.log('AI Analysis:', analyseMessage.value)
+      return analyseMessage.value
+    } catch (err) {
+      console.error('Error analysing patient:', err)
+      analyseMessage.value = 'ไม่สามารถวิเคราะห์ผู้ป่วยได้'
+      console.log('AI Analysis:', analyseMessage.value)
+      return analyseMessage.value
     }
   }
 
   return {
+    analysePatient,
     getImagePosition,
     getStatusLabel,
     getPositionLabel,
