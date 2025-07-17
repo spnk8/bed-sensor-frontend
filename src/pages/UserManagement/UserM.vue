@@ -1,23 +1,21 @@
 <template>
   <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
-      <div class="row items-center col-8">
-        <div>
-          <q-icon
-            v-for="size in ['md']"
-            :key="size"
-            :size="size"
-            name="info"
-            class="text-h5 q-mr-sm"
-            style="display: inline-block; vertical-align: middle"
-          />
-        </div>
-        <q-toolbar-title style="vertical-align: middle" class="form-title">
-          จัดการข้อมูลผู้ใช้
-        </q-toolbar-title>
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
       </div>
+      <q-toolbar-title style="vertical-align: middle" class="form-title">
+        จัดการข้อมูลผู้ใช้
+      </q-toolbar-title>
 
-      <div class="rowcol-2">
+      <div class="row items-center">
         <q-input
           outlined
           dense
@@ -297,6 +295,11 @@ function getRoleName(code: string) {
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 
+/* .bg-page {
+  background: #f7f9fa;
+  font-family: 'Sarabun', sans-serif;
+} */
+
 .button {
   width: 100px;
   border: 1px solid black;
@@ -308,27 +311,31 @@ function getRoleName(code: string) {
   border-radius: 2;
 }
 :deep(.sensor-table thead tr) {
-  background-color: #222d32; /* พื้นหลังดำ */
+  background-color: #222d32;
 }
 
 :deep(.sensor-table thead th) {
-  color: white; /* ตัวอักษรสีขาว */
+  color: white;
   font-size: 16px;
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
 }
 
-/* ลบเส้นขวาสุดของหัวตาราง */
-:deep(.sensor-table thead th:last-child) {
-  border-right: none;
+:deep(.sensor-table thead th:first-child),
+:deep(.sensor-table tbody td:first-child) {
+  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
 }
 
-/* แถวข้อมูล */
 :deep(.sensor-table tbody td) {
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #ccc;
 }
 
-/* ลบเส้นขวาสุดของข้อมูล */
-:deep(.sensor-table tbody td:last-child) {
-  border-right: none;
+:deep(.sensor-table .q-table__middle) {
+  min-height: 700px;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 48px;
+  border-bottom: 1px solid #ccc;
 }
 </style>

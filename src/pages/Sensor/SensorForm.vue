@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -191,4 +191,8 @@ onMounted(async () => {
   font-size: 2rem;
   line-height: 2;
 }
+/* .bg-page {
+  background: #f7f9fa;
+  font-family: 'Sarabun', sans-serif;
+} */
 </style>
