@@ -73,9 +73,21 @@
       </div>
 
       <!-- ปุ่ม -->
-      <div class="row justify-end q-mt-lg">
-        <q-btn label="บันทึก" type="submit" class="q-mr-sm btn-save" />
-        <q-btn label="ยกเลิก" @click="cancelForm" class="btn-cancel" />
+
+      <div class="row justify-end q-mt-md">
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
@@ -127,6 +139,9 @@ const submitForm = async () => {
 .form-title {
   font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+.black-border {
+  border: 1px solid black;
 }
 .form-label {
   font-size: 1.25rem;

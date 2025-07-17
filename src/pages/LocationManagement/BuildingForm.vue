@@ -87,9 +87,21 @@
         </div>
       </div>
       <!-- ปุ่มล่างสุดขวา -->
-      <div class="row justify-end q-mt-lg">
-        <q-btn label="บันทึก" type="submit" class="q-mr-sm btn-save" />
-        <q-btn label="ยกเลิก" @click="cancelForm" class="btn-cancel" />
+
+      <div class="row justify-end q-mt-md">
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
@@ -149,6 +161,9 @@ const submitForm = async () => {
   background: #fff;
   overflow: hidden !important;
 }
+.black-border {
+  border: 1px solid black;
+}
 .page-no-scroll {
   /* เพิ่มกัน scroll ซ้ำอีกชั้น */
   overflow: hidden !important;
@@ -173,17 +188,7 @@ const submitForm = async () => {
 .form-row {
   min-height: 64px;
 }
-.btn-save {
-  background-color: #222d32;
-  color: white;
-  font-size: 1.1rem;
-}
-.btn-cancel {
-  background: white;
-  border: 1.5px solid #222d32;
-  color: #222d32;
-  font-size: 1.1rem;
-}
+
 .form-full {
   position: relative;
   min-height: 70vh;
