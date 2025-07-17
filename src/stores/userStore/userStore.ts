@@ -87,7 +87,7 @@ async function getEmptyUser(): Promise<User> {
   }
   async function updateUser(id: number, updatedFields: Partial<User>) {
     try {
-      const payload = { ...updatedFields, updated_at: new Date().toISOString() }
+      const payload = { ...updatedFields}
 
       const response = await axios.patch(`${apiUrlUsers}/${id}`, payload)
 
