@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md">
+  <q-page class="q-pa-md" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center q-mb-lg no-wrap q-gutter-x-md">
       <div class="col-6 row items-center">
         <q-icon name="info" size="md" class="q-mr-sm" />

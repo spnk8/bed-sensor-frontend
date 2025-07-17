@@ -1,8 +1,18 @@
 <template>
-  <q-page class="q-pa-md bg-white page-no-scroll" style="min-height: 100vh">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <!-- Header -->
-    <div class="row items-center q-mb-md">
-      <q-toolbar-title class="form-title">เพิ่มอาคาร</q-toolbar-title>
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
+      </div>
+      <q-toolbar-title class="form-title">เพิ่มอาคาร (Building)</q-toolbar-title>
     </div>
     <q-separator />
     <br /><br />
@@ -77,9 +87,21 @@
         </div>
       </div>
       <!-- ปุ่มล่างสุดขวา -->
-      <div class="row justify-end q-mt-lg">
-        <q-btn label="บันทึก" type="submit" class="q-mr-sm btn-save" />
-        <q-btn label="ยกเลิก" @click="cancelForm" class="btn-cancel" />
+
+      <div class="row justify-end q-mt-md">
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
@@ -138,14 +160,13 @@ const submitForm = async () => {
 .bg-white {
   background: #fff;
   overflow: hidden !important;
-  min-height: 100vh;
-  height: 100vh; /* เพิ่มให้สูงแค่พอดีจอ */
+}
+.black-border {
+  border: 1px solid black;
 }
 .page-no-scroll {
   /* เพิ่มกัน scroll ซ้ำอีกชั้น */
   overflow: hidden !important;
-  min-height: 100vh;
-  height: 100vh;
 }
 .form-title {
   font-size: 2rem;
@@ -167,17 +188,7 @@ const submitForm = async () => {
 .form-row {
   min-height: 64px;
 }
-.btn-save {
-  background-color: #222d32;
-  color: white;
-  font-size: 1.1rem;
-}
-.btn-cancel {
-  background: white;
-  border: 1.5px solid #222d32;
-  color: #222d32;
-  font-size: 1.1rem;
-}
+
 .form-full {
   position: relative;
   min-height: 70vh;

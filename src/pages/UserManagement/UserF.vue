@@ -1,9 +1,25 @@
 <template>
-  <q-page padding>
-    <h3 class="text-h5" style="font-size: x-large">
-      {{ isEditMode ? 'แก้ไขข้อมูล' : 'เพิ่มผู้ใช้' }}
-    </h3>
-    <q-separator class="q-mb-md" />
+  <q-page class="q-pa-md" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md no-wrap">
+      <div class="row items-center col-8">
+        <div>
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
+        </div>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          {{ isEditMode ? 'แก้ไขข้อมูล' : 'เพิ่มผู้ใช้' }}</q-toolbar-title
+        >
+      </div>
+    </div>
+
+    <q-separator />
+    <br />
 
     <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
@@ -282,8 +298,19 @@
       </div>
       <!-- ปุ่มกด -->
       <div class="row justify-end q-mt-md">
-        <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
-        <q-btn label="ยกเลิก" @click="cancelForm" color="grey" flat />
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
@@ -549,6 +576,14 @@ const userImageUrl = computed(() => {
 })
 </script>
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+.black-border {
+  border: 1px solid black;
+}
+
 .upload-container {
   width: 300px;
   height: 300px;
