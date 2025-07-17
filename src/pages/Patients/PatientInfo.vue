@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md full-height">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center">
       <div>
         <q-icon
@@ -11,7 +11,7 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-      <q-toolbar-title style="vertical-align: middle" class="text-h4">
+      <q-toolbar-title style="vertical-align: middle" class="form-title">
         ข้อมูลผู้ป่วย
       </q-toolbar-title>
     </div>
@@ -19,9 +19,12 @@
     <div class="row q-col-gutter-md q-pa-md" style="max-width: 100%; height: 300px">
       <!-- Info -->
       <div class="col-10">
-        <q-card-section class="bg-dark text-white q-pa-sm text-center">
+        <q-card-section
+          class="text-white q-pa-sm text-center"
+          style="font-size: 20px; background-color: #222d32"
+        >
           <strong class="center">ข้อมูลผู้ป่วย</strong
-          ><q-btn dense round flat icon="more_vert" size="sm" class="absolute-right">
+          ><q-btn dense round flat icon="more_vert" size="md" class="absolute-right">
             <q-menu>
               <q-list style="min-width: 150px">
                 <q-item
@@ -91,10 +94,13 @@
 
       <!-- HeartRate -->
       <div class="col-2">
-        <q-card-section class="bg-dark text-white q-pa-sm text-center">
+        <q-card-section
+          class="text-white q-pa-sm text-center"
+          style="font-size: 20px; background-color: #222d32"
+        >
           <strong>อัตราการเต้นหัวใจ</strong>
         </q-card-section>
-        <q-card class="q-pa-md flex flex-center bordered black-border" style="height: 278px">
+        <q-card class="q-pa-md flex flex-center bordered black-border" style="height: 275px">
           <q-card-section class="full-width flex flex-center column">
             <img src="/bedicon/heart-rate.png" alt="Heart Rate Icon" class="icon-image" />
             <div class="text-h4 q-mt-md">{{ patientInfo?.heartRate }} bpm</div>
@@ -110,7 +116,10 @@
       <!-- Position -->
       <div class="col col-3">
         <div style="margin-bottom: 12px">
-          <q-card-section class="bg-dark text-white q-pa-sm text-center">
+          <q-card-section
+            class="text-white q-pa-sm text-center"
+            style="font-size: 20px; background-color: #222d32"
+          >
             <strong class="center">ตำแหน่งผู้ป่วย</strong>
           </q-card-section>
           <q-card class="q-pa-md bordered black-border" style="height: 250px">
@@ -128,12 +137,15 @@
             </div>
           </q-card>
         </div>
-        <q-card-section class="bg-dark text-white q-pa-sm text-center">
+        <q-card-section
+          class="text-white q-pa-sm text-center"
+          style="font-size: 20px; background-color: #222d32"
+        >
           <strong class="center">ระยะเวลาที่ไม่อยู่เตียง</strong>
         </q-card-section>
         <q-card
           class="q-pa-md full-width flex flex-center column bordered black-border"
-          style="height: 100px"
+          style="height: 110px"
         >
           <div class="text-h4">270 min(4.5)</div>
         </q-card>
@@ -143,7 +155,10 @@
       <div class="col col-2">
         <div class="col col-2">
           <div style="margin-bottom: 12px">
-            <q-card-section class="bg-dark text-white q-pa-sm text-center">
+            <q-card-section
+              class="text-white q-pa-sm text-center"
+              style="font-size: 20px; background-color: #222d32"
+            >
               <strong class="center">สถานะ</strong>
             </q-card-section>
             <q-card class="q-pa-md flex flex-center bordered black-border" style="height: 100px">
@@ -161,7 +176,10 @@
 
         <!-- Blood Oxygen -->
         <div style="margin-bottom: 12px">
-          <q-card-section class="bg-dark text-white q-pa-sm text-center">
+          <q-card-section
+            class="text-white q-pa-sm text-center"
+            style="font-size: 20px; background-color: #222d32"
+          >
             <strong class="center">ออกซิเจนในเลือด</strong>
           </q-card-section>
           <q-card class="q-pa-md bordered black-border" style="height: 100px">
@@ -171,7 +189,10 @@
         </div>
         <!-- Getup Bed -->
         <div>
-          <q-card-section class="bg-dark text-white q-pa-sm text-center">
+          <q-card-section
+            class="text-white q-pa-sm text-center"
+            style="font-size: 20px; background-color: #222d32"
+          >
             <strong class="center">จำนวนที่ลุกออกจากเตียง</strong>
           </q-card-section>
           <q-card
@@ -187,7 +208,10 @@
       <!-- Chart -->
       <div class="col col-7">
         <div class="col-4" style="margin-bottom: 12px">
-          <q-card-section class="bg-dark text-white q-pa-sm text-center">
+          <q-card-section
+            class="text-white q-pa-sm text-center"
+            style="font-size: 20px; background-color: #222d32"
+          >
             <strong class="center">การนอนหลับ (24 ชม. ที่ผ่านมา)</strong>
           </q-card-section>
           <q-card class="q-pa-md bordered black-border" style="height: 200px">
@@ -195,10 +219,13 @@
           </q-card>
         </div>
         <div class="col-4">
-          <q-card-section class="bg-dark text-white q-pa-sm text-center">
+          <q-card-section
+            class="text-white q-pa-sm text-center"
+            style="font-size: 20px; background-color: #222d32"
+          >
             <strong class="center">คุณภาพการนอนหลับ (24 ชม. ที่ผ่านมา)</strong>
           </q-card-section>
-          <q-card class="q-pa-md bordered black-border" style="height: 149px">
+          <q-card class="q-pa-md bordered black-border" style="height: 159px">
             <div class="row no-wrap">
               <!-- ซ้าย -->
               <div class="col-6 sleep-left">
@@ -322,6 +349,10 @@ const patientImageUrl = computed(() => {
 </script>
 
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
 .patient-container {
   border: 1px solid #ddd;
   overflow: hidden;
