@@ -1,7 +1,25 @@
 <template>
-  <q-page padding>
-    <h3 class="text-h5" style="font-size: x-large">ข้อมูลผู้ป่วย</h3>
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md">
+      <div class="row items-center">
+        <div>
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
+        </div>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          ข้อมูลผู้ป่วย
+        </q-toolbar-title>
+      </div>
+    </div>
+
     <q-separator class="q-mb-md" />
+    <br />
 
     <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
@@ -48,9 +66,9 @@
 
           <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large">วันเดือนปีเกิด</label>
+              <label style="font-size: large; margin-top: 15px">วันเดือนปีเกิด</label>
             </div>
-            <div class="col-6">
+            <div class="col-6" style="margin-top: 15px">
               <q-input filled v-model="birthDateModel" type="date" dense />
             </div>
           </div>
@@ -72,6 +90,7 @@
                 ]"
                 option-value="value"
                 option-label="label"
+                style="margin-top: 20px"
                 emit-value
                 map-options
                 dense
@@ -83,7 +102,7 @@
           </div>
 
           <div class="row q-mb-md">
-            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+            <div class="col-2 text-left q-pr-md" style="align-items: center">
               <label style="font-size: large">เลขห้อง</label>
             </div>
             <div class="col-6">
@@ -104,7 +123,7 @@
           </div>
 
           <div class="row q-mb-md">
-            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+            <div class="col-2 text-left q-pr-md" style="align-items: center">
               <label style="font-size: large">เลขเตียง</label>
             </div>
             <div class="col-6">
@@ -136,9 +155,9 @@
           </div>
           <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large">วันที่เข้ารักษา</label>
+              <label style="font-size: large; margin-top: 15px">วันที่เข้ารักษา</label>
             </div>
-            <div class="col-6">
+            <div class="col-6" style="margin-top: 15px">
               <q-input filled v-model="admitDateModel" type="date" dense />
             </div>
           </div>
@@ -432,6 +451,11 @@ const patientImageUrl = computed(() => {
 })
 </script>
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
 .upload-container {
   width: 300px;
   height: 300px;
