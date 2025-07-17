@@ -1,6 +1,6 @@
 <!-- eslint-disable @typescript-eslint/restrict-template-expressions -->
 <template>
-  <q-dialog v-model="dialogModel" persistent>
+  <q-dialog v-model="dialogModel" persistent style="font-family: 'Sarabun', sans-serif">
     <q-card style="min-width: 350px">
       <q-card-section class="row items-center">
         <div class="text-h6">Export ข้อมูล</div>

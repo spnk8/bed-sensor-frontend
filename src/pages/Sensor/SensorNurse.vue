@@ -73,17 +73,17 @@
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
             <q-btn
-              label="Patient "
-              color="grey"
-              size="sm"
+              round
+              dense
+              color="primary"
               icon="person_add"
-              class="q-mr-xs"
               @click="router.push({ name: 'SensorSync', query: { id: props.row.id } })"
+              class="q-mr-xs"
             />
             <q-btn
-              label="Setting"
-              color="grey"
-              size="sm"
+              round
+              dense
+              color="primary"
               icon="build"
               @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
@@ -275,29 +275,32 @@ const columns: QTableProps['columns'] = [
   border-radius: 2;
 }
 
-/* หัวตาราง */
 :deep(.sensor-table thead tr) {
-  background-color: #222d32; /* พื้นหลังดำ */
+  background-color: #222d32;
 }
 
 :deep(.sensor-table thead th) {
-  color: white; /* ตัวอักษรสีขาว */
+  color: white;
   font-size: 16px;
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
 }
 
-/* ลบเส้นขวาสุดของหัวตาราง */
-:deep(.sensor-table thead th:last-child) {
-  border-right: none;
+:deep(.sensor-table thead th:first-child),
+:deep(.sensor-table tbody td:first-child) {
+  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
 }
 
-/* แถวข้อมูล */
 :deep(.sensor-table tbody td) {
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #ccc;
 }
 
-/* ลบเส้นขวาสุดของข้อมูล */
-:deep(.sensor-table tbody td:last-child) {
-  border-right: none;
+:deep(.sensor-table .q-table__middle) {
+  min-height: 700px;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 48px;
+  border-bottom: 1px solid #ccc;
 }
 </style>
