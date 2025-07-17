@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+  <q-page class="q-pa-md" style="overflow: hidden">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -12,46 +12,35 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-
-        <q-toolbar-title style="vertical-align: middle" class="form-title">
-          จัดการผู้ใช้</q-toolbar-title
-        >
+        <q-toolbar-title style="vertical-align: middle"> จัดการข้อมูลผู้ใช้ </q-toolbar-title>
       </div>
 
       <div class="rowcol-2">
-        <q-input
-          outlined
-          dense
-          v-model="search"
-          type="text"
-          placeholder="ค้นหา"
-          class="q-mx-md"
-          style="width: 330px"
-        >
-          <template v-slot:append>
-            <q-icon name="search" />
-          </template>
-        </q-input>
+<q-input
+  outlined
+  dense
+  v-model="search"
+  type="text"
+  placeholder="ค้นหา"
+  class="q-mx-md"
+  style="width: 330px"
+>
+  <template v-slot:append>
+    <q-icon name="search" />
+  </template>
+</q-input>
       </div>
 
-      <q-btn
-        class="q-px-md bg-white text-black"
-        flat
-        style="border: 1px solid #ccc"
-        @click="$router.push('/user-form')"
-      >
-        <div class="row items-center no-wrap">
-          <span class="q-mr-sm">เพิ่ม</span>
-          <q-btn
-            round
-            icon="add"
-            color="black"
-            text-color="white"
-            class="q-ml-sm"
-            style="width: 2px; height: 2px; font-size: 10px"
-          />
-        </div>
-      </q-btn>
+      <!-- Template -->
+      <div class="rowcol-2">
+        <q-btn
+          @click="goToUserForm"
+          color="black"
+          label="เพิ่มผู้ใช้"
+          icon="add"
+          class="q-mr-sm"
+        />
+      </div>
     </div>
 
     <!-- Table -->
@@ -62,44 +51,44 @@
         row-key="id"
         virtual-scroll
         style="height: 770px"
-        class="sensor-table"
         flat
+        class="sensor-table"
         bordered
         :rows-per-page-options="[15]"
       >
-        <template v-slot:body-cell-status="props">
-          <q-td :props="props">
-            <q-toggle
-              v-model="props.row.status"
-              :true-value="1"
-              :false-value="0"
-              color="blue"
-              :label="props.row.status === 1 ? 'Active' : 'Inactive'"
-              @update:model-value="(val) => updateStatus(props.row, val)"
-            />
-          </q-td>
-        </template>
+<template v-slot:body-cell-status="props">
+  <q-td :props="props">
+    <q-toggle
+      v-model="props.row.status"
+      :true-value="1"
+      :false-value="0"
+      color="blue"
+      :label="props.row.status === 1 ? 'Active' : 'Inactive'"
+      @update:model-value="val => updateStatus(props.row, val)"
+    />
+  </q-td>
+</template>
 
         <!-- ปุ่ม Action -->
-        <template v-slot:body-cell-manage="props">
-          <q-td :props="props">
-            <q-btn
-              round
-              dense
-              color="primary"
-              icon="build"
-              @click="editData(props.row.id)"
-              class="q-mr-xs"
-            />
-            <q-btn
-              round
-              dense
-              color="negative"
-              icon="delete"
-              @click="confirmDelete(props.row.id)"
-            />
-          </q-td>
-        </template>
+<template v-slot:body-cell-manage="props">
+  <q-td :props="props">
+    <q-btn
+      round
+      dense
+      color="primary"
+      icon="build"
+      @click="editData(props.row.id)"
+      class="q-mr-xs"
+    />
+    <q-btn
+      round
+      dense
+      color="negative"
+      icon="delete"
+      @click="confirmDelete (props.row.id)"
+    />
+  </q-td>
+</template>
       </q-table>
 
       <!-- Template Create -->
@@ -185,6 +174,7 @@ const router = useRouter()
 const userStore = useUserStore()
 const dialogStore = useDialogStore()
 const profileStore = useProfileStore()
+const goToUserForm = () => router.push('/user-form')
 // ข้อมูล Mock Frontend
 const users = ref<User[]>([])
 const editData = (user_id: number) => router.push(`/user-form/${user_id}`)
@@ -208,7 +198,7 @@ const search = ref('')
 const rows = computed(() => {
   if (!search.value) return users.value
   const keyword = String(search.value).toLowerCase()
-  return users.value.filter((row) => {
+  return users.value.filter(row => {
     return (
       String(row.id).includes(keyword) ||
       (row.name && row.name.toLowerCase().includes(keyword)) ||
@@ -235,7 +225,7 @@ onMounted(async () => {
 const columns: QTableProps['columns'] = [
   {
     name: 'id',
-    label: 'รหัสผู้ใช้',
+    label: 'User ID',
     field: 'id',
     align: 'left',
     sortable: true,
@@ -247,54 +237,53 @@ const columns: QTableProps['columns'] = [
     align: 'left',
     sortable: true,
   },
-  {
+    {
     name: 'last_name',
     label: 'นามสกุล',
     field: 'last_name',
     align: 'left',
     sortable: true,
   },
-  {
+    {
     name: 'user_name',
-    label: 'ชื่อผู้ใช้',
+    label: 'Username',
     field: 'user_name',
     align: 'left',
     sortable: true,
   },
-  {
-    name: 'roles_code',
-    label: 'ตำแหน่ง',
-    field: (row) => getRoleName(row.roles_code), // Use the helper here
-    align: 'left',
-    sortable: true,
-  },
+{
+  name: 'roles_code',
+  label: 'ตำแหน่ง',
+  field: row => getRoleName(row.roles_code), // Use the helper here
+  align: 'left',
+  sortable: true,
+},
   {
     name: 'status',
-    label: 'สเตตัส',
+    label: 'Status',
     field: 'status',
     align: 'center',
     sortable: true,
   },
   {
     name: 'manage',
-    label: 'จัดการ',
+    label: 'Manage',
     field: 'manage',
     align: 'center',
     sortable: false,
   },
+  
 ]
 
+
+
 function getRoleName(code: string) {
-  const role = roleStore.roles.find((r) => r.roles_code === code)
+  const role = roleStore.roles.find(r => r.roles_code === code)
   return role ? role.roles_name : code
 }
 </script>
 
 <style scoped>
-.form-title {
-  font-size: 2rem;
-  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
-}
 .button {
   width: 100px;
   border: 1px solid black;
@@ -305,8 +294,6 @@ function getRoleName(code: string) {
   border: 1px solid black;
   border-radius: 2;
 }
-
-/* หัวตาราง */
 :deep(.sensor-table thead tr) {
   background-color: #222d32; /* พื้นหลังดำ */
 }

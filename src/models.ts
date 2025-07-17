@@ -56,6 +56,24 @@ export interface Floor {
   created_at: Date
   updated_at: Date
 }
+export interface HistoryNotification {
+ Id: number;
+  Patient_Id: number| null;
+  Noti_time:string| null;
+  Noti_type:string;
+  Noti_desc:string;
+  Noti_id: number| null;
+  Noti_setting_id: number| null;
+    Status: number| null;
+    Sensor_id: number| null;
+    Sensor_type: string| null;
+    Device_id: string| null;
+    User_id: number;
+    Patient_indate: string | null;
+    Patient_remark: string;
+    Patient_department: string;
+    Patient_room_num: number| null;
+}
 
 export interface Patient {
   patient_id: number
