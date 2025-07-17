@@ -157,10 +157,10 @@ const submitForm = async () => {
 </script>
 
 <style scoped>
-.bg-white {
-  background: #fff;
-  overflow: hidden !important;
-}
+/* .bg-page {
+  background: #f7f9fa;
+  font-family: 'Sarabun', sans-serif;
+} */
 .black-border {
   border: 1px solid black;
 }

@@ -127,7 +127,7 @@ onMounted(async () => {
 
 .card-color {
   color: 'primary';
-  background-color: #d9e5ff;
+  /* background-color: #d9e5ff; */
   opacity: 0.85;
 }
 

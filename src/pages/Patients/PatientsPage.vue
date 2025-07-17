@@ -130,7 +130,7 @@
                 color="primary"
                 class="q-mb-md"
                 style="width: auto; height: auto; font-size: 18px"
-                @click="patientStore.analysePatient(patient)"
+                @click="analysePatientWithAI(patient)"
               >
                 <template v-slot:default>
                   <q-icon name="medical_information" class="q-mr-sm" />
@@ -147,6 +147,10 @@
         </div>
       </div>
     </div>
+    <AnalysisPatientDialog
+      v-if="isAnalysisDialog"
+      @close="isAnalysisDialog = false"
+    ></AnalysisPatientDialog>
   </q-page>
 </template>
 
@@ -156,13 +160,19 @@ import { useRouter } from 'vue-router'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useWebSocket } from 'src/composables/useWebSocket'
+import AnalysisPatientDialog from 'src/components/dialog/AnalysisPatientDialog.vue'
+import type { Patient } from 'src/models'
+import { useQuasar } from 'quasar'
 
+const $q = useQuasar()
 const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
 const router = useRouter()
 const search = ref('')
 const { patientVitals } = useWebSocket()
 const sortOrder = ref('asc') // ค่าเริ่มต้นเป็น A-Z
+const isAnalysisDialog = ref(false)
+
 const setSortOrder = (order: 'asc' | 'desc') => {
   sortOrder.value = order
 }
@@ -171,6 +181,24 @@ const setSortOrderName = (order: 'asc-name' | 'desc-name') => {
 }
 
 // ฟังก์ชันที่ใช้จัดเรียงชื่อผู้ป่วย
+
+async function analysePatientWithAI(patient: Patient) {
+  $q.loading.show({
+    message: 'กำลังวิเคราะห์ผู้ป่วย...',
+    spinnerColor: 'primary',
+    backgroundColor: 'white',
+    messageColor: 'black',
+  })
+
+  try {
+    await patientStore.analysePatient(patient)
+    isAnalysisDialog.value = true
+  } catch (err) {
+    console.error(err)
+  } finally {
+    $q.loading.hide()
+  }
+}
 
 onMounted(async () => {
   await patientStore.fetchAllPatients()

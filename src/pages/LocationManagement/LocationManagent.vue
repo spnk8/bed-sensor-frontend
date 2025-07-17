@@ -12,7 +12,6 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-
       <q-toolbar-title class="form-title">จัดการโลเคชั่น</q-toolbar-title>
 
       <div class="row items-center">
@@ -204,10 +203,10 @@ const filteredSites = computed(() => {
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 
-.bg-page {
+/* .bg-page {
   background: #f7f9fa;
   font-family: 'Sarabun', sans-serif;
-}
+} */
 
 .my-location-card {
   position: relative;

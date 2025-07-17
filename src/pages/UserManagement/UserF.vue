@@ -658,4 +658,8 @@ const userImageUrl = computed(() => {
   color: white;
   cursor: pointer;
 }
+
+.black-border {
+  border: 1px solid black;
+}
 </style>

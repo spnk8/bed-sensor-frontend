@@ -33,8 +33,6 @@ export const usePatientStore = defineStore('patientStore', () => {
         ...response.data,
         birthDate: response.data.birthDate ? new Date(response.data.birthDate) : null,
         admitDate: response.data.admitDate ? new Date(response.data.admitDate) : null,
-
-
       }
     } catch (err) {
       console.error('❌ Error fetching patient:', err)
@@ -205,7 +203,7 @@ export const usePatientStore = defineStore('patientStore', () => {
   async function analysePatient(patient: Patient) {
     try {
       const response = await axios.get(`${apiUrlAnalyseLLM}/${patient.patient_id}`)
-      analyseMessage.value = response.data as string
+      analyseMessage.value = (response.data.summary as string).trim().replace(/^"(.*)"$/, '$1')
       console.log('AI Analysis:', analyseMessage.value)
       return analyseMessage.value
     } catch (err) {
@@ -222,6 +220,7 @@ export const usePatientStore = defineStore('patientStore', () => {
     getStatusLabel,
     getPositionLabel,
     getSexLabel,
+    analyseMessage,
     patients,
     patientData,
     fetchAllPatients,

@@ -1,8 +1,5 @@
 <template>
-  <q-page
-    class="q-pa-md bg-white page-no-scroll"
-    style="overflow: hidden; font-family: 'Sarabun', sans-serif"
-  >
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <!-- Header -->
     <div class="row items-center q-mb-md">
       <div>
@@ -298,4 +295,8 @@ onMounted(async () => {
 .page-no-scroll {
   overflow: hidden;
 }
+/* .bg-page {
+  background: #f7f9fa;
+  font-family: 'Sarabun', sans-serif;
+} */
 </style>

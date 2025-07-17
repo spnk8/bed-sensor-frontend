@@ -1,21 +1,17 @@
 <template>
   <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
-      <div class="row items-center col-8">
-        <div>
-          <q-icon
-            v-for="size in ['md']"
-            :key="size"
-            :size="size"
-            name="info"
-            class="text-h5 q-mr-sm"
-            style="display: inline-block; vertical-align: middle"
-          />
-        </div>
-        <q-toolbar-title style="vertical-align: middle" class="form-title">
-          จัดการเซนเซอร์</q-toolbar-title
-        >
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
       </div>
+      <q-toolbar-title class="form-title"> จัดการเซนเซอร์</q-toolbar-title>
 
       <div class="rowcol-2">
         <q-input
@@ -69,6 +65,8 @@
         :columns="columns"
         row-key="id"
         virtual-scroll
+        separator="cell"
+        :table-style="{ minHeight: '700px' }"
         style="height: 770px"
         class="sensor-table"
         flat
@@ -91,20 +89,28 @@
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
             <q-btn
-              label="Setting"
-              color="grey"
-              size="sm"
+              round
+              dense
+              color="primary"
+              class="q-mr-xs"
               icon="build"
               @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
             <q-btn
-              color="grey"
-              size="sm"
+              round
+              dense
+              color="primary"
               icon="edit"
-              style="margin: 6px"
+              style="margin-right: 4px"
               @click="router.push({ name: 'SensorForm', query: { id: props.row.id } })"
             />
-            <q-btn color="grey" size="sm" icon="delete" @click="confirmDelete(props.row.id)" />
+            <q-btn
+              round
+              dense
+              color="negative"
+              icon="delete"
+              @click="confirmDelete(props.row.id)"
+            />
           </q-td>
         </template>
       </q-table>
@@ -309,34 +315,42 @@ const columns: QTableProps['columns'] = [
   border-radius: 2;
 }
 
+/* .bg-page {
+  background: #f7f9fa;
+  font-family: 'Sarabun', sans-serif;
+} */
+
 .form-title {
   font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 
-/* หัวตาราง */
 :deep(.sensor-table thead tr) {
-  background-color: #222d32; /* พื้นหลังดำ */
+  background-color: #222d32;
 }
 
 :deep(.sensor-table thead th) {
-  color: white; /* ตัวอักษรสีขาว */
+  color: white;
   font-size: 16px;
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
 }
 
-/* ลบเส้นขวาสุดของหัวตาราง */
-:deep(.sensor-table thead th:last-child) {
-  border-right: none;
+:deep(.sensor-table thead th:first-child),
+:deep(.sensor-table tbody td:first-child) {
+  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
 }
 
-/* แถวข้อมูล */
 :deep(.sensor-table tbody td) {
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #ccc;
 }
 
-/* ลบเส้นขวาสุดของข้อมูล */
-:deep(.sensor-table tbody td:last-child) {
-  border-right: none;
+:deep(.sensor-table .q-table__middle) {
+  min-height: 700px;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 48px;
+  border-bottom: 1px solid #ccc;
 }
 </style>
