@@ -103,6 +103,8 @@ export interface Sensor {
   desc: string
   sensorType_Id: number
   sensorStatus: string
+  patientId?: number | null
+  patient?: Patient | null
 }
 
 export interface SensorType {
@@ -159,6 +161,14 @@ export interface Notification {
   notificationType: number
   notificationInfo: string
   isActive: boolean
+  patientName?: string
+  sensorTypeName?: string
+  details?: string
+  createdAt?: string
+  notificationTitle?: string
+  patientbed_id?: number
+  patientroom_id?: number
+  userName?: string
 }
 
 export interface NotificationSetting {

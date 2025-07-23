@@ -1,5 +1,35 @@
 <template>
   <q-page class="q-pa-md">
+    <!-- แสดงข้อมูลเซนเซอร์และผู้ป่วย -->
+    <div class="row q-mb-md">
+      <q-card class="col-12 q-pa-md" flat bordered>
+        <div class="row items-center">
+          <div class="col-6">
+            <div class="text-h6 q-mb-sm">ข้อมูลเซนเซอร์</div>
+            <div class="text-subtitle1">
+              <strong>ชื่อเซนเซอร์:</strong> {{ profile?.sensor?.name || 'ไม่ระบุ' }}
+            </div>
+            <div class="text-subtitle1">
+              <strong>MAC Address:</strong> {{ profile?.sensor?.mac || 'ไม่ระบุ' }}
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="text-h6 q-mb-sm">ข้อมูลผู้ป่วย</div>
+            <div class="text-subtitle1">
+              <strong>รหัสผู้ป่วย:</strong> {{ profile?.sensor?.patientId || 'ยังไม่ได้กำหนด' }}
+            </div>
+            <div class="text-subtitle1" v-if="profile?.sensor?.patient">
+              <strong>ชื่อผู้ป่วย:</strong> {{ profile.sensor.patient.name }}
+            </div>
+            <div class="text-subtitle1" v-if="!profile?.sensor?.patient && profile?.sensor?.patientId">
+              <q-icon name="warning" color="orange" class="q-mr-xs" />
+              <span class="text-orange">ไม่พบข้อมูลผู้ป่วย</span>
+            </div>
+          </div>
+        </div>
+      </q-card>
+    </div>
+
     <div class="row q-gutter-md">
       <div
         v-for="(pose, index) in configList"
@@ -116,7 +146,8 @@ onMounted(async () => {
   if (profile.value!.config) {
     configList.value = profile.value!.config.poses
   }
-  console.log(profile.value?.config)
+
+  console.log('Sensor profile with patient info:', profile.value)
 })
 </script>
 

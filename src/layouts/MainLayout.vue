@@ -46,7 +46,7 @@
                     <div class="row justify-between">
                       <!-- ข้อความหลัก -->
                       <div>
-                        <q-item-label class="text-bold">{{ noti.notificationTitle }}</q-item-label>
+                        <q-item-label class="text-bold">{{ noti.notificationTitle }} {{ noti.notificationInfo }}</q-item-label>
                         <q-item-label caption>คุณ {{ noti.patientName }}</q-item-label>
                       </div>
                       <!-- ข้อความ "ห้อง 402/เตียง 3" อยู่ทางขวา -->
@@ -137,7 +137,7 @@ import EssentialLink, {
 } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/authStore/authStore'
-import { useNotification } from 'src/stores/notificationStore/notificationStore'
+import { useNotification, getNotificationTitle } from 'src/stores/notificationStore/notificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
@@ -167,6 +167,13 @@ async function fetchUserImageUrl() {
 }
 onMounted(async () => {
   await fetchUserImageUrl()
+  // ดึง notifications จาก backend เมื่อโหลดหน้า
+  await notificationStore.fetchNotifications()
+
+  // ตั้งเวลาดึงข้อมูล notifications ทุก 5 นาที (backup สำหรับกรณี real-time ขาด)
+  setInterval(() => {
+    void notificationStore.fetchNotifications()
+  }, 300000) // 5 นาที
 })
 
 function openNotiDetail(noti: Notification) {
@@ -238,11 +245,11 @@ watchEffect(() => {
       return {
         id: noti.id,
         notificationType: noti.notificationType,
-        notificationTitle: `${getNotificationTitle(noti.notificationType)}`,
+        notificationTitle: `${getNotificationTitle(noti.notificationType, noti.sensorTypeName)}`,
         notificationInfo: noti.notificationInfo,
-        patientName: patientDetails.name || 'ไม่ทราบชื่อ',
-        patientbed_id: Number(patientDetails.bed_id) || 0,
-        patientroom_id: Number(patientDetails.room_id) || 0,
+        patientName: noti.patientName || patientDetails.name || 'ไม่ทราบชื่อ',
+        patientbed_id: noti.patientbed_id || Number(patientDetails.bed_id) || 0,
+        patientroom_id: noti.patientroom_id || Number(patientDetails.room_id) || 0,
         userName: authStore.currentUser?.name || 'ไม่ทราบชื่อผู้แจ้งเตือน',
         isActive: noti.isActive,
       }
@@ -251,15 +258,37 @@ watchEffect(() => {
 
 async function confirmNoti(id: number) {
   console.log('[✅ ยืนยันจาก Dialog]', id)
-  await patientStore.fetchAllPatients()
-  notificationStore.removeNotification(id)
+
+  const result = await notificationStore.confirmNotification(id)
+
+  if (result.success) {
+    console.log('✅ ยืนยัน notification สำเร็จ')
+    // รีเฟรช patient data หลังจากยืนยัน
+    await patientStore.fetchAllPatients()
+  } else {
+    console.error('❌ ยืนยัน notification ไม่สำเร็จ:', result.message)
+  }
 }
 
 async function confirmAll() {
-  await patientStore.fetchAllPatients()
-  notifications.value.forEach((noti) => {
-    notificationStore.removeNotification(noti.id)
-  })
+  console.log('[✅ ยืนยันทั้งหมด]')
+
+  const activeNotifications = notifications.value.filter(noti => noti.isActive)
+  const notificationIds = activeNotifications.map(noti => noti.id)
+
+  if (notificationIds.length === 0) {
+    return
+  }
+
+  const result = await notificationStore.confirmNotificationsBulk(notificationIds)
+
+  if (result.success) {
+    console.log('✅ ยืนยันทั้งหมดสำเร็จ')
+    // รีเฟรช patient data หลังจากยืนยัน
+    await patientStore.fetchAllPatients()
+  } else {
+    console.error('❌ ยืนยันทั้งหมดไม่สำเร็จ:', result.message)
+  }
 }
 
 const activeNotificationsCount = computed(() => {
@@ -268,18 +297,6 @@ const activeNotificationsCount = computed(() => {
 
 
 
-function getNotificationTitle(notificationType: number): string {
-  switch (notificationType) {
-    case 1:
-      return 'Oxygen ต่ำ'
-    case 2:
-      return 'Heart Rate ผิดปกติ'
-    case 3:
-      return 'ท่านอนผิดปกติ'
-    default:
-      return 'แจ้งเตือน'
-  }
-}
 
 // ✅ ฟังก์ชันออกจากระบบ
 async function btnLogout() {

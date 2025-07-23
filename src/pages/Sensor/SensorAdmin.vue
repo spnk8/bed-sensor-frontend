@@ -203,14 +203,12 @@ import confirmDialog from 'src/components/dialog/ConfirmDialog.vue'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
-import { usePatientStore } from 'src/stores/patientStore/patientStore'
 
 const templateDialog = ref(false)
 const showDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
 const dialogStore = useDialogStore()
-const patientStore = usePatientStore()
 const template_name = ref('')
 const sensors = ref<Sensor[]>([])
 
@@ -220,7 +218,19 @@ const rows = computed(() => {
   if (!search.value) return sensors.value
   const keyword = search.value.toString().toLowerCase()
   return sensors.value.filter((row) => {
-    const rowString = Object.values(row).join(' ').toLowerCase()
+    // สร้าง searchable string จาก fields ที่เป็น primitive values
+    const searchableFields = [
+      row.id?.toString(),
+      row.name,
+      row.mac,
+      row.desc,
+      row.sensorStatus,
+      row.patientId?.toString(),
+      row.patient?.name,
+      row.patient?.patient_id?.toString(),
+    ].filter(Boolean) // กรองค่า null/undefined ออก
+
+    const rowString = searchableFields.join(' ').toLowerCase()
     return rowString.includes(keyword)
   })
 })
@@ -245,8 +255,9 @@ const reset = () => {
 onMounted(async () => {
   await sensorStore.getSensors()
   await sensorStore.getSensorType()
-  await patientStore.fetchAllPatients()
   sensors.value = sensorStore.sensors
+  console.log('Sensors data:', sensors.value)
+  console.log('First sensor:', sensors.value[0])
 })
 
 // columns Table
@@ -287,8 +298,12 @@ const columns: QTableProps['columns'] = [
     name: 'patientID',
     label: 'รหัสผู้ป่วย',
     field: (row) => {
-      const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
-      return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
+      if (row.patient) {
+        return `${row.patient.name} (ID: ${row.patient.patient_id})`
+      } else if (row.patientId) {
+        return `ID: ${row.patientId}`
+      }
+      return '-'
     },
     align: 'center',
     sortable: true,
