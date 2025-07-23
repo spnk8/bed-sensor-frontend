@@ -123,13 +123,13 @@
           </div>
 
           <!-- BPM Section -->
-          <div class="row border-top bpm-section">
-            <div class="col-6 q-pa-md row items-center justify-center">
+          <div class="row border-top bmp-section">
+            <div class="col-6 q-pa-md row items-center justify-center border-right" style="min-height: 80px;">
               <!-- <div class="text-bold">{{ patient.positionLabel }}</div> -->
               <q-btn
                 color="primary"
                 class="q-mb-md"
-                style="width: auto; height: auto; font-size: 18px"
+                style="width: auto; height: auto; font-size: 16px; padding: 8px 16px;"
                 @click="analysePatientWithAI(patient)"
               >
                 <template v-slot:default>
@@ -138,7 +138,7 @@
                 </template>
               </q-btn>
             </div>
-            <div class="col-6 q-pa-md border-left row items-center justify-center">
+            <div class="col-6 q-pa-md row items-center justify-center" style="min-height: 80px;">
               <div class="text-h4">{{ patient.heartRate }}</div>
               <q-icon name="favorite" color="red" size="md" class="q-ml-xs" />
               <span class="text-body1 q-ml-xs">bpm</span>
@@ -285,43 +285,49 @@ const confirmDelete = async (patient_id: number) => {
   align-items: stretch;
 }
 
-/* ป้องกัน BPM Section ไม่เท่ากัน */
-.bpm-section {
+/* ป้องกัน BMP Section ไม่เท่ากัน */
+.bmp-section {
   display: flex;
   align-items: stretch;
+  min-height: 80px;
 }
 
 /* เส้นแบ่งระหว่างไอคอนและข้อมูลออกซิเจน */
 .border-right {
-  border-right: 1px solid #333;
+  border-right: 1px solid #222d32;
+  box-sizing: border-box;
 }
 
-/* เส้นแบ่งระหว่างออกซิเจนและ bpm */
+/* เส้นแบ่งระหว่างออกซิเจนและ bmp */
 .border-top {
-  border-top: 1px solid #333;
+  border-top: 1px solid #222d32;
+  margin-top: 0;
 }
 
 /* เส้นแบ่งระหว่าง header กับ content */
 .border-bottom {
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid #222d32;
+  margin-bottom: 0;
 }
 
-/* เส้นข้างของ bpm */
+/* เส้นข้างของ bmp */
 .border-left {
-  border-left: 1px solid #333;
+  border-left: 1px solid #222d32;
+  box-sizing: border-box;
 }
 
-.bpm-section {
-  margin-top: -1px;
+.bmp-section {
+  margin-top: 0;
 }
 
 /* กล่องข้อมูล */
 .patient-container {
-  border: 1px solid #ddd;
+  border: 1px solid #222d32;
   border-radius: 8px;
   overflow: hidden;
   background: white;
   width: 100%;
+  box-sizing: border-box;
 }
 
 /* กล่องออกซิเจน */
