@@ -41,7 +41,6 @@ export const useSensorStore = defineStore('sensorStore', () => {
     try {
       await axios.delete(`${apiUrlSensor}/${id}`)
       console.log(`✅ Sensor ${id} deleted`)
-      await getSensors()
     } catch (err) {
       console.error(`Error deleting sensor ${id}:`, err)
     }
