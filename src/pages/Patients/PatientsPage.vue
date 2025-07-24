@@ -79,7 +79,26 @@
       </div>
     </div>
 
-    <div class="row q-col-gutter-md">
+    <!-- Loading State -->
+    <div v-if="patientStore.loading" class="text-center q-pa-lg">
+      <q-spinner-dots size="50px" color="primary" />
+      <div class="q-mt-md">กำลังโหลดข้อมูลผู้ป่วย...</div>
+    </div>
+
+    <!-- Error State -->
+    <div v-else-if="patientStore.error" class="text-center q-pa-lg">
+      <q-icon name="error" size="50px" color="negative" />
+      <div class="q-mt-md text-negative">{{ patientStore.error }}</div>
+    </div>
+
+    <!-- No Data State -->
+    <div v-else-if="!patientStore.hasPatients && !patientStore.loading" class="text-center q-pa-lg">
+      <q-icon name="people" size="50px" color="grey" />
+      <div class="q-mt-md">ไม่มีข้อมูลผู้ป่วย</div>
+    </div>
+
+    <!-- Patient List -->
+    <div v-else class="row q-col-gutter-md">
       <div v-for="(patient, index) in displayedPatients" :key="index" class="col-12 col-md-6">
         <div class="patient-container bordered black-border">
           <!-- Header -->
@@ -90,6 +109,7 @@
             <div class="col" style="font-size: 19px">
               เตียง {{ patient.bed_id }} - {{ patient.name }}
             </div>
+            
             <q-icon v-if="patient.statusLabel === 'Critical'" name="error" color="red" size="sm" />
             <q-space />
             <q-btn dense round flat icon="more_vert">
@@ -118,7 +138,9 @@
 
             <div class="col-6 flex flex-center column q-pa-md oxygen-container">
               <div class="oxygen-header">ออกซิเจนในเลือด</div>
-              <div class="oxygen-number">{{ patient.oxygen }}%</div>
+              <div class="oxygen-number">
+                {{ patientStore.getOxygenDisplay(patient.oxygen) }}{{ (patient.oxygen !== -1 && patient.oxygen !== null && patient.oxygen !== undefined) ? '%' : '' }}
+              </div>
             </div>
           </div>
 
@@ -139,9 +161,9 @@
               </q-btn>
             </div>
             <div class="col-6 q-pa-md row items-center justify-center" style="min-height: 80px;">
-              <div class="text-h4">{{ patient.heartRate }}</div>
-              <q-icon name="favorite" color="red" size="md" class="q-ml-xs" />
-              <span class="text-body1 q-ml-xs">bpm</span>
+              <div class="text-h4">{{ patientStore.getHeartRateDisplay(patient.heartRate) }}</div>
+              <q-icon v-if="patient.heartRate !== -1 && patient.heartRate !== null && patient.heartRate !== undefined" name="favorite" color="red" size="md" class="q-ml-xs" />
+              <span v-if="patient.heartRate !== -1 && patient.heartRate !== null && patient.heartRate !== undefined" class="text-body1 q-ml-xs">bpm</span>
             </div>
           </div>
         </div>
@@ -155,9 +177,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed, ref } from 'vue'
+import { onMounted, onActivated, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useWebSocket } from 'src/composables/useWebSocket'
 import AnalysisPatientDialog from 'src/components/dialog/AnalysisPatientDialog.vue'
@@ -167,6 +190,7 @@ import { useQuasar } from 'quasar'
 const $q = useQuasar()
 const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
+const authStore = useAuthStore()
 const router = useRouter()
 const search = ref('')
 const { patientVitals } = useWebSocket()
@@ -200,8 +224,44 @@ async function analysePatientWithAI(patient: Patient) {
   }
 }
 
+// ฟังก์ชันสำหรับโหลดข้อมูลผู้ป่วย
+const loadPatients = async (force = false) => {
+  // ตรวจสอบว่า user login หรือยัง
+  if (!authStore.isLogin) {
+    await router.replace('/')
+    return
+  }
+  
+  // ถ้าไม่ force และมีข้อมูลแล้ว ไม่ต้องโหลดใหม่
+  if (!force && patientStore.patients.length > 0) {
+    return
+  }
+  
+  try {
+    // Clear store เฉพาะเมื่อ force refresh
+    if (force) {
+      patientStore.resetStore()
+    }
+    await patientStore.fetchAllPatients(force)
+  } catch (err) {
+    console.error('Error loading patients:', err)
+  }
+}
+
+// ใช้ immediate loading เพื่อไม่ให้ผู้ใช้รอ
 onMounted(async () => {
-  await patientStore.fetchAllPatients()
+  // โหลดข้อมูลทันที ไม่ต้องเช็ค cache เพื่อให้เร็วขึ้น
+  await loadPatients(false)
+})
+
+onActivated(async () => {
+  // ถ้ามีข้อมูลแล้วไม่ต้องโหลดใหม่
+  if (patientStore.patients.length > 0) {
+    return
+  }
+  
+  // โหลดข้อมูลทันที
+  await loadPatients(false)
 })
 
 const filteredPatients = computed(() => {
@@ -233,22 +293,41 @@ const sortedPatients = computed(() => {
 
 const displayedPatients = computed(() => {
   return sortedPatients.value.map((patient) => {
-    const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id) ?? {
-      heartRate: patient.heartRate,
-      oxygen: patient.oxygen,
-      position: patient.position,
-      status: patient.status,
+    // ใช้ข้อมูลจาก database เป็นค่า default ก่อน
+    // แล้วค่อย override ด้วยข้อมูล real-time จาก WebSocket (ถ้ามี)
+    const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id)
+    
+    // ถ้า WebSocket ยังไม่เชื่อมต่อหรือไม่มีข้อมูล ใช้ข้อมูลจาก database
+    const finalVitals = {
+      heartRate: liveVitals?.heartRate ?? patient.heartRate,
+      oxygen: liveVitals?.oxygen ?? patient.oxygen,
+      position: liveVitals?.position ?? patient.position,
+      status: liveVitals?.status ?? patient.status,
     }
+
+    // แปลง status ให้เป็น type ที่ถูกต้อง (0 | 1)
+    const validStatus: 0 | 1 = (finalVitals.status === 0 || finalVitals.status === 1) 
+      ? finalVitals.status
+      : patient.status
+
+    // แปลง position ให้เป็น type ที่ถูกต้อง (1 | 2 | 3 | 4 | 5)
+    const validPosition: 1 | 2 | 3 | 4 | 5 = (finalVitals.position >= 1 && finalVitals.position <= 5) 
+      ? finalVitals.position as (1 | 2 | 3 | 4 | 5)
+      : patient.position
 
     const updatedPatient = {
       ...patient,
-      heartRate: liveVitals.heartRate,
-      oxygen: liveVitals.oxygen,
-      positionLabel: patientStore.getPositionLabel(liveVitals.position, liveVitals.status),
-      positionImage: patientStore.getImagePosition(liveVitals.position),
-      statusLabel: patientStore.getStatusLabel(liveVitals.status),
+      heartRate: finalVitals.heartRate,
+      oxygen: finalVitals.oxygen,
+      position: validPosition,
+      status: validStatus,
+      positionLabel: patientStore.getPositionLabel(finalVitals.position),
+      positionImage: patientStore.getImagePosition(finalVitals.position),
+      statusLabel: patientStore.getStatusLabel(finalVitals.status),
       sexLabel: patientStore.getSexLabel(patient.sex),
       age: patientStore.calculateAge(patient.birthDate),
+      // เพิ่ม indicator ว่าข้อมูลมาจากไหน (แต่ไม่แสดงใน UI)
+      isLiveData: !!liveVitals,
     }
     return updatedPatient
   })

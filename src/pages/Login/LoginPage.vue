@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import LoginFailedDialog from 'src/components/dialog/LoginFailedDialog.vue'
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -78,11 +78,15 @@ async function btnLogin() {
     try {
       const isLogin = await authStore.login(email.value, password.value)
       if (isLogin) {
+        // ให้เวลา auth state ตั้งค่าให้เสร็จ และ DOM อัพเดทก่อน
+        await nextTick()
+        await new Promise(resolve => setTimeout(resolve, 100))
+        
         if (authStore.currentUser?.role_id == 1) {
-          await router.replace('/patients-page')
+          await router.push('/patients-page')
         }
         if (authStore.currentUser?.role_id == 2) {
-          await router.replace('/sensorsmanagementadmin-page')
+          await router.push('/sensorsmanagementadmin-page')
         }
       } else {
         showDialog.value = true

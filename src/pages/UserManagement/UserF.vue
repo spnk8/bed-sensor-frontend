@@ -375,7 +375,7 @@ const UserFormData = ref<User | null>(null)
 onMounted(async () => {
   if (isEditMode.value) {
     UserId.value = Number(route.params.id)
-    await userStore.getUserById(UserId.value)
+    await userStore.fetchUserById(UserId.value)
     if (userStore.userData) {
       UserFormData.value = { ...userStore.userData }
       // 🔒 ไม่แสดงรหัสผ่านที่ถูก hash แล้ว - ให้เป็นค่าว่าง
@@ -395,7 +395,7 @@ onMounted(async () => {
       }
     }
   } else {
-    UserFormData.value = await userStore.getEmptyUser()
+    UserFormData.value = userStore.getEmptyUser()
     ProfileFormData.value = await profileStore.getEmptyprofile()
   }
 })

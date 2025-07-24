@@ -31,7 +31,7 @@
 
 <script setup lang="ts">
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-import { ref, defineEmits } from 'vue'
+import { ref } from 'vue'
 
 const emit = defineEmits(['close'])
 const isDialogVisible = ref(true)

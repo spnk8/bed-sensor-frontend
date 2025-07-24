@@ -7,12 +7,36 @@ export function useWebSocket() {
   const patientVitals = ref<
     { id: number; oxygen: number; heartRate: number; position: number; status: number }[]
   >([])
+  
+  // เพิ่ม state สำหรับตรวจสอบสถานะการเชื่อมต่อ
+  const isConnected = ref(false)
+  const isConnecting = ref(false)
 
   let socket: Socket | null = null
   const notificationStore = useNotification()
 
   onMounted(() => {
-    socket = io('http://localhost:3000')
+    isConnecting.value = true
+    
+    socket = io('http://localhost:3000', {
+      // เพิ่ม options เพื่อให้เชื่อมต่อเร็วขึ้น
+      transports: ['websocket', 'polling'],
+      timeout: 5000,
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionAttempts: 5
+    })
+
+    socket.on('connect', () => {
+      isConnected.value = true
+      isConnecting.value = false
+      console.log('🟢 WebSocket connected')
+    })
+
+    socket.on('disconnect', () => {
+      isConnected.value = false
+      console.log('🔴 WebSocket disconnected')
+    })
 
     socket.on('patientVitalsUpdate', (data) => {
       patientVitals.value = data
@@ -27,6 +51,11 @@ export function useWebSocket() {
       // ดึง notifications ใหม่จาก backend
       void notificationStore.fetchNotifications()
     })
+
+    // Request ข้อมูล vitals ทันทีหลังจากเชื่อมต่อ
+    socket.on('connect', () => {
+      socket?.emit('requestPatientVitals')
+    })
   })
 
   onUnmounted(() => {
@@ -35,5 +64,9 @@ export function useWebSocket() {
     }
   })
 
-  return { patientVitals }
+  return { 
+    patientVitals,
+    isConnected,
+    isConnecting
+  }
 }

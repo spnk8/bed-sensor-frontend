@@ -196,6 +196,7 @@ onMounted(async () => {
   await fetchUserImageUrl()
   // ดึง notifications จาก backend เมื่อโหลดหน้า
   await notificationStore.fetchNotifications()
+  // ไม่ต้องดึงข้อมูลผู้ป่วยที่นี่ ให้แต่ละหน้าดึงเอง
 
   // ตั้งเวลาดึงข้อมูล notifications ทุก 5 นาที (backup สำหรับกรณี real-time ขาด)
   setInterval(() => {
@@ -293,9 +294,9 @@ watchEffect(() => {
         notificationType: noti.notificationType,
         notificationTitle: `${getNotificationTitle(noti.notificationType, noti.sensorTypeName)}`,
         notificationInfo: noti.notificationInfo,
-        patientName: noti.patientName || patientDetails.name || 'ไม่ทราบชื่อ',
-        patientbed_id: noti.patientbed_id || Number(patientDetails.bed_id) || 0,
-        patientroom_id: noti.patientroom_id || Number(patientDetails.room_id) || 0,
+        patientName: noti.patientName || patientDetails?.name || 'ไม่ทราบชื่อ',
+        patientbed_id: noti.patientbed_id || Number(patientDetails?.bed_id) || 0,
+        patientroom_id: noti.patientroom_id || Number(patientDetails?.room_id) || 0,
         userName: authStore.currentUser?.name || 'ไม่ทราบชื่อผู้แจ้งเตือน',
         isActive: noti.isActive,
         createdAt: noti.createdAt,  // ✅ เพิ่ม createdAt mapping

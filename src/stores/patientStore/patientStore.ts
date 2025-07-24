@@ -1,240 +1,370 @@
-import { defineStore, acceptHMRUpdate } from 'pinia'
-import { useNotification } from 'src/stores/notificationStore/notificationStore'
-import { type Patient } from 'src/models'
-import { ref } from 'vue'
 import axios from 'axios'
+import { defineStore, acceptHMRUpdate } from 'pinia'
+import { ref, computed } from 'vue'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
+import { type Patient } from 'src/models'
 import { useAuthStore } from '../authStore/authStore'
 
-const notificationStore = useNotification()
-
-export const usePatientStore = defineStore('patientStore', () => {
-  const patients = ref<Patient[]>([]) // read all
-  const patientData = ref<Patient | null>(null) // read one
-  const apiUrl = 'http://localhost:3000/patient' // URL Backend
-  const apiUrlAnalyseLLM = 'http://localhost:3000/llm-patient/summary'
-  const authStore = useAuthStore()
+export const usePatientStore = defineStore('patient', () => {
+  // ========================================
+  // STATE
+  // ========================================
+  const patients = ref<Patient[]>([])
+  const currentPatient = ref<Patient | null>(null)
+  const loading = ref(false)
+  const error = ref<string | null>(null)
   const analyseMessage = ref<string>('')
-  //Read All
-  async function fetchAllPatients() {
+
+  // ========================================
+  // DEPENDENCIES
+  // ========================================
+  const authStore = useAuthStore()
+
+  // ========================================
+  // API CONFIGURATION
+  // ========================================
+  const apiUrl = buildApiUrl(API_ENDPOINTS.PATIENTS)
+  const apiUrlAnalyseLLM = buildApiUrl('/llm-patient/summary')
+
+  // ========================================
+  // COMPUTED
+  // ========================================
+  const patientCount = computed(() => patients.value.length)
+  const hasPatients = computed(() => patients.value.length > 0)
+  const activePatientsCount = computed(() => patients.value.filter((p) => p.status === 1).length)
+
+  // ========================================
+  // ACTIONS - CRUD Operations
+  // ========================================
+
+  // CREATE
+  async function createPatient(newPatient: Partial<Patient>): Promise<Patient | null> {
     try {
-      const response = await axios.get<Patient[]>(apiUrl)
-      patients.value = response.data
-    } catch (err) {
-      console.error('❌ Error fetching all patients:', err)
+      loading.value = true
+      error.value = null
+
+      const response = await axios.post<Patient>(apiUrl, newPatient)
+      patients.value.push(response.data)
+
+      return response.data
+    } catch {
+      error.value = 'Failed to create patient'
+      return null
+    } finally {
+      loading.value = false
     }
   }
 
-  // Read One
-  async function fetchPatientById(patient_id: number) {
+  // READ - Fetch All
+  async function fetchAllPatients(forceRefresh = false): Promise<void> {
     try {
-      console.log(patient_id)
-      const response = await axios.get<Patient>(`${apiUrl}/${patient_id}`)
-      patientData.value = {
+      // ถ้าไม่ได้ force refresh และมีข้อมูลแล้ว ข้ามการโหลด
+      if (!forceRefresh && patients.value.length > 0 && !loading.value) {
+        return
+      }
+      
+      loading.value = true
+      error.value = null
+      
+      // เพิ่ม timestamp เพื่อ bypass cache เฉพาะตอน force refresh
+      const timestamp = forceRefresh ? `?t=${Date.now()}` : ''
+      const url = `${apiUrl}${timestamp}`
+      
+      const response = await axios.get<Patient[]>(url)
+      patients.value = response.data
+      
+    } catch (err) {
+      console.error('Failed to fetch patients:', err)
+      error.value = 'Failed to fetch patients'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // READ - Fetch By ID
+  async function fetchPatientById(patientId: number): Promise<Patient | null> {
+    try {
+      loading.value = true
+      error.value = null
+
+      const response = await axios.get<Patient>(`${apiUrl}/${patientId}`)
+
+      // Handle date parsing
+      const patientData = {
         ...response.data,
         birthDate: response.data.birthDate ? new Date(response.data.birthDate) : null,
         admitDate: response.data.admitDate ? new Date(response.data.admitDate) : null,
       }
-    } catch (err) {
-      console.error('❌ Error fetching patient:', err)
+
+      currentPatient.value = patientData
+      return patientData
+    } catch {
+      error.value = 'Failed to fetch patient'
+      return null
+    } finally {
+      loading.value = false
     }
   }
 
-  // Create
-  async function createPatient(newPatient: Patient) {
+  // UPDATE
+  async function updatePatient(id: number, updates: Partial<Patient>): Promise<boolean> {
     try {
-      const response = await axios.post<Patient>(apiUrl, newPatient)
-      patients.value.push(response.data)
-      return response.data
-    } catch (err) {
-      console.error('❌ Error creating patient:', err)
-    }
-  }
+      loading.value = true
+      error.value = null
 
-  // Update
-  async function updatePatient(id: number, updatedFields: Partial<Patient>) {
-    try {
-      const payload = { ...updatedFields }
+      const response = await axios.put<Patient>(`${apiUrl}/${id}`, updates)
 
-      const response = await axios.patch(`${apiUrl}/${id}`, payload)
-
-      const index = patients.value.findIndex((p) => p.patient_id === id)
-      if (index === -1) {
-        console.warn(`⚠️ ไม่พบผู้ป่วยที่มี ID ${id}`)
-        return
-      }
-      if (!patients.value[index]) {
-        console.warn(`⚠️ patients.value[${index}] เป็น undefined!`)
-        return
+      // Update in local state
+      const index = patients.value.findIndex((patient) => patient.patient_id === id)
+      if (index !== -1) {
+        patients.value[index] = response.data
       }
 
-      Object.assign(patients.value[index], payload)
-      return response.data
-    } catch (err) {
-      console.error('❌ Error updating patient:', err)
+      return true
+    } catch {
+      error.value = 'Failed to update patient'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
-  // Delete
-  async function deletePatient(id: number) {
+  // DELETE
+  async function deletePatient(id: number): Promise<boolean> {
     try {
+      loading.value = true
+      error.value = null
+
       await axios.delete(`${apiUrl}/${id}`)
-      patientData.value = null
-      patients.value = patients.value.filter((p) => p.patient_id !== id)
-      notificationStore.removeNotificationsByPatientId(id)
-    } catch (err) {
-      console.error('❌ Error deleting patient:', err)
+
+      // Remove from local state
+      patients.value = patients.value.filter((patient) => patient.patient_id !== id)
+
+      return true
+    } catch {
+      error.value = 'Failed to delete patient'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
-  // getLastID
-  async function getLastPatientId(): Promise<number> {
+  // ========================================
+  // SPECIAL ACTIONS
+  // ========================================
+
+  // LLM Analysis
+  async function analyzePatient(patientId: number): Promise<boolean> {
     try {
-      await fetchAllPatients() // ✅ ดึงข้อมูลใหม่ก่อน เพื่อให้ได้ ID ล่าสุด
-      if (patients.value.length === 0) return 1 // ถ้าไม่มีผู้ป่วย ให้เริ่มจาก 1
+      loading.value = true
+      error.value = null
 
-      const lastPatient = patients.value.reduce(
-        (max, p) => (p.patient_id > max ? p.patient_id : max),
-        0,
-      )
-      return lastPatient + 1 // ✅ +1 จาก ID สูงสุดที่มีในระบบ
-    } catch (error) {
-      console.error('❌ ไม่สามารถดึง ID ล่าสุดได้:', error)
-      return 1 // ถ้าเกิดข้อผิดพลาดให้เริ่มที่ 1
+      const response = await axios.post(`${apiUrlAnalyseLLM}`, {
+        patient_id: patientId,
+        user_id: authStore.currentUser?.id || 0,
+      })
+
+      analyseMessage.value = response.data.message || ''
+      return true
+    } catch {
+      error.value = 'Failed to analyze patient'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
-  // createEmptyPatient
-  async function getEmptyPatient(): Promise<Patient> {
-    const newId = await getLastPatientId()
+  // ========================================
+  // UTILITY FUNCTIONS
+  // ========================================
+  function getPatientById(id: number): Patient | undefined {
+    return patients.value.find((patient) => patient.patient_id === id)
+  }
+
+  function getPatientName(id: number): string {
+    const patient = getPatientById(id)
+    return patient?.name || 'Unknown Patient'
+  }
+
+  // Additional utility functions
+  function getPatientDetails(id: number): Patient | undefined {
+    return getPatientById(id)
+  }
+
+  function getEmptyPatient(): Patient {
     return {
-      patient_id: newId,
+      patient_id: 0,
       bed_id: null,
       room_id: null,
-      floor_id: null, //
+      floor_id: null,
       name: '',
-      create_user_id: authStore.currentUser?.id ?? null, //
-      update_user_id: authStore.currentUser?.id ?? null, //
-      sensors_id: null, //
-      birthDate: new Date(),
-      admitDate: new Date(),
+      birthDate: null,
+      admitDate: null,
       status: 0,
+      sex: null,
       telFam: '',
       image: '',
-      position: Math.floor(Math.random() * 5 + 1) as 1 | 2 | 3 | 4 | 5,
-      sex: null,
+      position: 1,
       remark: null,
-      oxygen: Math.floor(Math.random() * (100 - 80 + 1)) + 80, //สุ่ม
-      heartRate: Math.floor(Math.random() * (120 - 60 + 1)) + 60, //สุ่ม
+      oxygen: 0,
+      heartRate: 0,
+      create_user_id: null,
+      update_user_id: null,
+      sensors_id: null,
     }
   }
-  // calculateAge
-  function calculateAge(birthDate: Date | string | null): number {
-    if (!birthDate) return 0
-    const birth = new Date(birthDate)
-    if (isNaN(birth.getTime())) return 0
-    const today = new Date()
-    let age = today.getFullYear() - birth.getFullYear()
 
-    if (
-      today.getMonth() < birth.getMonth() ||
-      (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())
-    ) {
+  function getPositionLabel(position: number): string {
+    // Add your position logic here
+    switch (position) {
+      case -1:
+        return 'ขาดการเชื่อมต่อ'
+      case 0:
+        return 'ขาดการเชื่อมต่อ'
+      case 1:
+        return 'ไม่อยู่เตียง'
+      case 2:
+        return 'นั่ง'
+      case 3:
+        return 'นอนซ้าย'
+      case 4:
+        return 'นอนกลาง'
+      case 5:
+        return 'นอนขวา'
+      default:
+        return 'ขาดการเชื่อมต่อ'
+    }
+  }
+
+  function getImagePosition(position: number): string {
+    // Return appropriate image path based on position
+    switch (position) {
+      case -1:
+        return '/bedicon/alert.png'
+      case 0:
+        return '/bedicon/alert.png'
+      case 1:
+        return '/bedicon/outofbed.png'
+      case 2:
+        return '/bedicon/sit.png'
+      case 3:
+        return '/bedicon/left.png'
+      case 4:
+        return '/bedicon/center.png'
+      case 5:
+        return '/bedicon/right.png'
+      default:
+        return '/bedicon/alert.png'
+    }
+  }
+
+  function getStatusLabel(status: number): string {
+    return status === 1 ? 'ปกติ' : 'ผิดปกติ'
+  }
+
+  function getSexLabel(sex: string | null): string {
+    if (!sex) return 'ไม่ระบุ'
+    return sex === 'M' ? 'ชาย' : sex === 'F' ? 'หญิง' : 'ไม่ระบุ'
+  }
+
+  function getHeartRateDisplay(heartRate: number | undefined | null): string {
+    if (heartRate === null || heartRate === undefined || heartRate === -1) {
+      return 'N/A'
+    }
+    return heartRate.toString()
+  }
+
+  function getOxygenDisplay(oxygen: number | undefined | null): string {
+    if (oxygen === null || oxygen === undefined || oxygen === -1) {
+      return 'N/A'
+    }
+    return oxygen.toString()
+  }
+
+  function calculateAge(birthDate: Date | null): number {
+    if (!birthDate) return 0
+    const today = new Date()
+    const birth = new Date(birthDate)
+    let age = today.getFullYear() - birth.getFullYear()
+    const monthDiff = today.getMonth() - birth.getMonth()
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
       age--
     }
     return age
   }
 
-  //  แปลงเพศ
-  function getSexLabel(sex: 'M' | 'F' | null): string {
-    if (sex === 'M') return 'ชาย'
-    if (sex === 'F') return 'หญิง'
-    return 'ไม่ระบุ' //
+  async function analysePatient(patient: Patient): Promise<void> {
+    // Alias for analyzePatient for backward compatibility
+    await analyzePatient(patient.patient_id)
   }
 
-  //  แปลงระดับอาการ
-  function getPositionLabel(position: number, status: number): string {
-    if (status == 1) return 'ต้องการความช่วยเหลือ'
-
-    const positions: Record<number, string> = {
-      1: 'ไม่อยู่บนเตียง',
-      2: 'นั่งอยู่บนเตียง',
-      3: 'นอนกลาง',
-      4: 'นอนตะแคงซ้าย',
-      5: 'นอนตะแคงขวา',
-    }
-
-    return positions[position] || 'ไม่ทราบสถานะ'
+  function clearError(): void {
+    error.value = null
   }
 
-  // แปลงสถานะ
-  function getStatusLabel(status: number): string {
-    return status === 0 ? 'Normal' : 'Critical'
+  function resetStore(): void {
+    patients.value = []
+    currentPatient.value = null
+    loading.value = false
+    error.value = null
+    analyseMessage.value = ''
   }
 
-  // แปลงรูปอาการ
-  function getImagePosition(position: number): string {
-    const positionImages: Record<number, string> = {
-      1: '/bedicon/outofbed.png',
-      2: '/bedicon/sit.png',
-      3: '/bedicon/center.png',
-      4: '/bedicon/left.png',
-      5: '/bedicon/right.png',
-    }
-    return positionImages[position] || '/bedicon/outofbed.png'
+  function forceResetLoading(): void {
+    loading.value = false
+    error.value = null
   }
 
-  function getPatientDetails(id: number) {
-    const patient = patients.value.find((p) => p.patient_id === id)
-    if (patient) {
-      return {
-        name: patient.name,
-        bed_id: patient.bed_id,
-        room_id: patient.room_id,
-      }
-    }
-    return {
-      name: 'ไม่ทราบชื่อ',
-      bed_id: null,
-      room_id: null,
-    }
-  }
+  // ========================================
+  // BACKWARD COMPATIBILITY (Legacy methods)
+  // ========================================
+  const patientData = currentPatient // alias for backward compatibility
 
-  // AI
-  async function analysePatient(patient: Patient) {
-    try {
-      const response = await axios.get(`${apiUrlAnalyseLLM}/${patient.patient_id}`)
-      analyseMessage.value = (response.data.summary as string).trim().replace(/^"(.*)"$/, '$1')
-      console.log('AI Analysis:', analyseMessage.value)
-      return analyseMessage.value
-    } catch (err) {
-      console.error('Error analysing patient:', err)
-      analyseMessage.value = 'ไม่สามารถวิเคราะห์ผู้ป่วยได้'
-      console.log('AI Analysis:', analyseMessage.value)
-      return analyseMessage.value
-    }
-  }
-
+  // ========================================
+  // RETURN (PUBLIC API)
+  // ========================================
   return {
-    analysePatient,
-    getImagePosition,
-    getStatusLabel,
-    getPositionLabel,
-    getSexLabel,
-    analyseMessage,
+    // State
     patients,
-    patientData,
+    currentPatient,
+    patientData, // alias for backward compatibility
+    loading,
+    error,
+    analyseMessage,
+
+    // Computed
+    patientCount,
+    hasPatients,
+    activePatientsCount,
+
+    // Actions
+    createPatient,
     fetchAllPatients,
     fetchPatientById,
-    createPatient,
     updatePatient,
     deletePatient,
-    calculateAge,
-    getEmptyPatient,
-    getLastPatientId,
+    analyzePatient,
+
+    // Utils
+    getPatientById,
+    getPatientName,
     getPatientDetails,
+    getEmptyPatient,
+    getPositionLabel,
+    getImagePosition,
+    getStatusLabel,
+    getSexLabel,
+    getHeartRateDisplay,
+    getOxygenDisplay,
+    calculateAge,
+    analysePatient,
+    clearError,
+    resetStore,
+    forceResetLoading,
   }
 })
 
+// HMR Support
 if (import.meta.hot) {
   import.meta.hot.accept(acceptHMRUpdate(usePatientStore, import.meta.hot))
 }

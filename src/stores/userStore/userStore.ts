@@ -1,140 +1,238 @@
 import axios from 'axios'
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import { type User } from 'src/models'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
+import { type User } from 'src/models'
 
 export const useUserStore = defineStore('user', () => {
+  // ========================================
+  // STATE
+  // ========================================
   const users = ref<User[]>([])
-  const userData = ref<User | null>(null)
+  const currentUser = ref<User | null>(null)
+  const loading = ref(false)
+  const error = ref<string | null>(null)
 
+  // ========================================
+  // API CONFIGURATION
+  // ========================================
   const apiUrl = buildApiUrl(API_ENDPOINTS.AUTH)
   const apiUrlUsers = buildApiUrl(API_ENDPOINTS.USERS)
+
+  // ========================================
+  // COMPUTED
+  // ========================================
+  const userCount = computed(() => users.value.length)
+  const hasUsers = computed(() => users.value.length > 0)
+
+  // ========================================
+  // ACTIONS - AUTH
+  // ========================================
   async function getUserAuth(username: string, password: string) {
     try {
+      loading.value = true
+      error.value = null
+      
       return await axios.post(`${apiUrl}/login`, { username, password })
-    } catch (err) {
-      console.error('Login failed:', err)
+    } catch {
+      error.value = 'Login failed'
       return false
+    } finally {
+      loading.value = false
     }
   }
 
-  async function fetchAllUsers() {
+  // ========================================
+  // ACTIONS - CRUD Operations
+  // ========================================
+  
+  // CREATE
+  async function createUser(newUser: Partial<User>): Promise<User | null> {
     try {
-      const response = await axios.get<User[]>(`${apiUrlUsers}`)
-      console.log('Fetched re:', response.data)
-      users.value = response.data
-    } catch (err) {
-      console.error('Error fetching all users:', err)
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.post<User>(apiUrlUsers, newUser)
+      users.value.push(response.data)
+      
+      return response.data
+    } catch {
+      error.value = 'Failed to create user'
+      return null
+    } finally {
+      loading.value = false
     }
+  }
+
+  // READ - Fetch All
+  async function fetchAllUsers(): Promise<User[]> {
+    try {
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.get<User[]>(apiUrlUsers)
+      users.value = response.data
+      return response.data
+      
+    } catch {
+      error.value = 'Failed to fetch users'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // READ - Fetch By ID
+  async function fetchUserById(userId: number): Promise<User | null> {
+    try {
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.get<User>(`${apiUrlUsers}/${userId}`)
+      currentUser.value = response.data
+      
+      return response.data
+    } catch {
+      error.value = 'Failed to fetch user'
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // UPDATE
+  async function updateUser(id: number, updates: Partial<User>): Promise<boolean> {
+    try {
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.put<User>(`${apiUrlUsers}/${id}`, updates)
+      
+      // Update in local state
+      const index = users.value.findIndex(user => user.id === id)
+      if (index !== -1) {
+        users.value[index] = response.data
+      }
+      
+      return true
+    } catch {
+      error.value = 'Failed to update user'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // DELETE
+  async function deleteUser(id: number): Promise<boolean> {
+    try {
+      loading.value = true
+      error.value = null
+      
+      await axios.delete(`${apiUrlUsers}/${id}`)
+      
+      // Remove from local state
+      users.value = users.value.filter(user => user.id !== id)
+      
+      return true
+    } catch {
+      error.value = 'Failed to delete user'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // ========================================
+  // UTILITY FUNCTIONS
+  // ========================================
+  function getUserByIdSync(id: number): User | undefined {
+    return users.value.find(user => user.id === id)
   }
 
   function getUserName(userId: number): string {
-    const user = users.value.find((u) => u.id === userId)
-    return user ? user.name : 'ไม่ทราบชื่อ'
+    const user = getUserByIdSync(userId)
+    return user?.name || 'ไม่ทราบชื่อ'
   }
 
-  async function getUsers() {
-    await fetchAllUsers()
-    console.log('Fetched users:', users.value[1]?.build_id)
-    return users.value
-  }
-  async function getUserById(userId: number) {
-    try {
-      console.log('a'+userId)
-      const response = await axios.get<User>(`${apiUrlUsers}/${userId}`)
-      userData.value = {
-        ...response.data,
-      }
-    } catch (err) {
-      console.error('❌ Error fetching patient:', err)
-    }
-  }
-
-async function getEmptyUser(): Promise<User> {
-    const newId = await getLastUserId()
+  // Additional methods for compatibility
+  function getEmptyUser(): User {
     return {
-      id: newId,
+      id: 0,
       role_id: null,
-  name: '',
-  user_password: '',
-    sites_id: null,
-  user_name: '',
-  last_name: '',
-  build_id: null,
-  status: 1,
-  roles_code: '',
-  floor_id: null,
-
-      profile_id: 1,
+      name: '',
+      user_password: '',
+      sites_id: null,
+      user_name: '',
+      last_name: '',
+      build_id: null,
+      status: 1,
+      roles_code: '',
+      floor_id: null,
+      profile_id: 0
     }
   }
 
-    async function getLastUserId(): Promise<number> {
-    try {
-      await fetchAllUsers() // ✅ ดึงข้อมูลใหม่ก่อน เพื่อให้ได้ ID ล่าสุด
-      if (users.value.length === 0) return 1 // ถ้าไม่มีผู้ป่วย ให้เริ่มจาก 1
-
-      const lastPatient = users.value.reduce(
-        (max, p) => (p.id > max ? p.id : max),
-        0,
-      )
-      return lastPatient + 1 // ✅ +1 จาก ID สูงสุดที่มีในระบบ
-    } catch (error) {
-      console.error('❌ ไม่สามารถดึง ID ล่าสุดได้:', error)
-      return 1 // ถ้าเกิดข้อผิดพลาดให้เริ่มที่ 1
-    }
-
-  }
-  async function updateUser(id: number, updatedFields: Partial<User>) {
-    try {
-      const payload = { ...updatedFields}
-
-      const response = await axios.patch(`${apiUrlUsers}/${id}`, payload)
-
-      const index = users.value.findIndex((u) => u.id === id)
-      if (index === -1) {
-        console.warn(`⚠️ ไม่พบผู้ใช้ที่มี ID ${id}`)
-        return
-      }
-      if (!users.value[index]) {
-        console.warn(`⚠️ patients.value[${index}] เป็น undefined!`)
-        return
-      }
-
-      Object.assign(users.value[index], payload)
-      return response.data
-    } catch (err) {
-      console.error('❌ Error updating patient:', err)
-    }
+  async function getUsers(): Promise<User[]> {
+    return fetchAllUsers()
   }
 
-  async function createUser(newUser: User) {
-    try {
-
-      const response = await axios.post<User>(apiUrlUsers, newUser)
-      users.value.push(response.data)
-      return response.data
-    } catch (err) {
-      console.error('❌ Error creating patient:', err)
-    }
-  }
-    async function deleteUser(id: number) {
-    try {
-      await axios.delete(`${apiUrlUsers}/${id}`)
-      userData.value = null
-      users.value = users.value.filter((u) => u.id !== id)
-    } catch (err) {
-      console.error('❌ Error deleting patient:', err)
-    }
+  function clearError(): void {
+    error.value = null
   }
 
+  function resetStore(): void {
+    users.value = []
+    currentUser.value = null
+    loading.value = false
+    error.value = null
+  }
 
+  // ========================================
+  // BACKWARD COMPATIBILITY (Legacy methods)
+  // ========================================
+  const getUserById = fetchUserById
 
-  return { users, getUserAuth, fetchAllUsers, getUserName,getUsers,getUserById,
-    userData,getEmptyUser, getLastUserId, updateUser, createUser,deleteUser }
+  // ========================================
+  // RETURN (PUBLIC API)
+  // ========================================
+  return {
+    // State
+    users,
+    currentUser,
+    userData: currentUser, // alias for backward compatibility
+    loading,
+    error,
+    
+    // Computed
+    userCount,
+    hasUsers,
+    
+    // Auth
+    getUserAuth,
+    
+    // Actions
+    createUser,
+    fetchAllUsers,
+    fetchUserById,
+    updateUser,
+    deleteUser,
+    
+    // Utils
+    getUserByIdSync,
+    getUserName,
+    getEmptyUser,
+    clearError,
+    resetStore,
+
+    // Legacy compatibility
+    getUsers,
+    getUserById, // legacy alias for fetchUserById
+  }
 })
 
+// HMR Support
+// HMR Support
 if (import.meta.hot) {
   import.meta.hot.accept(acceptHMRUpdate(useUserStore, import.meta.hot))
 }

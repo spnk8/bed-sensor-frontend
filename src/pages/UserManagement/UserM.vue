@@ -196,7 +196,7 @@ const confirmDelete = async (user_id: number) => {
   )
 
   if (isConfirmed) {
-    await userStore.getUserById(user_id)
+    await userStore.fetchUserById(user_id)
     await profileStore.deleteprofile(userStore.userData?.profile_id || 0)
     await userStore.deleteUser(user_id)
     users.value = await userStore.getUsers()

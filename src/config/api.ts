@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
   
   // Notifications
   NOTIFICATIONS: '/notification',
+  HISTORY_NOTIFICATIONS: '/history-notification',
   
   // Sensors
   SENSORS: '/sensors',
@@ -27,9 +28,21 @@ export const API_ENDPOINTS = {
   // Sites & Buildings
   SITES: '/sites',
   BUILDINGS: '/buildings',
+  FLOORS: '/floors',
+  
+  // Patients & Profiles
+  PATIENTS: '/patient',
+  PROFILES: '/profiles',
+  
+  // Roles & Permissions
+  ROLES: '/roles',
   
   // Files & Uploads
   UPLOADS: '/uploads',
+  
+  // Location Management
+  PROVINCES: '/provinces',
+  LOCATION: '/location',
 }
 
 // Helper function to build full URL

@@ -123,7 +123,7 @@ const route = useRoute()
 const router = useRouter()
 const sensorStore = useSensorStore()
 const configList = ref<SensorPose[]>([])
-const profile = ref<SensorProfile>()
+const profile = ref<SensorProfile | null>(null)
 
 const submitForm = () => {
   if (profile.value?.id != null) {

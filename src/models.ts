@@ -176,3 +176,11 @@ export interface NotificationSetting {
   oxygen: { minValue: number; maxValue: number; duration: number }
   position: { allowedValues: number[]; duration: number }
 }
+
+export interface SensorStatus {
+  id: number
+  sensor_id: number
+  status: string
+  timestamp: Date
+  data: Record<string, unknown>
+}
