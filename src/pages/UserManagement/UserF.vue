@@ -381,7 +381,6 @@ onMounted(async () => {
       // 🔒 ไม่แสดงรหัสผ่านที่ถูก hash แล้ว - ให้เป็นค่าว่าง
       UserFormData.value.user_password = ''
       await profileStore.getProfileById(UserFormData.value.profile_id)
-      console.log('UserFormData.value vuaaild', UserFormData.value.build_id)
       ProfileFormData.value = profileStore.profileData
       uploadedImage.value = ''
       // 👉 Fetch buildings for the selected site in edit mode

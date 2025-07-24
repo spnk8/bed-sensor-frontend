@@ -2,13 +2,14 @@ import axios from 'axios'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { type User } from 'src/models'
 import { ref } from 'vue'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export const useUserStore = defineStore('user', () => {
   const users = ref<User[]>([])
   const userData = ref<User | null>(null)
 
-  const apiUrl = 'http://localhost:3000/auth'
-  const apiUrlUsers = 'http://localhost:3000/users'
+  const apiUrl = buildApiUrl(API_ENDPOINTS.AUTH)
+  const apiUrlUsers = buildApiUrl(API_ENDPOINTS.USERS)
   async function getUserAuth(username: string, password: string) {
     try {
       return await axios.post(`${apiUrl}/login`, { username, password })

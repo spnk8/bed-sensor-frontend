@@ -186,7 +186,6 @@ const userStore = useUserStore()
 const dialogStore = useDialogStore()
 const profileStore = useProfileStore()
 const goToUserForm = () => router.push('/user-form')
-// ข้อมูล Mock Frontend
 const users = ref<User[]>([])
 const editData = (user_id: number) => router.push(`/user-form/${user_id}`)
 

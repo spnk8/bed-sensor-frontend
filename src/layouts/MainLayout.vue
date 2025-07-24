@@ -3,13 +3,9 @@
     <q-header elevated style="background-color: #00aed6; z-index: 3000;">
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
-        <q-toolbar-title class="text-left"> Health Mate </q-toolbar-title>
+        <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
         
         <q-space />
-
-        <q-menu anchor="bottom right" self="top right">
-          <!-- <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" /> -->
-        </q-menu>
 
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
           <q-badge v-if="activeNotificationsCount > 0" color="red" floating>{{
@@ -194,7 +190,6 @@ const userImageUrl = ref<string | undefined>(undefined)
 // In your main layout or App.vue setup
 async function fetchUserImageUrl() {
   await profileStore.getCurrentProfileById(authStore.currentUser?.profile_id || 0)
-  console.log('[✅ userImageUrl]', profileStore.currentProfile)
   userImageUrl.value = profileStore.currentProfile?.photo || undefined
 }
 onMounted(async () => {
@@ -309,16 +304,13 @@ watchEffect(() => {
 })
 
 async function confirmNoti(id: number) {
-  console.log('[✅ ยืนยันจาก Dialog]', id)
-
   const result = await notificationStore.confirmNotification(id)
 
   if (result.success) {
-    console.log('✅ ยืนยัน notification สำเร็จ')
     // รีเฟรช patient data หลังจากยืนยัน
     await patientStore.fetchAllPatients()
   } else {
-    console.error('❌ ยืนยัน notification ไม่สำเร็จ:', result.message)
+    // Handle error silently or with proper error handling
   }
 }
 

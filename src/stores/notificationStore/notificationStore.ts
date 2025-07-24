@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import type { Notification } from 'src/models'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 const getNotificationTitle = (notificationType: number, sensorTypeName?: string): string => {
   // ใช้ชื่อ sensor type จาก backend message โดยตรง
@@ -21,7 +22,7 @@ const getNotificationTitle = (notificationType: number, sensorTypeName?: string)
 export const useNotification = defineStore('notificationStore', () => {
   const notifications = ref<Notification[]>([])
   const authStore = useAuthStore()
-  const apiUrl = 'http://localhost:3000/notification'
+  const apiUrl = buildApiUrl(API_ENDPOINTS.NOTIFICATIONS)
 
   // ดึง notifications จาก backend
   const fetchNotifications = async () => {
@@ -59,10 +60,8 @@ export const useNotification = defineStore('notificationStore', () => {
           createdAt: noti.created_at,
         }),
       )
-
-      console.log('📨 ดึง notifications จาก backend:', notifications.value.length, 'รายการ')
-    } catch (error) {
-      console.error('❌ เกิดข้อผิดพลาดในการดึง notifications:', error)
+    } catch {
+      // Handle error silently or with proper error handling
     }
   }
 
@@ -103,15 +102,12 @@ export const useNotification = defineStore('notificationStore', () => {
       })
 
       if (response.data.success) {
-        console.log('✅ ยืนยัน notification สำเร็จ:', response.data.message)
         removeNotification(id)
         return { success: true, message: response.data.message }
       } else {
-        console.error('❌ ยืนยัน notification ไม่สำเร็จ:', response.data.message)
         return { success: false, message: response.data.message }
       }
-    } catch (error) {
-      console.error('❌ เกิดข้อผิดพลาดในการยืนยัน notification:', error)
+    } catch {
       return { success: false, message: 'เกิดข้อผิดพลาดในการเชื่อมต่อ' }
     }
   }
@@ -125,15 +121,12 @@ export const useNotification = defineStore('notificationStore', () => {
       })
 
       if (response.data.success) {
-        console.log('✅ ยืนยันทั้งหมดสำเร็จ:', response.data.message)
         ids.forEach((id) => removeNotification(id))
         return { success: true, message: response.data.message }
       } else {
-        console.error('❌ ยืนยันทั้งหมดไม่สำเร็จ:', response.data.message)
         return { success: false, message: response.data.message }
       }
-    } catch (error) {
-      console.error('❌ เกิดข้อผิดพลาดในการยืนยันทั้งหมด:', error)
+    } catch {
       return { success: false, message: 'เกิดข้อผิดพลาดในการเชื่อมต่อ' }
     }
   }
@@ -145,8 +138,7 @@ export const useNotification = defineStore('notificationStore', () => {
         params: { user_id: authStore.currentUser?.id },
       })
       return response.data
-    } catch (error) {
-      console.error('❌ เกิดข้อผิดพลาดในการดึงจำนวน unread:', error)
+    } catch {
       return 0
     }
   }

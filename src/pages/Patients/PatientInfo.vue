@@ -68,10 +68,7 @@
               </div>
               <div class="note-text font-info">
                 <strong>หมายเหตุ :</strong>
-                {{
-                  patientInfo?.remark ??
-                  'TEST แพ้ยากลุ่ม Penicillin และ มีความเสี่ยงจากภาวะน้ำตาลในเลือดต่ำ'
-                }}
+                {{ patientInfo?.remark ?? 'ไม่มีหมายเหตุ' }}
               </div>
             </div>
 
@@ -267,10 +264,7 @@ Chart.register(...registerables)
 
 onMounted(async () => {
   await patientStore.fetchPatientById(Number(route.params.patient_id))
-  console.log(patientInfo.value?.bed_id)
-  console.log(patientInfo.value?.floor_id)
-  console.log(patientInfo.value?.room_id)
-  //chart.js
+  // Initialize chart
   if (!JSChart.value) return
   new Chart(JSChart.value, {
     type: 'line',

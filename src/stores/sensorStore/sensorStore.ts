@@ -2,14 +2,15 @@ import axios from 'axios'
 import { defineStore } from 'pinia'
 import type { PatientStatus, Sensor, SensorProfile, SensorTemplate, SensorType } from 'src/models'
 import { ref } from 'vue'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export const useSensorStore = defineStore('sensorStore', () => {
-  // API
-  const apiUrlSensorType = 'http://localhost:3000/sensor-type'
-  const apiUrlSensor = 'http://localhost:3000/sensors'
-  const apiUrlStatus = 'http://localhost:3000/master-status'
-  const apiUrlSensorProfile = 'http://localhost:3000/sensor-profile'
-  const apiUrlTemplate = 'http://localhost:3000/sensor-templates'
+  // API URLs
+  const apiUrlSensorType = buildApiUrl(API_ENDPOINTS.SENSOR_TYPES)
+  const apiUrlSensor = buildApiUrl(API_ENDPOINTS.SENSORS)
+  const apiUrlStatus = buildApiUrl(API_ENDPOINTS.SENSOR_STATUS)
+  const apiUrlSensorProfile = buildApiUrl(API_ENDPOINTS.SENSOR_PROFILES)
+  const apiUrlTemplate = buildApiUrl(API_ENDPOINTS.SENSOR_TEMPLATES)
 
   const sensorsType = ref<SensorType[]>([])
   const sensors = ref<Sensor[]>([])
