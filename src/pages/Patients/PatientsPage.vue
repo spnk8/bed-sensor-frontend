@@ -1,6 +1,6 @@
 <template>
-  <q-page padding>
-    <div class="row items-center justify-between q-mb-md no-wrap">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md">
       <div class="row items-center">
         <div>
           <q-icon
@@ -12,33 +12,55 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ข้อมูลผู้ป่วย </q-toolbar-title>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          ข้อมูลผู้ป่วย
+        </q-toolbar-title>
       </div>
 
       <!-- ช่องค้นหา -->
-      <q-input
-        outlined
-        dense
-        v-model="search"
-        placeholder="กรอกรหัสผู้ป่วย"
-        class="q-mx-md"
-        style="max-width: 250px"
-      >
-        <template v-slot:append>
-          <q-icon name="search" />
-        </template>
-      </q-input>
 
       <!-- ปุ่มเพิ่มผู้ป่วย + เมนูจัดเรียง -->
-      <div class="row items-center">
-        <q-btn
-          @click="goToPatientForm"
-          color="primary"
-          label="เพิ่มผู้ป่วย"
-          icon="add"
+      <div class="row items-center q-gutter-x-sm">
+        <q-input
+          outlined
+          dense
+          v-model="search"
+          placeholder="ค้นหารหัสผู้ป่วย"
           class="q-mr-sm"
-        />
-        <q-btn-dropdown color="white" label="จัดเรียงตาม" text-color="primary">
+          style="width: 280px"
+          bg-color="white"
+        >
+          <template v-slot:append>
+            <q-icon name="search" />
+          </template>
+        </q-input>
+
+        <q-btn
+          class="q-px-md bg-white text-black"
+          flat
+          style="border: 1px solid #ccc"
+          @click="goToPatientForm"
+        >
+          <div class="row items-center no-wrap">
+            <span class="q-mr-sm">เพิ่ม</span>
+            <q-btn
+              round
+              icon="add"
+              color="black"
+              text-color="white"
+              class="q-ml-sm"
+              style="width: 2px; height: 2px; font-size: 10px"
+            />
+          </div>
+        </q-btn>
+
+        <q-btn-dropdown
+          color="white"
+          label="จัดเรียงตาม"
+          text-color="primary"
+          flat
+          style="border: 1px solid #ccc"
+        >
           <q-list>
             <q-item clickable v-close-popup @click="setSortOrder('asc')">
               <q-item-section>หมายเลขเตียง น้อย-มาก</q-item-section>
@@ -57,12 +79,37 @@
       </div>
     </div>
 
-    <div class="row q-col-gutter-md">
+    <!-- Loading State -->
+    <div v-if="patientStore.loading" class="text-center q-pa-lg">
+      <q-spinner-dots size="50px" color="primary" />
+      <div class="q-mt-md">กำลังโหลดข้อมูลผู้ป่วย...</div>
+    </div>
+
+    <!-- Error State -->
+    <div v-else-if="patientStore.error" class="text-center q-pa-lg">
+      <q-icon name="error" size="50px" color="negative" />
+      <div class="q-mt-md text-negative">{{ patientStore.error }}</div>
+    </div>
+
+    <!-- No Data State -->
+    <div v-else-if="!patientStore.hasPatients && !patientStore.loading" class="text-center q-pa-lg">
+      <q-icon name="people" size="50px" color="grey" />
+      <div class="q-mt-md">ไม่มีข้อมูลผู้ป่วย</div>
+    </div>
+
+    <!-- Patient List -->
+    <div v-else class="row q-col-gutter-md">
       <div v-for="(patient, index) in displayedPatients" :key="index" class="col-12 col-md-6">
         <div class="patient-container bordered black-border">
           <!-- Header -->
-          <div class="header-section row items-center q-pa-sm bg-dark text-white border-bottom">
-            <div class="col">เตียง {{ patient.bed_id }} - {{ patient.name }}</div>
+          <div
+            class="header-section row items-center q-pa-sm text-white border-bottom"
+            style="background-color: #222d32"
+          >
+            <div class="col" style="font-size: 19px">
+              เตียง {{ patient.bed_id }} - {{ patient.name }}
+            </div>
+            
             <q-icon v-if="patient.statusLabel === 'Critical'" name="error" color="red" size="sm" />
             <q-space />
             <q-btn dense round flat icon="more_vert">
@@ -86,46 +133,70 @@
           <!-- Content -->
           <div class="row no-wrap equal-height">
             <div class="col-6 flex flex-center column q-pa-md border-right image-container">
-              <!-- <div class="text-bold">{{ patient.positionLabel }}</div> -->
               <q-img :src="patient.positionImage" alt="position" class="icon-img" contain />
             </div>
 
             <div class="col-6 flex flex-center column q-pa-md oxygen-container">
               <div class="oxygen-header">ออกซิเจนในเลือด</div>
-              <div class="oxygen-number">{{ patient.oxygen }}%</div>
+              <div class="oxygen-number">
+                {{ patientStore.getOxygenDisplay(patient.oxygen) }}{{ (patient.oxygen !== -1 && patient.oxygen !== null && patient.oxygen !== undefined) ? '%' : '' }}
+              </div>
             </div>
           </div>
 
           <!-- BPM Section -->
-          <div class="row border-top bpm-section">
-            <div class="col-6 q-pa-md row items-center justify-center">
-              <div class="text-bold">{{ patient.positionLabel }}</div>
+          <div class="row border-top bmp-section">
+            <div class="col-6 q-pa-md row items-center justify-center border-right" style="min-height: 80px;">
+              <!-- <div class="text-bold">{{ patient.positionLabel }}</div> -->
+              <q-btn
+                color="primary"
+                class="q-mb-md"
+                style="width: auto; height: auto; font-size: 16px; padding: 8px 16px;"
+                @click="analysePatientWithAI(patient)"
+              >
+                <template v-slot:default>
+                  <q-icon name="medical_information" class="q-mr-sm" />
+                  วิเคราะห์ผู้ป่วย
+                </template>
+              </q-btn>
             </div>
-            <div class="col-6 q-pa-md border-left row items-center justify-center">
-              <div class="text-h4">{{ patient.heartRate }}</div>
-              <q-icon name="favorite" color="red" size="md" class="q-ml-xs" />
-              <span class="text-body1 q-ml-xs">bpm</span>
+            <div class="col-6 q-pa-md row items-center justify-center" style="min-height: 80px;">
+              <div class="text-h4">{{ patientStore.getHeartRateDisplay(patient.heartRate) }}</div>
+              <q-icon v-if="patient.heartRate !== -1 && patient.heartRate !== null && patient.heartRate !== undefined" name="favorite" color="red" size="md" class="q-ml-xs" />
+              <span v-if="patient.heartRate !== -1 && patient.heartRate !== null && patient.heartRate !== undefined" class="text-body1 q-ml-xs">bpm</span>
             </div>
           </div>
         </div>
       </div>
     </div>
+    <AnalysisPatientDialog
+      v-if="isAnalysisDialog"
+      @close="isAnalysisDialog = false"
+    ></AnalysisPatientDialog>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { onMounted, computed, ref } from 'vue'
+import { onMounted, onActivated, computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useWebSocket } from 'src/composables/useWebSocket'
+import AnalysisPatientDialog from 'src/components/dialog/AnalysisPatientDialog.vue'
+import type { Patient } from 'src/models'
+import { useQuasar } from 'quasar'
 
+const $q = useQuasar()
 const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
+const authStore = useAuthStore()
 const router = useRouter()
 const search = ref('')
 const { patientVitals } = useWebSocket()
 const sortOrder = ref('asc') // ค่าเริ่มต้นเป็น A-Z
+const isAnalysisDialog = ref(false)
+
 const setSortOrder = (order: 'asc' | 'desc') => {
   sortOrder.value = order
 }
@@ -135,8 +206,62 @@ const setSortOrderName = (order: 'asc-name' | 'desc-name') => {
 
 // ฟังก์ชันที่ใช้จัดเรียงชื่อผู้ป่วย
 
+async function analysePatientWithAI(patient: Patient) {
+  $q.loading.show({
+    message: 'กำลังวิเคราะห์ผู้ป่วย...',
+    spinnerColor: 'primary',
+    backgroundColor: 'white',
+    messageColor: 'black',
+  })
+
+  try {
+    await patientStore.analysePatient(patient)
+    isAnalysisDialog.value = true
+  } catch (err) {
+    console.error(err)
+  } finally {
+    $q.loading.hide()
+  }
+}
+
+// ฟังก์ชันสำหรับโหลดข้อมูลผู้ป่วย
+const loadPatients = async (force = false) => {
+  // ตรวจสอบว่า user login หรือยัง
+  if (!authStore.isLogin) {
+    await router.replace('/')
+    return
+  }
+  
+  // ถ้าไม่ force และมีข้อมูลแล้ว ไม่ต้องโหลดใหม่
+  if (!force && patientStore.patients.length > 0) {
+    return
+  }
+  
+  try {
+    // Clear store เฉพาะเมื่อ force refresh
+    if (force) {
+      patientStore.resetStore()
+    }
+    await patientStore.fetchAllPatients(force)
+  } catch (err) {
+    console.error('Error loading patients:', err)
+  }
+}
+
+// ใช้ immediate loading เพื่อไม่ให้ผู้ใช้รอ
 onMounted(async () => {
-  await patientStore.fetchAllPatients()
+  // โหลดข้อมูลทันที ไม่ต้องเช็ค cache เพื่อให้เร็วขึ้น
+  await loadPatients(false)
+})
+
+onActivated(async () => {
+  // ถ้ามีข้อมูลแล้วไม่ต้องโหลดใหม่
+  if (patientStore.patients.length > 0) {
+    return
+  }
+  
+  // โหลดข้อมูลทันที
+  await loadPatients(false)
 })
 
 const filteredPatients = computed(() => {
@@ -168,22 +293,41 @@ const sortedPatients = computed(() => {
 
 const displayedPatients = computed(() => {
   return sortedPatients.value.map((patient) => {
-    const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id) ?? {
-      heartRate: patient.heartRate,
-      oxygen: patient.oxygen,
-      position: patient.position,
-      status: patient.status,
+    // ใช้ข้อมูลจาก database เป็นค่า default ก่อน
+    // แล้วค่อย override ด้วยข้อมูล real-time จาก WebSocket (ถ้ามี)
+    const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id)
+    
+    // ถ้า WebSocket ยังไม่เชื่อมต่อหรือไม่มีข้อมูล ใช้ข้อมูลจาก database
+    const finalVitals = {
+      heartRate: liveVitals?.heartRate ?? patient.heartRate,
+      oxygen: liveVitals?.oxygen ?? patient.oxygen,
+      position: liveVitals?.position ?? patient.position,
+      status: liveVitals?.status ?? patient.status,
     }
+
+    // แปลง status ให้เป็น type ที่ถูกต้อง (0 | 1)
+    const validStatus: 0 | 1 = (finalVitals.status === 0 || finalVitals.status === 1) 
+      ? finalVitals.status
+      : patient.status
+
+    // แปลง position ให้เป็น type ที่ถูกต้อง (1 | 2 | 3 | 4 | 5)
+    const validPosition: 1 | 2 | 3 | 4 | 5 = (finalVitals.position >= 1 && finalVitals.position <= 5) 
+      ? finalVitals.position as (1 | 2 | 3 | 4 | 5)
+      : patient.position
 
     const updatedPatient = {
       ...patient,
-      heartRate: liveVitals.heartRate,
-      oxygen: liveVitals.oxygen,
-      positionLabel: patientStore.getPositionLabel(liveVitals.position, liveVitals.status),
-      positionImage: patientStore.getImagePosition(liveVitals.position),
-      statusLabel: patientStore.getStatusLabel(liveVitals.status),
+      heartRate: finalVitals.heartRate,
+      oxygen: finalVitals.oxygen,
+      position: validPosition,
+      status: validStatus,
+      positionLabel: patientStore.getPositionLabel(finalVitals.position),
+      positionImage: patientStore.getImagePosition(finalVitals.position),
+      statusLabel: patientStore.getStatusLabel(finalVitals.status),
       sexLabel: patientStore.getSexLabel(patient.sex),
       age: patientStore.calculateAge(patient.birthDate),
+      // เพิ่ม indicator ว่าข้อมูลมาจากไหน (แต่ไม่แสดงใน UI)
+      isLiveData: !!liveVitals,
     }
     return updatedPatient
   })
@@ -210,54 +354,64 @@ const confirmDelete = async (patient_id: number) => {
 </script>
 
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
 /* ทำให้ทุกกล่องสูงเท่ากัน */
 .equal-height {
   display: flex;
   align-items: stretch;
 }
 
-/* ป้องกัน BPM Section ไม่เท่ากัน */
-.bpm-section {
+/* ป้องกัน BMP Section ไม่เท่ากัน */
+.bmp-section {
   display: flex;
   align-items: stretch;
+  min-height: 80px;
 }
 
 /* เส้นแบ่งระหว่างไอคอนและข้อมูลออกซิเจน */
 .border-right {
-  border-right: 1px solid #333;
+  border-right: 1px solid #222d32;
+  box-sizing: border-box;
 }
 
-/* เส้นแบ่งระหว่างออกซิเจนและ bpm */
+/* เส้นแบ่งระหว่างออกซิเจนและ bmp */
 .border-top {
-  border-top: 1px solid #333;
+  border-top: 1px solid #222d32;
+  margin-top: 0;
 }
 
 /* เส้นแบ่งระหว่าง header กับ content */
 .border-bottom {
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid #222d32;
+  margin-bottom: 0;
 }
 
-/* เส้นข้างของ bpm */
+/* เส้นข้างของ bmp */
 .border-left {
-  border-left: 1px solid #333;
+  border-left: 1px solid #222d32;
+  box-sizing: border-box;
 }
 
-.bpm-section {
-  margin-top: -1px;
+.bmp-section {
+  margin-top: 0;
 }
 
 /* กล่องข้อมูล */
 .patient-container {
-  border: 1px solid #ddd;
+  border: 1px solid #222d32;
   border-radius: 8px;
   overflow: hidden;
   background: white;
   width: 100%;
+  box-sizing: border-box;
 }
 
 /* กล่องออกซิเจน */
 .status-box {
-  border: 1px solid #333;
+  border: 1px solid #222d32;
   text-align: center;
   margin: 8px;
 }
@@ -299,10 +453,9 @@ const confirmDelete = async (patient_id: number) => {
 /* ส่วนหัวข้อ "ออกซิเจนในเลือด" */
 .oxygen-header {
   font-size: 18px;
-  background: #2c2c2c;
+  background: #222d32;
   color: white;
   padding: 5px 10px;
-  font-weight: bold;
   text-align: center;
   border-radius: 8px 8px 0 0;
   width: 100%;

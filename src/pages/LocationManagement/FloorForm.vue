@@ -1,7 +1,17 @@
 <template>
-  <q-page class="q-pa-md bg-white page-no-scroll" style="min-height: 100vh">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <!-- Header -->
-    <div class="row items-center q-mb-md">
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
+      </div>
       <q-toolbar-title class="form-title">เพิ่มชั้น (Floor)</q-toolbar-title>
     </div>
     <q-separator />
@@ -63,9 +73,21 @@
       </div>
 
       <!-- ปุ่ม -->
-      <div class="row justify-end q-mt-lg">
-        <q-btn label="บันทึก" type="submit" class="q-mr-sm btn-save" />
-        <q-btn label="ยกเลิก" @click="cancelForm" class="btn-cancel" />
+
+      <div class="row justify-end q-mt-md">
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
@@ -118,8 +140,11 @@ const submitForm = async () => {
   font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
+.black-border {
+  border: 1px solid black;
+}
 .form-label {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
   display: flex;
   align-items: center;

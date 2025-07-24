@@ -1,8 +1,23 @@
 <template>
-  <q-page padding>
-    <h3 class="text-h5" style="font-size: x-large">
-      {{ isEditMode ? 'แก้ไขข้อมูล' : 'เพิ่มผู้ใช้' }}
-    </h3>
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md no-wrap">
+      <div class="row items-center col-8">
+        <div>
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
+        </div>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          {{ isEditMode ? 'แก้ไขข้อมูล' : 'เพิ่มผู้ใช้' }}
+        </q-toolbar-title>
+      </div>
+    </div>
+
     <q-separator class="q-mb-md" />
 
     <q-form @submit.prevent="submitForm">
@@ -68,15 +83,17 @@
               class="col-2 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">รหัสผ่าน</label>
+              <label style="font-size: large">{{ isEditMode ? 'รหัสผ่านใหม่ (ถ้าต้องการเปลี่ยน)' : 'รหัสผ่าน' }}</label>
             </div>
             <div class="col-6">
               <q-input
                 filled
                 v-if="UserFormData"
                 v-model="UserFormData.user_password"
+                type="password"
+                :placeholder="isEditMode ? 'ใส่รหัสผ่านใหม่ถ้าต้องการเปลี่ยน' : 'กรุณาใส่รหัสผ่าน'"
                 lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่รหัสผ่าน']"
+                :rules="isEditMode ? [] : [(val) => !!val || 'กรุณาใส่รหัสผ่าน']"
                 dense
               />
             </div>
@@ -282,8 +299,19 @@
       </div>
       <!-- ปุ่มกด -->
       <div class="row justify-end q-mt-md">
-        <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
-        <q-btn label="ยกเลิก" @click="cancelForm" color="grey" flat />
+        <q-btn
+          label="บันทึก"
+          type="submit"
+          class="q-mr-sm q-px-lg"
+          style="background-color: #222d32; color: white"
+        />
+        <q-btn
+          label="ยกเลิก"
+          @click="cancelForm"
+          color="white"
+          class="black-border q-px-lg"
+          text-color="black"
+        />
       </div>
     </q-form>
   </q-page>
@@ -299,10 +327,10 @@ import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useUserStore } from 'stores/userStore/userStore'
 import { useRoleStore } from 'stores/roleStore/roleStore'
 import { useSiteStore } from 'stores/siteStore/siteStore'
-import { useBuildingStore } from 'stores/locationStore/buildingStore' // Add this import if you have a building store
+import { useBuildingStore } from 'stores/buildingStore/buildingStore' // Add this import if you have a building store
 import { useProfileStore } from 'stores/profileStore/profileStore'
 import { useImageprofileStore } from 'src/stores/profileStore/ImageProfileStore'
-import { useFloorStore } from 'src/stores/locationStore/floorStore'
+import { useFloorStore } from 'src/stores/floorStore/floorStore'
 
 const floorStore = useFloorStore() // Add this if you have a floor store
 const profileStore = useProfileStore()
@@ -347,11 +375,11 @@ const UserFormData = ref<User | null>(null)
 onMounted(async () => {
   if (isEditMode.value) {
     UserId.value = Number(route.params.id)
-    console.log('UserId:', UserId.value)
-    await userStore.getUserById(UserId.value)
+    await userStore.fetchUserById(UserId.value)
     if (userStore.userData) {
       UserFormData.value = { ...userStore.userData }
-      console.log('UserasId:', UserFormData.value.profile_id)
+      // 🔒 ไม่แสดงรหัสผ่านที่ถูก hash แล้ว - ให้เป็นค่าว่าง
+      UserFormData.value.user_password = ''
       await profileStore.getProfileById(UserFormData.value.profile_id)
       ProfileFormData.value = profileStore.profileData
       uploadedImage.value = ''
@@ -362,10 +390,12 @@ onMounted(async () => {
           label: bui.build_name,
           value: bui.id,
         }))
+        // Set buildingModel to user's building
+        buildingModel.value = userStore.userData.build_id
       }
     }
   } else {
-    UserFormData.value = await userStore.getEmptyUser()
+    UserFormData.value = userStore.getEmptyUser()
     ProfileFormData.value = await profileStore.getEmptyprofile()
   }
 })
@@ -385,7 +415,7 @@ onMounted(async () => {
     label: site.sites_name,
     value: site.id,
   }))
-  await floorStore.fetchFloors() // 2. Fetch roles
+  await floorStore.getfloors() // 2. Fetch roles
   floorOptions.value = floorStore.floors.map((floor) => ({
     label: floor.floor_name,
     value: floor.id,
@@ -482,7 +512,17 @@ const submitForm = async () => {
       UserFormData.value.profile_id = 1
     }
     if (isEditMode.value) {
-      await userStore.updateUser(UserFormData.value.id, UserFormData.value)
+      // 🔒 ถ้าเป็นโหมดแก้ไขและรหัสผ่านว่าง ไม่ต้องส่งข้อมูลรหัสผ่าน
+      let updateData
+      if (!UserFormData.value.user_password || UserFormData.value.user_password.trim() === '') {
+        // ใช้ destructuring เพื่อแยก user_password ออก
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { user_password: _, ...dataWithoutPassword } = UserFormData.value
+        updateData = dataWithoutPassword
+      } else {
+        updateData = { ...UserFormData.value }
+      }
+      await userStore.updateUser(UserFormData.value.id, updateData)
       if (ProfileFormData.value) {
         ProfileFormData.value.name = UserFormData.value.name
         ProfileFormData.value.surname = UserFormData.value.last_name
@@ -549,6 +589,11 @@ const userImageUrl = computed(() => {
 })
 </script>
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
 .upload-container {
   width: 300px;
   height: 300px;
@@ -625,5 +670,9 @@ const userImageUrl = computed(() => {
   font-size: 48px;
   color: white;
   cursor: pointer;
+}
+
+.black-border {
+  border: 1px solid black;
 }
 </style>

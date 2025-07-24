@@ -30,8 +30,6 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits } from 'vue'
-
 const { show, details } = defineProps<{
   show: boolean
   details: Record<string, string | number>

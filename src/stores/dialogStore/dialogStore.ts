@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref } from 'vue'
 
 export const useDialogStore = defineStore('dialog', () => {
@@ -32,5 +32,25 @@ export const useDialogStore = defineStore('dialog', () => {
     showDialog.value = false
   }
 
-  return { showDialog, dialogMessage, dialogMode, openDialog, confirm, cancel }
+  function resetStore() {
+    showDialog.value = false
+    dialogMessage.value = ''
+    dialogMode.value = 'confirm'
+    resolvePromise = null
+  }
+
+  return { 
+    showDialog, 
+    dialogMessage, 
+    dialogMode, 
+    openDialog, 
+    confirm, 
+    cancel,
+    resetStore
+  }
 })
+
+// HMR Support
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useDialogStore, import.meta.hot))
+}

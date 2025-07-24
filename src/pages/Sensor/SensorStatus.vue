@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="overflow: hidden">
+  <q-page class="q-pa-md" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -12,9 +12,11 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ตั้งค่าสถานะเซนเซอร์ </q-toolbar-title>
+        <q-toolbar-title class="form-title"> ตั้งค่าสถานะเซนเซอร์ </q-toolbar-title>
       </div>
     </div>
+    <q-separator />
+    <br />
     <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
         <div class="col-7">
@@ -23,7 +25,7 @@
               class="col-3 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">Status Name</label>
+              <label style="font-size: large">ชื่อ สถานะ</label>
             </div>
             <div class="col-9">
               <q-input
@@ -39,9 +41,9 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large">Group Type</label>
+              <label style="font-size: large">ประเภท</label>
             </div>
-            <div class="col-9" style="margin-top: 35px">
+            <div class="col-9" style="margin-top: 20px">
               <q-select
                 filled
                 v-model="status.status_group"
@@ -60,9 +62,9 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large; margin-top: 25px">Activate</label>
+              <label style="font-size: large; margin-top: 5px">สถานะ</label>
             </div>
-            <div class="col-9" style="margin-top: 25px">
+            <div class="col-9" style="margin-top: 5px">
               <q-toggle
                 v-model="status.active"
                 label="เปิดใช้งาน"
@@ -74,7 +76,7 @@
           </div>
 
           <div class="row q-mb-md">
-            <label style="font-size: large; margin-top: 25px; margin-bottom: 30px">Image</label>
+            <label style="font-size: large; margin-top: 25px; margin-bottom: 30px">รูปภาพ</label>
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center"></div>
             <div class="col-9">
               <q-card bordered class="upload-container">
@@ -155,8 +157,6 @@ const status = ref<PatientStatus>({
   active: false,
   create_userlogin: authStore.currentUser.id,
   update_userlogin: authStore.currentUser.id,
-  created_at: new Date(),
-  updated_at: new Date(),
 })
 
 const cancelForm = () => {
@@ -203,6 +203,12 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.form-title {
+  font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+  font-size: 2rem;
+  line-height: 2;
+}
+
 .upload-container {
   width: 300px;
   height: 300px;

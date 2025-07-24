@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="overflow: hidden">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -12,9 +12,12 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ตั้งค่าเซนเซอร์ </q-toolbar-title>
+
+        <q-toolbar-title class="form-title">ตั้งค่าเซนเซอร์</q-toolbar-title>
       </div>
     </div>
+    <q-separator />
+    <br />
 
     <q-form @submit.prevent="submitForm">
       <div class="row q-col-gutter-md">
@@ -25,7 +28,7 @@
               class="col-3 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">Sensor Name</label>
+              <label style="font-size: large">ชื่อเซนเซอร์</label>
             </div>
             <div class="col-9">
               <q-input
@@ -57,7 +60,7 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large; margin-top: 20px">Description</label>
+              <label style="font-size: large; margin-top: 20px">หมายเหตุ</label>
             </div>
             <div class="col-9">
               <q-input filled v-model="desc" dense style="margin-top: 15px" />
@@ -66,7 +69,7 @@
 
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large">Type</label>
+              <label style="font-size: large">ประเภทเซนเซอร์</label>
             </div>
             <div class="col-9" style="margin-top: 35px">
               <q-select
@@ -183,4 +186,13 @@ onMounted(async () => {
 .black-border {
   border: 1px solid black;
 }
+.form-title {
+  font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+  font-size: 2rem;
+  line-height: 2;
+}
+/* .bg-page {
+  background: white;
+  font-family: 'Sarabun', sans-serif;
+} */
 </style>

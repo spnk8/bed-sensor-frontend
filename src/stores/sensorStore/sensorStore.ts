@@ -1,165 +1,380 @@
 import axios from 'axios'
-import { defineStore } from 'pinia'
-import type { PatientStatus, Sensor, SensorProfile, SensorTemplate, SensorType } from 'src/models'
-import { ref } from 'vue'
+import { defineStore, acceptHMRUpdate } from 'pinia'
+import { ref, computed } from 'vue'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
+import type { Sensor, SensorProfile, SensorTemplate, SensorType, SensorStatus } from 'src/models'
 
-export const useSensorStore = defineStore('sensorStore', () => {
-  // API
-  const apiUrlSensorType = 'http://localhost:3000/sensor-type'
-  const apiUrlSensor = 'http://localhost:3000/sensors'
-  const apiUrlStatus = 'http://localhost:3000/master-status'
-  const apiUrlSensorProfile = 'http://localhost:3000/sensor-profile'
-  const apiUrlTemplate = 'http://localhost:3000/sensor-templates'
-
-  const sensorsType = ref<SensorType[]>([])
+export const useSensorStore = defineStore('sensor', () => {
+  // ========================================
+  // STATE
+  // ========================================
   const sensors = ref<Sensor[]>([])
+  const sensorsType = ref<SensorType[]>([])
   const selectedSensorType = ref<SensorType | null>(null)
   const templates = ref<SensorTemplate[]>([])
+  const loading = ref(false)
+  const error = ref<string | null>(null)
 
-  async function addSensor(newSensor: Partial<Sensor>) {
+  // ========================================
+  // API CONFIGURATION
+  // ========================================
+  const apiUrlSensorType = buildApiUrl(API_ENDPOINTS.SENSOR_TYPES)
+  const apiUrlSensor = buildApiUrl(API_ENDPOINTS.SENSORS)
+  const apiUrlStatus = buildApiUrl(API_ENDPOINTS.SENSOR_STATUS)
+  const apiUrlSensorProfile = buildApiUrl(API_ENDPOINTS.SENSOR_PROFILES)
+  const apiUrlTemplate = buildApiUrl(API_ENDPOINTS.SENSOR_TEMPLATES)
+
+  // ========================================
+  // COMPUTED
+  // ========================================
+  const sensorCount = computed(() => sensors.value.length)
+  const hasSensors = computed(() => sensors.value.length > 0)
+  const templateCount = computed(() => templates.value.length)
+
+  // ========================================
+  // ACTIONS - CRUD Operations
+  // ========================================
+
+  // CREATE Sensor
+  async function addSensor(newSensor: Partial<Sensor>): Promise<Sensor | null> {
     try {
-      console.log('addNew')
+      loading.value = true
+      error.value = null
+
       const response = await axios.post<Sensor>(apiUrlSensor, newSensor)
+      sensors.value.push(response.data)
+
       return response.data
-    } catch (err) {
-      console.error('Error creating :', err)
+    } catch {
+      error.value = 'Failed to create sensor'
+      return null
+    } finally {
+      loading.value = false
     }
   }
 
-  async function updateSensor(id: number, updateSensor: Partial<Sensor>) {
+  // UPDATE Sensor
+  async function updateSensor(id: number, updateSensor: Partial<Sensor>): Promise<boolean> {
     try {
-      console.log('Update')
-      const response = await axios.patch<Sensor>(`${apiUrlSensor}/${id}`, updateSensor)
-      return response.data
-    } catch (err) {
-      console.error('Error updating sensor:', err)
-      throw err
+      loading.value = true
+      error.value = null
+
+      const response = await axios.put<Sensor>(`${apiUrlSensor}/${id}`, updateSensor)
+
+      // Update in local state
+      const index = sensors.value.findIndex((sensor) => sensor.id === id)
+      if (index !== -1) {
+        sensors.value[index] = response.data
+      }
+
+      return true
+    } catch {
+      error.value = 'Failed to update sensor'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
-  async function deleteSensor(id: number) {
+  // DELETE Sensor
+  async function deleteSensor(id: number): Promise<boolean> {
     try {
+      loading.value = true
+      error.value = null
+
       await axios.delete(`${apiUrlSensor}/${id}`)
-      console.log(`✅ Sensor ${id} deleted`)
-    } catch (err) {
-      console.error(`Error deleting sensor ${id}:`, err)
+
+      // Remove from local state
+      sensors.value = sensors.value.filter((sensor) => sensor.id !== id)
+
+      return true
+    } catch {
+      error.value = 'Failed to delete sensor'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
-  async function getSensorType() {
+  // FETCH Sensor Types
+  async function getSensorsType(): Promise<void> {
     try {
+      loading.value = true
+      error.value = null
+
       const response = await axios.get<SensorType[]>(apiUrlSensorType)
       sensorsType.value = response.data
-    } catch (err) {
-      console.error('Failed to Get SensorTypes', err)
+    } catch {
+      error.value = 'Failed to fetch sensor types'
+    } finally {
+      loading.value = false
     }
   }
 
-  async function getSensors() {
+  // FETCH Sensors
+  async function getSensors(): Promise<void> {
     try {
+      loading.value = true
+      error.value = null
+
       const response = await axios.get<Sensor[]>(apiUrlSensor)
       sensors.value = response.data
-    } catch (err) {
-      console.error('Failed to Get Sensor', err)
+    } catch {
+      error.value = 'Failed to fetch sensors'
+    } finally {
+      loading.value = false
     }
   }
 
-  async function getSensorById(id: number) {
+  // FETCH Sensor By ID
+  async function getSensorById(id: number): Promise<Sensor | null> {
     try {
+      loading.value = true
+      error.value = null
+
       const response = await axios.get<Sensor>(`${apiUrlSensor}/${id}`)
       return response.data
-    } catch (err) {
-      console.error('Failed to Get Sensor', err)
+    } catch {
+      error.value = 'Failed to fetch sensor'
+      return null
+    } finally {
+      loading.value = false
     }
   }
 
-  async function getSensorProfileBySensorID(id: number) {
+  // FETCH Sensor Status
+  async function getSensorStatus(): Promise<SensorStatus[]> {
     try {
-      const response = await axios.get<SensorProfile>(`${apiUrlSensorProfile}/bySensor/${id}`)
+      loading.value = true
+      error.value = null
+
+      const response = await axios.get<SensorStatus[]>(apiUrlStatus)
       return response.data
-    } catch (err) {
-      console.error('Failed to Get Sensor', err)
+    } catch {
+      error.value = 'Failed to fetch sensor status'
+      return []
+    } finally {
+      loading.value = false
     }
   }
 
-  async function updateSensorProfile(id: number, updateSensorProfile: SensorProfile) {
+  // UPDATE Sensor Profile
+  async function updateSensorProfile(
+    id: number,
+    updateSensorProfile: Partial<SensorProfile>,
+  ): Promise<boolean> {
     try {
-      console.log('Sensor Profile Updated:', updateSensorProfile)
-      const response = await axios.patch<SensorProfile>(
-        `${apiUrlSensorProfile}/${id}`,
-        updateSensorProfile,
-      )
+      loading.value = true
+      error.value = null
+
+      await axios.put<SensorProfile>(`${apiUrlSensorProfile}/${id}`, updateSensorProfile)
+
+      return true
+    } catch {
+      error.value = 'Failed to update sensor profile'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // CREATE Status
+  async function createStatus(
+    newStatus: Record<string, unknown>,
+  ): Promise<Record<string, unknown> | null> {
+    try {
+      loading.value = true
+      error.value = null
+
+      const response = await axios.post(apiUrlStatus, newStatus)
       return response.data
-    } catch (err) {
-      console.error('Error creating:', err)
+    } catch {
+      error.value = 'Failed to create status'
+      return null
+    } finally {
+      loading.value = false
     }
   }
 
-  // Set Status ที่แสดงของ Patient
-  async function addStatus(newStatus: PatientStatus) {
+  // CREATE Sensor Status
+  async function createSensorStatus(
+    newSensorStatus: Record<string, unknown>,
+  ): Promise<Record<string, unknown> | null> {
     try {
-      const response = await axios.post<PatientStatus>(apiUrlStatus, newStatus)
+      loading.value = true
+      error.value = null
+
+      const response = await axios.post(apiUrlStatus, newSensorStatus)
       return response.data
-    } catch (err) {
-      console.error('Error creating:', err)
+    } catch {
+      error.value = 'Failed to create sensor status'
+      return null
+    } finally {
+      loading.value = false
     }
   }
 
-  async function updateStatus(updateStatus: PatientStatus) {
+  // DELETE Status
+  async function deleteStatus(id: number): Promise<boolean> {
     try {
-      const response = await axios.patch<PatientStatus>(apiUrlStatus, updateStatus)
-      return response.data
-    } catch (err) {
-      console.error('Error creating:', err)
-    }
-  }
+      loading.value = true
+      error.value = null
 
-  async function deleteStatus(id: number) {
-    try {
       await axios.delete(`${apiUrlStatus}/${id}`)
-      console.log(`Status ${id} deleted`)
-      await getSensors()
-    } catch (err) {
-      console.error(`Error deleting status ${id}:`, err)
+
+      return true
+    } catch {
+      error.value = 'Failed to delete status'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
-  // Add Template
-  function addTemplate(newTemplate: { name: string; sensorType_Id: number | null }) {
-    console.log(newTemplate)
-  }
-
-  function applyTemplate(template: SensorTemplate) {
-    console.log('Applying Template:', template)
-  }
-
-  async function getTemplates() {
+  // Template Management
+  async function addTemplate(newTemplate: Partial<SensorTemplate>): Promise<boolean> {
     try {
-      const response = await axios.get(apiUrlTemplate)
-      templates.value = response.data
-    } catch (err) {
-      console.error('Failed to Get Templates', err)
+      loading.value = true
+      error.value = null
+
+      const response = await axios.post<SensorTemplate>(apiUrlTemplate, newTemplate)
+      templates.value.push(response.data)
+
+      return true
+    } catch {
+      error.value = 'Failed to add template'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
+  function applyTemplate(): void {
+    // Clear selected sensor type
+    selectedSensorType.value = null
+
+    // Apply template logic would go here
+    // For now, just clear the selection
+  }
+
+  async function getTemplates(): Promise<void> {
+    try {
+      loading.value = true
+      error.value = null
+
+      const response = await axios.get<SensorTemplate[]>(apiUrlTemplate)
+      templates.value = response.data
+    } catch {
+      error.value = 'Failed to fetch templates'
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // ========================================
+  // UTILITY FUNCTIONS
+  // ========================================
+  function getSensorByIdSync(id: number): Sensor | undefined {
+    return sensors.value.find((sensor) => sensor.id === id)
+  }
+
+  function getSensorName(id: number): string {
+    const sensor = getSensorByIdSync(id)
+    return sensor?.name || 'Unknown Sensor'
+  }
+
+  // Additional methods for compatibility
+  async function getSensorProfileBySensorID(sensorId: number): Promise<SensorProfile | null> {
+    try {
+      loading.value = true
+      error.value = null
+      const response = await axios.get<SensorProfile>(`${apiUrlSensorProfile}/sensor/${sensorId}`)
+      return response.data
+    } catch {
+      error.value = 'Failed to fetch sensor profile'
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function addStatus(
+    newStatus: Record<string, unknown>,
+  ): Promise<Record<string, unknown> | null> {
+    // Alias for createStatus for backward compatibility
+    return createStatus(newStatus)
+  }
+
+  async function refresh(): Promise<void> {
+    await Promise.all([getSensorsType(), getSensors()])
+  }
+
+  function clearError(): void {
+    error.value = null
+  }
+
+  function resetStore(): void {
+    sensors.value = []
+    sensorsType.value = []
+    selectedSensorType.value = null
+    templates.value = []
+    loading.value = false
+    error.value = null
+  }
+
+  // ========================================
+  // BACKWARD COMPATIBILITY (Legacy methods)
+  // ========================================
+  const getSensorType = getSensorsType
+
+  // ========================================
+  // RETURN (PUBLIC API)
+  // ========================================
   return {
+    // State
     sensors,
     sensorsType,
     selectedSensorType,
     templates,
-    applyTemplate,
-    updateSensor,
-    getSensors,
-    getSensorType,
-    getSensorById,
-    getSensorProfileBySensorID,
-    updateSensorProfile,
+    loading,
+    error,
+
+    // Computed
+    sensorCount,
+    hasSensors,
+    templateCount,
+
+    // Actions
     addSensor,
+    updateSensor,
     deleteSensor,
+    getSensorsType,
+    getSensors,
+    getSensorById,
+    getSensorStatus,
+    updateSensorProfile,
+    createStatus,
+    createSensorStatus,
     deleteStatus,
-    addStatus,
-    updateStatus,
     addTemplate,
+    applyTemplate,
     getTemplates,
+
+    // Utils
+    getSensorByIdSync,
+    getSensorName,
+    getSensorProfileBySensorID,
+    addStatus,
+    refresh,
+    clearError,
+    resetStore,
+
+    // Legacy compatibility
+    getSensorType,
   }
 })
+
+// HMR Support
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useSensorStore, import.meta.hot))
+}

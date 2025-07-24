@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md" style="overflow: hidden">
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="row items-center col-8">
         <div>
@@ -12,7 +12,9 @@
             style="display: inline-block; vertical-align: middle"
           />
         </div>
-        <q-toolbar-title style="vertical-align: middle"> ตั้งค่าเซนเซอร์ </q-toolbar-title>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          ตั้งค่าเซนเซอร์
+        </q-toolbar-title>
       </div>
 
       <div class="rowcol-2">
@@ -20,7 +22,7 @@
           outlined
           dense
           v-model="search"
-          placeholder="Sensor ID"
+          placeholder="ค้นหา"
           class="q-mx-md"
           style="width: 330px"
         >
@@ -31,14 +33,26 @@
       </div>
 
       <!-- Template -->
+
       <div class="rowcol-2">
         <q-btn
-          color="black"
-          label="เพิ่มเทมเพลต"
-          icon="add"
-          class="q-mr-sm"
+          class="q-px-md bg-white text-black"
+          flat
+          style="border: 1px solid #ccc"
           @click="templateDialog = true"
-        />
+        >
+          <span class="q-mr-sm">เพิ่ม</span>
+          <q-btn
+            round
+            icon="add"
+            color="black"
+            text-color="white"
+            class="q-ml-sm"
+            style="width: 2px; height: 2px; font-size: 10px"
+            @click="templateDialog = true"
+          >
+          </q-btn>
+        </q-btn>
       </div>
     </div>
 
@@ -48,27 +62,30 @@
         :rows="rows"
         :columns="columns"
         row-key="id"
-        virtual-scroll
-        style="height: 770px"
+        separator="cell"
+        class="sensor-table"
         flat
         bordered
-        :rows-per-page-options="[15]"
+        :rows-per-page-options="[5, 10, 13]"
+        :pagination="{ rowsPerPage: 13, page: 1 }"
+        :pagination-label="getPaginationLabel"
+        rows-per-page-label="จำนวนต่อหน้า:"
       >
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
             <q-btn
-              label="Patient "
-              color="grey"
-              size="sm"
+              round
+              dense
+              color="primary"
               icon="person_add"
-              class="q-mr-xs"
               @click="router.push({ name: 'SensorSync', query: { id: props.row.id } })"
+              class="q-mr-xs"
             />
             <q-btn
-              label="Setting"
-              color="grey"
-              size="sm"
+              round
+              dense
+              color="primary"
               icon="build"
               @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
@@ -77,10 +94,14 @@
       </q-table>
 
       <!-- Template Create -->
-      <q-dialog v-model="templateDialog" persistent>
-        <q-card style="width: 600px; height: 280px" class="card_template">
+      <q-dialog
+        v-model="templateDialog"
+        persistent
+        style="overflow: hidden; font-family: 'Sarabun', sans-serif"
+      >
+        <q-card style="width: 700px; height: 370px" class="card_template">
           <q-card-section>
-            <div class="text-h4" style="text-align: center">Set Template</div>
+            <div class="text-h4" style="text-align: center; margin-top: 50px">ตั้งค่าเทมเพลต</div>
           </q-card-section>
 
           <q-card-section>
@@ -90,7 +111,7 @@
                   outlined
                   dense
                   v-model="template_name"
-                  placeholder="Template Name"
+                  placeholder="ชื่อเทมเพลต"
                   class="q-mx-md"
                   style="width: 500px"
                 >
@@ -101,7 +122,7 @@
                   <template v-slot:label>
                     <div class="row justify-between items-center full-width">
                       <span class="text-left" style="margin-left: 7px">{{
-                        sensorStore.selectedSensorType?.name || 'Select Sensor Type'
+                        sensorStore.selectedSensorType?.name || 'เลือกประเภทเซนเซอร์'
                       }}</span>
                     </div>
                   </template>
@@ -157,20 +178,34 @@ import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
-import { usePatientStore } from 'src/stores/patientStore/patientStore'
 
 const templateDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
-const patientStore = usePatientStore()
 const template_name = ref('')
 const sensors = ref<Sensor[]>([])
 
-// ค้นหาด้วย Sensor ID
+// ค้นหาด้วย Sensor ID และข้อมูลอื่นๆ
 const search = ref('')
 const rows = computed(() => {
   if (!search.value) return sensors.value
-  return sensors.value.filter((row) => row.id.toString().includes(search.value.toString()))
+  const keyword = search.value.toString().toLowerCase()
+  return sensors.value.filter((row) => {
+    // สร้าง searchable string จาก fields ที่เป็น primitive values
+    const searchableFields = [
+      row.id?.toString(),
+      row.name,
+      row.mac,
+      row.desc,
+      row.sensorStatus,
+      row.patientId?.toString(),
+      row.patient?.name,
+      row.patient?.patient_id?.toString(),
+    ].filter(Boolean) // กรองค่า null/undefined ออก
+
+    const rowString = searchableFields.join(' ').toLowerCase()
+    return rowString.includes(keyword)
+  })
 })
 
 const reset = () => {
@@ -178,10 +213,14 @@ const reset = () => {
   sensorStore.selectedSensorType = null
 }
 
+// ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
+function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
+  return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
+}
+
 onMounted(async () => {
   await sensorStore.getSensors()
   await sensorStore.getSensorType()
-  await patientStore.fetchAllPatients()
   sensors.value = sensorStore.sensors
 })
 
@@ -189,14 +228,14 @@ onMounted(async () => {
 const columns: QTableProps['columns'] = [
   {
     name: 'id',
-    label: 'Sensor ID',
+    label: 'รหัสเซนเซอร์',
     field: 'id',
     align: 'center',
     sortable: true,
   },
   {
     name: 'name',
-    label: 'Sensor Name',
+    label: 'ชื่อเซนเซอร์',
     field: 'name',
     align: 'center',
     sortable: true,
@@ -210,7 +249,7 @@ const columns: QTableProps['columns'] = [
   },
   {
     name: 'sensorType_Id',
-    label: 'Sensor Type',
+    label: 'ประเภทเซนเซอร์',
     field: 'sensorType_Id',
     align: 'center',
     sortable: true,
@@ -221,17 +260,21 @@ const columns: QTableProps['columns'] = [
   },
   {
     name: 'patientID',
-    label: 'Patient ID',
+    label: 'รหัสผู้ป่วย',
     field: (row) => {
-      const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
-      return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
+      if (row.patient) {
+        return `${row.patient.name} (ID: ${row.patient.patient_id})`
+      } else if (row.patientId) {
+        return `ID: ${row.patientId}`
+      }
+      return '-'
     },
     align: 'center',
     sortable: true,
   },
   {
     name: 'manage',
-    label: 'Manage',
+    label: 'จัดการ',
     field: 'manage',
     align: 'center',
     sortable: false,
@@ -240,6 +283,11 @@ const columns: QTableProps['columns'] = [
 </script>
 
 <style scoped>
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
 .button {
   width: 100px;
   border: 1px solid black;
@@ -249,5 +297,110 @@ const columns: QTableProps['columns'] = [
 .card_template {
   border: 1px solid black;
   border-radius: 2;
+}
+
+/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
+:deep(.sensor-table) {
+  border: 1px solid #000;
+  border-radius: 0;
+  width: 100%;
+  font-family: 'Sarabun', sans-serif;
+  min-height: 600px;
+}
+
+:deep(.sensor-table thead tr) {
+  background-color: #222d32;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+}
+
+:deep(.sensor-table thead th) {
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  text-align: center !important;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+:deep(.sensor-table thead th:first-child),
+:deep(.sensor-table tbody td:first-child) {
+  border-left: 1px solid #000;
+}
+
+:deep(.sensor-table tbody td) {
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  text-align: center !important;
+  font-size: 14px !important;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  border-bottom: 1px solid #000;
+}
+
+/* ✅ เพิ่ม zebra striping - สลับสีเทา-ขาว */
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(even)) {
+  background-color: #f5f5f5;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(odd)) {
+  background-color: #ffffff;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:hover) {
+  background-color: #e3f2fd !important;
+}
+
+/* ✅ Pagination controls */
+:deep(.sensor-table .q-table__bottom) {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+:deep(.sensor-table .q-table__bottom .q-table__control) {
+  justify-content: flex-end;
+}
+
+/* ✅ ลบกรอบของ dropdown pagination */
+:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:before) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:after) {
+  border: none;
+}
+
+/* ✅ ซ่อน scrollbar ทั้งหมด */
+:deep(*) {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+:deep(*::-webkit-scrollbar) {
+  width: 0px;
+  background: transparent; /* Chrome/Safari/Webkit */
 }
 </style>

@@ -57,10 +57,11 @@ const selectedPatientId = ref<number | null>(null)
 const sensorId = Number(route.query.id)
 
 onMounted(async () => {
+  patientStore.forceResetLoading()
+  
   await sensorStore.getSensors()
   await sensorStore.getSensorType()
   await patientStore.fetchAllPatients()
-  console.log('✅ Patients loaded:', patientStore.patients)
 })
 
 const patientOptions = computed(() =>

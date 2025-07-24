@@ -1,77 +1,196 @@
 import axios from 'axios'
-import { defineStore } from 'pinia'
+import { defineStore, acceptHMRUpdate } from 'pinia'
+import { ref, computed } from 'vue'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 import type { site } from 'src/models'
-import { ref } from 'vue'
 
-export const useSiteStore = defineStore('siteStore', () => {
-  // API
-  const apiUrlsite = 'http://localhost:3000/sites'
+export const useSiteStore = defineStore('site', () => {
+  // ========================================
+  // STATE
+  // ========================================
+  const sites = ref<site[]>([])
+  const currentSite = ref<site | null>(null)
+  const loading = ref(false)
+  const error = ref<string | null>(null)
 
+  // ========================================
+  // API CONFIGURATION
+  // ========================================
+  const apiUrl = buildApiUrl(API_ENDPOINTS.SITES)
 
-  const sites = ref<site[]>([
-    // {
-    //   siteID: '1',
-    //   siteName: 'Tony Stark',
-    //   id: '1',
-    //   siteType: null,
-    //   siteStatus: 'Active',
-    // },
-    // {
-    //   siteID: '2',
-    //   siteName: 'John Farmer',
-    //   id: '2',
-    //   siteType: null,
-    //   siteStatus: 'Inactive',
-    // },
-  ])
+  // ========================================
+  // COMPUTED
+  // ========================================
+  const siteCount = computed(() => sites.value.length)
+  const hasSites = computed(() => sites.value.length > 0)
 
-  async function addsite(newsite: Partial<site>) {
+  // ========================================
+  // ACTIONS - CRUD Operations
+  // ========================================
+  
+  // CREATE
+  async function createSite(newSite: Partial<site>): Promise<boolean> {
     try {
-      newsite.created_at = new Date()
-      newsite.updated_at = new Date()
-      const response = await axios.post<site>(apiUrlsite, newsite)
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.post<site>(apiUrl, newSite)
       sites.value.push(response.data)
-      return response.data
-    } catch (err) {
-      console.error('❌ Error creating site:', err)
+      
+      return true
+    } catch {
+      error.value = 'Failed to create site'
+      return false
+    } finally {
+      loading.value = false
     }
   }
 
-  async function updatesite(updatesite: Partial<site>) {
+  // READ - Fetch All
+  async function fetchSites(): Promise<void> {
     try {
-      updatesite.updated_at = new Date()
-      const response = await axios.patch<site>(apiUrlsite, updatesite)
-      sites.value.push(response.data)
-      return response.data
-    } catch (err) {
-      console.error('❌ Error creating site:', err)
-    }
-  }
-
-
-  async function getsites() {
-    try {
-      const response = await axios.get<site[]>(apiUrlsite)
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.get<site[]>(apiUrl)
       sites.value = response.data
-    } catch (err) {
-      console.error('Failed to Get siteTypes', err)
+      
+    } catch {
+      error.value = 'Failed to fetch sites'
+    } finally {
+      loading.value = false
     }
   }
 
-  async function getsitesDB() {
+  // READ - Fetch By ID
+  async function fetchSiteById(id: number): Promise<site | null> {
     try {
-      const response = await axios.get<site[]>(apiUrlsite)
-      sites.value = response.data
-    } catch (err) {
-      console.error('Failed to Get sites', err)
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.get<site>(`${apiUrl}/${id}`)
+      currentSite.value = response.data
+      
+      return response.data
+    } catch {
+      error.value = 'Failed to fetch site'
+      return null
+    } finally {
+      loading.value = false
     }
   }
 
+  // UPDATE
+  async function updateSite(id: number, updates: Partial<site>): Promise<boolean> {
+    try {
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.put<site>(`${apiUrl}/${id}`, updates)
+      
+      // Update in local state
+      const index = sites.value.findIndex(site => site.id === id)
+      if (index !== -1) {
+        sites.value[index] = response.data
+      }
+      
+      return true
+    } catch {
+      error.value = 'Failed to update site'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // DELETE
+  async function deleteSite(id: number): Promise<boolean> {
+    try {
+      loading.value = true
+      error.value = null
+      
+      await axios.delete(`${apiUrl}/${id}`)
+      
+      // Remove from local state
+      sites.value = sites.value.filter(site => site.id !== id)
+      
+      return true
+    } catch {
+      error.value = 'Failed to delete site'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // ========================================
+  // UTILITY FUNCTIONS
+  // ========================================
+  function getSiteById(id: number): site | undefined {
+    return sites.value.find(site => site.id === id)
+  }
+
+  function getSiteName(id: number): string {
+    const site = getSiteById(id)
+    return site?.sites_name || 'Unknown Site'
+  }
+
+  function clearError(): void {
+    error.value = null
+  }
+
+  function resetStore(): void {
+    sites.value = []
+    currentSite.value = null
+    loading.value = false
+    error.value = null
+  }
+
+  // ========================================
+  // BACKWARD COMPATIBILITY (Legacy methods)
+  // ========================================
+  const addsite = createSite
+  const updatesite = (site: Partial<site>) => 
+    site.id ? updateSite(site.id, site) : false
+  const getsites = fetchSites
+  const getsitesDB = fetchSites
+
+  // ========================================
+  // RETURN (PUBLIC API)
+  // ========================================
   return {
+    // State
     sites,
+    currentSite,
+    loading,
+    error,
+    
+    // Computed
+    siteCount,
+    hasSites,
+    
+    // Actions
+    createSite,
+    fetchSites,
+    fetchSiteById,
+    updateSite,
+    deleteSite,
+    
+    // Utils
+    getSiteById,
+    getSiteName,
+    clearError,
+    resetStore,
+
+    // Legacy compatibility
+    addsite,
     updatesite,
     getsites,
     getsitesDB,
-    addsite,
   }
 })
+
+// HMR Support
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useSiteStore, import.meta.hot))
+}

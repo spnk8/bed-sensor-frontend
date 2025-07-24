@@ -1,9 +1,11 @@
 <template>
-  <q-page class="q-pa-md">
-    <div class="row items-center q-mb-lg no-wrap q-gutter-x-md">
+  <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="col-6 row items-center">
         <q-icon name="info" size="md" class="q-mr-sm" />
-        <q-toolbar-title class="text-h5">ตั้งค่าเซนเซอร์</q-toolbar-title>
+        <q-toolbar-title style="vertical-align: middle" class="form-title"
+          >ตั้งค่าเซนเซอร์</q-toolbar-title
+        >
       </div>
       <div class="col-5 row justify-end items-center">
         <div class="q-mr-md">
@@ -84,5 +86,15 @@ onMounted(async () => {
 <style scoped>
 .black-border {
   border: 1px solid black;
+}
+
+.bg-page {
+  background: white;
+  font-family: 'Sarabun', sans-serif;
+}
+
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 </style>
