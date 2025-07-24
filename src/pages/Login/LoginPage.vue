@@ -4,7 +4,7 @@
       <q-card-section class="text-center">
         <!-- โลโก้ -->
         <div>
-          <img src="/public/bedicon/iconlogin.png" class="logo-image" />
+          <img src="/bedicon/iconlogin.png" class="logo-image" />
         </div>
 
         <!-- ข้อความแนะนำ -->
@@ -103,7 +103,7 @@ async function btnLogin() {
 /* พื้นหลังเป็นรูปห้องผู้ป่วย */
 .login-container {
   position: relative;
-  background-image: url('/public/bedicon/bed.jpg');
+  background-image: url('/bedicon/bed.jpg');
   background-size: cover;
   background-position: center;
   height: 100vh;

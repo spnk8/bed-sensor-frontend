@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+  <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div class="col-6 row items-center">
         <q-icon name="info" size="md" class="q-mr-sm" />
@@ -89,7 +89,7 @@ onMounted(async () => {
 }
 
 .bg-page {
-  background: #f7f9fa;
+  background: white;
   font-family: 'Sarabun', sans-serif;
 }
 

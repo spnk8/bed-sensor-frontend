@@ -204,7 +204,7 @@ const filteredSites = computed(() => {
 }
 
 /* .bg-page {
-  background: #f7f9fa;
+  background: white;
   font-family: 'Sarabun', sans-serif;
 } */
 

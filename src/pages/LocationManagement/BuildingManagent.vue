@@ -220,7 +220,7 @@ function selectBuilding(id: number) {
 }
 
 .bg-page {
-  background: #f7f9fa;
+  background: white;
 }
 .table-wrapper {
   width: 100%;

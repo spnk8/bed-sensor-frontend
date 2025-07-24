@@ -489,6 +489,12 @@ const columns: (
   width: 100%;
 }
 
+/* ✅ Pagination controls - ติดกับตาราง */
+.custom-table :deep(.q-table__bottom) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
 /* เพิ่มสไตล์สำหรับปุ่มปฏิทิน */
 :deep(.q-date) {
   min-width: 320px;

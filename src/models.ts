@@ -164,7 +164,7 @@ export interface Notification {
   patientName?: string
   sensorTypeName?: string
   details?: string
-  createdAt?: string
+  createdAt: string // ✅ เปลี่ยนจาก optional เป็น required
   notificationTitle?: string
   patientbed_id?: number
   patientroom_id?: number

@@ -158,7 +158,7 @@ const submitForm = async () => {
 
 <style scoped>
 /* .bg-page {
-  background: #f7f9fa;
+  background: white;
   font-family: 'Sarabun', sans-serif;
 } */
 .black-border {
