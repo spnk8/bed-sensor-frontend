@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="lHh lpr lFf" :class="{ 'content-expanded': isContentExpanded }">
+  <q-layout view="lHh Lpr lFf" :class="{ 'content-expanded': isContentExpanded }">
     <q-header elevated style="background-color: #00aed6; z-index: 3000;">
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
@@ -429,12 +429,16 @@ function formatFullDateTime(dateString: string | Date): string {
 .sidebar-drawer {
   background: #F3F7FE;
   border: none;
-  overflow: hidden !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
   z-index: 1500 !important;
   zoom: 1 !important;
   transform: scale(1) !important;
   transform-origin: 0 0 !important;
   transition: transform 0.28s ease !important;
+  position: fixed !important;
+  height: calc(100vh - 50px) !important;
+  top: 50px !important;
 }
 
 /* ปรับ page container ปกติ */
@@ -470,6 +474,7 @@ function formatFullDateTime(dateString: string | Date): string {
   transition: left 0.28s ease, width 0.28s ease !important;
   z-index: 3000 !important;
   position: fixed !important;
+  width: 100% !important;
 }
 
 /* ลบ CSS ปุ่ม toggle ที่ลอย */
@@ -514,9 +519,10 @@ function formatFullDateTime(dateString: string | Date): string {
 .sidebar-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   padding: 16px 12px;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   background: #F3F7FE;
   zoom: 1 !important;
   transform: scale(1) !important;
@@ -527,12 +533,12 @@ function formatFullDateTime(dateString: string | Date): string {
 .main-white-container {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
   background: white;
   border-radius: 12px;
   border: none;
   box-shadow: 0 1px 4px rgba(0,0,0,0.06);
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* ✅ Profile Section - กระจายให้พอดี */
