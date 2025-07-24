@@ -11,7 +11,7 @@
           <!-- <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" /> -->
         </q-menu>
 
-        <q-btn flat dense round icon="notifications" aria-label="Noti">
+        <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
           <q-badge v-if="activeNotificationsCount > 0" color="red" floating>{{
             activeNotificationsCount
           }}</q-badge>
@@ -684,5 +684,23 @@ function formatFullDateTime(dateString: string | Date): string {
   font-size: 16px !important;
   font-weight: 500;
   color: #f44336;
+}
+
+/* ✅ Notification Button - ล็อคตำแหน่งไว้ที่เดิม */
+.noti-button-fixed {
+  position: fixed !important;
+  top: 10px !important;
+  right: 20px !important;
+  z-index: 9999 !important;
+  background-color: rgba(0, 174, 214, 0.9) !important;
+  border-radius: 50% !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  transition: all 0.3s ease !important;
+}
+
+.noti-button-fixed:hover {
+  background-color: rgba(0, 174, 214, 1) !important;
+  transform: scale(1.05) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
 }
 </style>
