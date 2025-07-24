@@ -83,15 +83,17 @@
               class="col-2 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">รหัสผ่าน</label>
+              <label style="font-size: large">{{ isEditMode ? 'รหัสผ่านใหม่ (ถ้าต้องการเปลี่ยน)' : 'รหัสผ่าน' }}</label>
             </div>
             <div class="col-6">
               <q-input
                 filled
                 v-if="UserFormData"
                 v-model="UserFormData.user_password"
+                type="password"
+                :placeholder="isEditMode ? 'ใส่รหัสผ่านใหม่ถ้าต้องการเปลี่ยน' : 'กรุณาใส่รหัสผ่าน'"
                 lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่รหัสผ่าน']"
+                :rules="isEditMode ? [] : [(val) => !!val || 'กรุณาใส่รหัสผ่าน']"
                 dense
               />
             </div>
@@ -376,6 +378,8 @@ onMounted(async () => {
     await userStore.getUserById(UserId.value)
     if (userStore.userData) {
       UserFormData.value = { ...userStore.userData }
+      // 🔒 ไม่แสดงรหัสผ่านที่ถูก hash แล้ว - ให้เป็นค่าว่าง
+      UserFormData.value.user_password = ''
       await profileStore.getProfileById(UserFormData.value.profile_id)
       console.log('UserFormData.value vuaaild', UserFormData.value.build_id)
       ProfileFormData.value = profileStore.profileData
@@ -509,7 +513,17 @@ const submitForm = async () => {
       UserFormData.value.profile_id = 1
     }
     if (isEditMode.value) {
-      await userStore.updateUser(UserFormData.value.id, UserFormData.value)
+      // 🔒 ถ้าเป็นโหมดแก้ไขและรหัสผ่านว่าง ไม่ต้องส่งข้อมูลรหัสผ่าน
+      let updateData
+      if (!UserFormData.value.user_password || UserFormData.value.user_password.trim() === '') {
+        // ใช้ destructuring เพื่อแยก user_password ออก
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { user_password: _, ...dataWithoutPassword } = UserFormData.value
+        updateData = dataWithoutPassword
+      } else {
+        updateData = { ...UserFormData.value }
+      }
+      await userStore.updateUser(UserFormData.value.id, updateData)
       if (ProfileFormData.value) {
         ProfileFormData.value.name = UserFormData.value.name
         ProfileFormData.value.surname = UserFormData.value.last_name
