@@ -27,7 +27,7 @@ export const API_ENDPOINTS = {
 
   // Sites & Buildings
   SITES: '/sites',
-  BUILDINGS: '/buildings',
+  BUILDINGS: '/building',
   FLOORS: '/floors',
 
   // Patients & Profiles

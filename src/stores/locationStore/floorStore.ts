@@ -1,4 +1,3 @@
-// stores/floorStore.ts
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
