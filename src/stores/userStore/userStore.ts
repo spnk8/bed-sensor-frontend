@@ -3,6 +3,7 @@ import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 import { type User } from 'src/models'
+import { useAuthStore } from '../authStore/authStore'
 
 export const useUserStore = defineStore('user', () => {
   // ========================================
@@ -24,7 +25,6 @@ export const useUserStore = defineStore('user', () => {
   // ========================================
   const userCount = computed(() => users.value.length)
   const hasUsers = computed(() => users.value.length > 0)
-
   // ========================================
   // ACTIONS - AUTH
   // ========================================
@@ -81,6 +81,47 @@ export const useUserStore = defineStore('user', () => {
       loading.value = false
     }
   }
+
+    async function fetchAdminAllUsers( sites_id: number): Promise<User[]> {
+    try {
+      loading.value = true
+      error.value = null
+      const response = await axios.get<User[]>(`${apiUrlUsers}/site/${sites_id}`)
+      users.value = response.data
+      console.log('Fetched cu:', useAuthStore().currentUser)
+
+      console.log('Fetched Admin Users:', users.value)
+      return response.data
+      
+    } catch {
+      error.value = 'Failed to fetch users'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+      async function fetchStaffAllUsers( sites_id: number): Promise<User[]> {
+    try {
+      loading.value = true
+      error.value = null
+      const response = await axios.get<User[]>(`${apiUrlUsers}/staff/${sites_id}`)
+      users.value = response.data
+      console.log('Fetched cu:', useAuthStore().currentUser)
+
+      console.log('Fetched Admin Users:', users.value)
+      return response.data
+      
+    } catch {
+      error.value = 'Failed to fetch users'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+
+
 
   // READ - Fetch By ID
   async function fetchUserById(userId: number): Promise<User | null> {
@@ -217,7 +258,9 @@ export const useUserStore = defineStore('user', () => {
     fetchUserById,
     updateUser,
     deleteUser,
-    
+    fetchAdminAllUsers,
+    fetchStaffAllUsers,
+
     // Utils
     getUserByIdSync,
     getUserName,

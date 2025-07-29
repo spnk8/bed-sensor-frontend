@@ -88,6 +88,15 @@ async function btnLogin() {
         if (authStore.currentUser?.role_id == 2) {
           await router.push('/sensorsmanagementadmin-page')
         }
+        if (authStore.currentUser?.role_id == 3) {
+          await router.push('/sensorsmanagementadmin-page')
+        }
+        if (authStore.currentUser?.role_id == 4) {
+          await router.push('/patients-page')
+        }
+        if (authStore.currentUser?.role_id == 5) {
+          await router.push('/sensorsmanagementadmin-page')
+        }
       } else {
         showDialog.value = true
       }

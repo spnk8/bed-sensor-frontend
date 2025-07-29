@@ -263,22 +263,22 @@ function getThaiMenuTitle(englishTitle: string): string {
 
 // ✅ รายการลิงก์ของ Sidebar พร้อมไอคอนที่เหมาะสม
 const linksList: EssentialLinkProps[] = [
-  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1] },
+  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1,4,3] },
   { title: 'Sensor Management', icon: 'settings', link: '/sensorsmanagement-page', role: [1] },
   {
     title: 'Sensor Management',
     icon: 'settings',
     link: '/sensorsmanagementadmin-page',
-    role: [2, 3],
+    role: [2,3,5],
   },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1] },
-  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3] },
-  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2, 3] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1,4,3] },
+  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3 ,5] },
+  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2, 3,5] },
   {
     title: 'Notification History',
     icon: 'history',
     link: '/notification-history',
-    role: [1, 2, 3],
+    role: [1,2,3,4],
   },
 ]
 
@@ -361,9 +361,13 @@ function NameRole(roleId: number) {
     case 1:
       return 'พยาบาล'
     case 2:
-      return 'แอดมิน'
+      return 'Admin'
     case 3:
       return 'Super Admin'
+    case 4:
+      return 'Reception'
+        case 5:
+      return 'Staff'
     default:
       return '-'
   }

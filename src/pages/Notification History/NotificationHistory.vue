@@ -244,7 +244,7 @@ const sensorDetail = ref<{
   Device_id: null,
 })
 // const roleStore = useRoleStore()
-const templateDialog = ref(false)
+// const templateDialog = ref(false)
 // const userStore = useUserStore()
 // const dialogStore = useDialogStore()
 const profileStore = useProfileStore()

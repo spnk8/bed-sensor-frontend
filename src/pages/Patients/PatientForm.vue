@@ -40,6 +40,7 @@
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']"
                 dense
+                :disable="isRemarkOnly"
               />
             </div>
           </div>
@@ -60,6 +61,7 @@
                 inline
                 :error="!!sexError"
                 :error-message="sexError"
+                :disable="isRemarkOnly"
               />
             </div>
           </div>
@@ -69,7 +71,7 @@
               <label style="font-size: large; margin-top: 15px">วันเดือนปีเกิด</label>
             </div>
             <div class="col-6" style="margin-top: 15px">
-              <q-input filled v-model="birthDateModel" type="date" dense />
+              <q-input :disable="isRemarkOnly" filled v-model="birthDateModel" type="date" dense />
             </div>
           </div>
 
@@ -79,6 +81,7 @@
             </div>
             <div class="col-6">
               <q-select
+              :disable="isRemarkOnly"
                 filled
                 v-model="departmentModel"
                 label="แผนก"
@@ -107,6 +110,7 @@
             </div>
             <div class="col-6">
               <q-select
+              :disable="isRemarkOnly"
                 filled
                 v-model="roomModel"
                 label="เลือกเลขห้อง"
@@ -128,6 +132,7 @@
             </div>
             <div class="col-6">
               <q-select
+              :disable="isRemarkOnly"
                 filled
                 v-model="bedModel"
                 label="เลือกเลขเตียง"
@@ -150,7 +155,7 @@
               <label style="font-size: large">เบอร์ญาติ</label>
             </div>
             <div class="col-6">
-              <q-input filled v-if="patientFormData" v-model="patientFormData.telFam" dense />
+              <q-input :disable="isRemarkOnly" filled v-if="patientFormData" v-model="patientFormData.telFam" dense />
             </div>
           </div>
           <div class="row q-mb-md">
@@ -158,13 +163,13 @@
               <label style="font-size: large; margin-top: 15px">วันที่เข้ารักษา</label>
             </div>
             <div class="col-6" style="margin-top: 15px">
-              <q-input filled v-model="admitDateModel" type="date" dense />
+              <q-input :disable="isRemarkOnly" filled v-model="admitDateModel" type="date" dense />
             </div>
           </div>
         </div>
 
         <div class="col-4 flex flex-left">
-          <q-card bordered class="upload-container">
+          <q-card :disable="isRemarkOnly" bordered class="upload-container">
             <q-file
               ref="fileInput"
               v-model="file"
@@ -174,6 +179,7 @@
               outlined
               max-file-size="204800"
               @update:model-value="handleFileChange"
+              
             />
             <q-icon
               v-if="!patientImageUrl && !previewUrl"
@@ -207,6 +213,7 @@
                 v-model="patientFormData.remark"
                 type="textarea"
                 dense
+
               />
             </div>
           </div>
@@ -255,7 +262,9 @@ const fileInput = ref<InstanceType<typeof QFile> | null>(null)
 const previewUrl = ref<string | null>(null)
 const file = ref<File | null>(null)
 const patientId = ref<number | null>(null)
-
+import { useAuthStore } from 'src/stores/authStore/authStore'
+const authStore = useAuthStore()
+const isRemarkOnly = computed(() => authStore.currentUser?.role_id === 1)
 const triggerUpload = () => {
   if (!fileInput.value || !fileInput.value.$el) return
   fileInput.value.$el.click()
