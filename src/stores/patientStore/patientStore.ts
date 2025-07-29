@@ -158,12 +158,11 @@ export const usePatientStore = defineStore('patient', () => {
       loading.value = true
       error.value = null
 
-      const response = await axios.post(`${apiUrlAnalyseLLM}`, {
+      const response = await axios.post(`${apiUrlAnalyseLLM}/${patientId}`, {
         patient_id: patientId,
         user_id: authStore.currentUser?.id || 0,
       })
-
-      analyseMessage.value = response.data.message || ''
+      analyseMessage.value = (response.data.summary as string).trim().replace(/^"(.*)"$/, '$1')
       return true
     } catch {
       error.value = 'Failed to analyze patient'
@@ -293,7 +292,7 @@ export const usePatientStore = defineStore('patient', () => {
   }
 
   async function analysePatient(patient: Patient): Promise<void> {
-    // Alias for analyzePatient for backward compatibility
+    await fetchPatientById(patient.patient_id)
     await analyzePatient(patient.patient_id)
   }
 

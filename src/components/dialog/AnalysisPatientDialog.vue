@@ -6,7 +6,7 @@
       </div>
 
       <q-card-section align="center">
-        <div class="text-h6">ผลวิเคราะห์ผู้ป่วย</div>
+        <div class="text-h6">ผลวิเคราะห์ผู้ป่วย {{ patient.name }}</div>
 
         <div v-if="isLoading" class="q-my-md">
           <q-spinner color="primary" size="40px" />
@@ -30,9 +30,13 @@
 </template>
 
 <script setup lang="ts">
+import { type Patient } from 'src/models'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { ref } from 'vue'
 
+defineProps<{
+  patient: Patient
+}>()
 const emit = defineEmits(['close'])
 const isDialogVisible = ref(true)
 const patientStore = usePatientStore()

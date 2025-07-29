@@ -109,7 +109,7 @@
             <div class="col" style="font-size: 19px">
               เตียง {{ patient.bed_id }} - {{ patient.name }}
             </div>
-            
+
             <q-icon v-if="patient.statusLabel === 'Critical'" name="error" color="red" size="sm" />
             <q-space />
             <q-btn dense round flat icon="more_vert">
@@ -139,19 +139,27 @@
             <div class="col-6 flex flex-center column q-pa-md oxygen-container">
               <div class="oxygen-header">ออกซิเจนในเลือด</div>
               <div class="oxygen-number">
-                {{ patientStore.getOxygenDisplay(patient.oxygen) }}{{ (patient.oxygen !== -1 && patient.oxygen !== null && patient.oxygen !== undefined) ? '%' : '' }}
+                {{ patientStore.getOxygenDisplay(patient.oxygen)
+                }}{{
+                  patient.oxygen !== -1 && patient.oxygen !== null && patient.oxygen !== undefined
+                    ? '%'
+                    : ''
+                }}
               </div>
             </div>
           </div>
 
           <!-- BPM Section -->
           <div class="row border-top bmp-section">
-            <div class="col-6 q-pa-md row items-center justify-center border-right" style="min-height: 80px;">
+            <div
+              class="col-6 q-pa-md row items-center justify-center border-right"
+              style="min-height: 80px"
+            >
               <!-- <div class="text-bold">{{ patient.positionLabel }}</div> -->
               <q-btn
                 color="primary"
                 class="q-mb-md"
-                style="width: auto; height: auto; font-size: 16px; padding: 8px 16px;"
+                style="width: auto; height: auto; font-size: 16px; padding: 8px 16px"
                 @click="analysePatientWithAI(patient)"
               >
                 <template v-slot:default>
@@ -160,17 +168,36 @@
                 </template>
               </q-btn>
             </div>
-            <div class="col-6 q-pa-md row items-center justify-center" style="min-height: 80px;">
+            <div class="col-6 q-pa-md row items-center justify-center" style="min-height: 80px">
               <div class="text-h4">{{ patientStore.getHeartRateDisplay(patient.heartRate) }}</div>
-              <q-icon v-if="patient.heartRate !== -1 && patient.heartRate !== null && patient.heartRate !== undefined" name="favorite" color="red" size="md" class="q-ml-xs" />
-              <span v-if="patient.heartRate !== -1 && patient.heartRate !== null && patient.heartRate !== undefined" class="text-body1 q-ml-xs">bpm</span>
+              <q-icon
+                v-if="
+                  patient.heartRate !== -1 &&
+                  patient.heartRate !== null &&
+                  patient.heartRate !== undefined
+                "
+                name="favorite"
+                color="red"
+                size="md"
+                class="q-ml-xs"
+              />
+              <span
+                v-if="
+                  patient.heartRate !== -1 &&
+                  patient.heartRate !== null &&
+                  patient.heartRate !== undefined
+                "
+                class="text-body1 q-ml-xs"
+                >bpm</span
+              >
             </div>
           </div>
         </div>
       </div>
     </div>
     <AnalysisPatientDialog
-      v-if="isAnalysisDialog"
+      v-if="isAnalysisDialog && patientStore.currentPatient"
+      :patient="patientStore.currentPatient"
       @close="isAnalysisDialog = false"
     ></AnalysisPatientDialog>
   </q-page>
@@ -231,12 +258,12 @@ const loadPatients = async (force = false) => {
     await router.replace('/')
     return
   }
-  
+
   // ถ้าไม่ force และมีข้อมูลแล้ว ไม่ต้องโหลดใหม่
   if (!force && patientStore.patients.length > 0) {
     return
   }
-  
+
   try {
     // Clear store เฉพาะเมื่อ force refresh
     if (force) {
@@ -259,7 +286,7 @@ onActivated(async () => {
   if (patientStore.patients.length > 0) {
     return
   }
-  
+
   // โหลดข้อมูลทันที
   await loadPatients(false)
 })
@@ -296,7 +323,7 @@ const displayedPatients = computed(() => {
     // ใช้ข้อมูลจาก database เป็นค่า default ก่อน
     // แล้วค่อย override ด้วยข้อมูล real-time จาก WebSocket (ถ้ามี)
     const liveVitals = patientVitals.value.find((p) => p.id === patient.patient_id)
-    
+
     // ถ้า WebSocket ยังไม่เชื่อมต่อหรือไม่มีข้อมูล ใช้ข้อมูลจาก database
     const finalVitals = {
       heartRate: liveVitals?.heartRate ?? patient.heartRate,
@@ -306,14 +333,14 @@ const displayedPatients = computed(() => {
     }
 
     // แปลง status ให้เป็น type ที่ถูกต้อง (0 | 1)
-    const validStatus: 0 | 1 = (finalVitals.status === 0 || finalVitals.status === 1) 
-      ? finalVitals.status
-      : patient.status
+    const validStatus: 0 | 1 =
+      finalVitals.status === 0 || finalVitals.status === 1 ? finalVitals.status : patient.status
 
     // แปลง position ให้เป็น type ที่ถูกต้อง (1 | 2 | 3 | 4 | 5)
-    const validPosition: 1 | 2 | 3 | 4 | 5 = (finalVitals.position >= 1 && finalVitals.position <= 5) 
-      ? finalVitals.position as (1 | 2 | 3 | 4 | 5)
-      : patient.position
+    const validPosition: 1 | 2 | 3 | 4 | 5 =
+      finalVitals.position >= 1 && finalVitals.position <= 5
+        ? (finalVitals.position as 1 | 2 | 3 | 4 | 5)
+        : patient.position
 
     const updatedPatient = {
       ...patient,
