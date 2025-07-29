@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { ref } from 'vue'
 import axios from 'axios'
 
 export interface Floor {
@@ -9,49 +10,78 @@ export interface Floor {
   build_id: number
 }
 
-export const useFloorStore = defineStore('floor', {
-  state: () => ({
-    floors: [] as Floor[],
-    loading: false,
-    error: null as string | null,
-  }),
+export const useFloorStore = defineStore('floor', () => {
+  const floors = ref<Floor[]>([])
+  const loading = ref(false)
+  const error = ref<string | null>(null)
 
-  actions: {
-    async fetchFloors() {
-      this.loading = true
-      this.error = null
-      try {
-        const res = await axios.get<Floor[]>('/api/floors')
-        this.floors = res.data
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          this.error = err.message
-        } else {
-          this.error = String(err)
-        }
-      } finally {
-        this.loading = false
-      }
-    },
+  const fetchFloors = async () => {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await axios.get<Floor[]>('/api/floors')
+      floors.value = res.data
+    } catch (err: unknown) {
+      error.value = err instanceof Error ? err.message : String(err)
+    } finally {
+      loading.value = false
+    }
+  }
 
-    async createFloor(payload: Omit<Floor, 'id'>) {
-      this.loading = true
-      this.error = null
-      try {
-        const res = await axios.post<Floor>('/api/floors', payload)
-        this.floors.push(res.data)
-        return res.data
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          this.error = err.message
-          throw err
-        } else {
-          this.error = String(err)
-          throw new Error(this.error)
-        }
-      } finally {
-        this.loading = false
+  const createFloor = async (payload: Omit<Floor, 'id'>) => {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await axios.post<Floor>('/api/floors', payload)
+      floors.value.push(res.data)
+      return res.data
+    } catch (err: unknown) {
+      error.value = err instanceof Error ? err.message : String(err)
+      throw err
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const updateFloor = async (id: number, payload: Partial<Omit<Floor, 'id'>>) => {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await axios.patch<Floor>(`/api/floors/${id}`, payload)
+      const index = floors.value.findIndex((f) => f.id === id)
+      if (index !== -1) {
+        floors.value[index] = res.data
       }
-    },
-  },
+      return res.data
+    } catch (err: unknown) {
+      error.value = err instanceof Error ? err.message : String(err)
+      throw err
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const deleteFloor = async (id: number) => {
+    loading.value = true
+    error.value = null
+    try {
+      await axios.delete(`/api/floors/${id}`)
+      floors.value = floors.value.filter((f) => f.id !== id)
+    } catch (err: unknown) {
+      error.value = err instanceof Error ? err.message : String(err)
+      throw err
+    } finally {
+      loading.value = false
+    }
+  }
+
+  return {
+    floors,
+    loading,
+    error,
+    fetchFloors,
+    createFloor,
+    updateFloor,
+    deleteFloor,
+  }
 })

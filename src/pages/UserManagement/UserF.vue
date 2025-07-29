@@ -83,7 +83,9 @@
               class="col-2 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">{{ isEditMode ? 'รหัสผ่านใหม่ (ถ้าต้องการเปลี่ยน)' : 'รหัสผ่าน' }}</label>
+              <label style="font-size: large">{{
+                isEditMode ? 'รหัสผ่านใหม่ (ถ้าต้องการเปลี่ยน)' : 'รหัสผ่าน'
+              }}</label>
             </div>
             <div class="col-6">
               <q-input
@@ -326,11 +328,11 @@ import { type Profile, type User } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useUserStore } from 'stores/userStore/userStore'
 import { useRoleStore } from 'stores/roleStore/roleStore'
-import { useSiteStore } from 'stores/siteStore/siteStore'
-import { useBuildingStore } from 'stores/buildingStore/buildingStore' // Add this import if you have a building store
+import { useSiteStore } from 'src/stores/locationStore/siteStore'
+import { useBuildingStore } from 'src/stores/locationStore/buildingStore' // Add this import if you have a building store
 import { useProfileStore } from 'stores/profileStore/profileStore'
 import { useImageprofileStore } from 'src/stores/profileStore/ImageProfileStore'
-import { useFloorStore } from 'src/stores/floorStore/floorStore'
+import { useFloorStore } from 'src/stores/locationStore/floorStore'
 
 const floorStore = useFloorStore() // Add this if you have a floor store
 const profileStore = useProfileStore()
@@ -405,17 +407,17 @@ onUnmounted(async () => {
 })
 
 onMounted(async () => {
-  await roleStore.getRoles() // 2. Fetch roles
+  await roleStore.getRoles()
   rolesOptions.value = roleStore.roles.map((role) => ({
     label: role.roles_name,
     value: role.id,
   }))
-  await siteStore.getsites() // 2. Fetch roles
+  await siteStore.getsites()
   sitesOptions.value = siteStore.sites.map((site) => ({
     label: site.sites_name,
     value: site.id,
   }))
-  await floorStore.getfloors() // 2. Fetch roles
+  await floorStore.fetchFloors()
   floorOptions.value = floorStore.floors.map((floor) => ({
     label: floor.floor_name,
     value: floor.id,

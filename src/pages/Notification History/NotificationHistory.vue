@@ -223,6 +223,9 @@ import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import type { HistoryNotification } from 'src/models'
 import { useUserStore } from 'src/stores/userStore/userStore'
+// import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import { useProfileStore } from 'src/stores/profileStore/profileStore'
+// import { useRoleStore } from 'src/stores/roleStore/roleStore'
 import { useHisNotiStore } from 'src/stores/HistoryNotification/historyNotificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 
@@ -240,6 +243,11 @@ const sensorDetail = ref<{
   Sensor_type: null,
   Device_id: null,
 })
+// const roleStore = useRoleStore()
+// const templateDialog = ref(false)
+// const userStore = useUserStore()
+// const dialogStore = useDialogStore()
+const profileStore = useProfileStore()
 
 const HisNotis = ref<HistoryNotification[]>([])
 const patientStore = usePatientStore()
@@ -322,12 +330,20 @@ onMounted(async () => {
   HisNotis.value = await HisNotiStore.getHisNoti()
   await patientStore.fetchAllPatients()
   await userStore.getUsers()
+  await profileStore.fetchAllprofiles()
   console.log('Fetched HisNotis:', HisNotis.value)
   console.log('Fetched patients:', patientStore.patients)
 })
 
 // columns Table
 const columns: QTableProps['columns'] = [
+  {
+    name: 'Id',
+    label: 'รหัสการแจ้งเตือน',
+    field: 'Id',
+    align: 'left',
+    sortable: true,
+  },
   {
     name: 'Patient_Id',
     label: 'รหัสผู้ป่วย',
@@ -375,7 +391,11 @@ function getStatusText(status: number | null): string {
 
 function getUserName(userId: number) {
   const user = userStore.users.find((u) => u.id === userId)
-  return user ? user.name : 'ไม่พบข้อมูลผู้ใช้'
+  if (!user) {
+    return 'ไม่พบข้อมูลผู้ใช้'
+  }
+  const profile = profileStore.profiles.find((u) => u.id === user.profile_id)
+  return profile ? profile.name + profile.surname : 'ไม่พบชื่อผู้ใช้'
 }
 
 function formatDateThai(dateString: string | Date): string {
@@ -439,11 +459,21 @@ function formatDateThai(dateString: string | Date): string {
 
 :deep(.sensor-table thead th:first-child),
 :deep(.sensor-table tbody td:first-child) {
+  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
   border-left: 1px solid #000;
 }
 
 :deep(.sensor-table tbody td) {
   border-right: 1px solid #000;
+  border-bottom: 1px solid #ccc;
+}
+
+:deep(.sensor-table .q-table__middle) {
+  min-height: 700px;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 48px;
   border-bottom: 1px solid #ccc;
   padding: 12px 16px;
 }

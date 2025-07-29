@@ -9,14 +9,14 @@ export const API_ENDPOINTS = {
   // Auth
   AUTH: '/auth',
   AUTH_LOGIN: '/auth/login',
-  
+
   // Users
   USERS: '/users',
-  
+
   // Notifications
   NOTIFICATIONS: '/notification',
   HISTORY_NOTIFICATIONS: '/history-notification',
-  
+
   // Sensors
   SENSORS: '/sensors',
   SENSOR_TYPES: '/sensor-type',
@@ -24,25 +24,27 @@ export const API_ENDPOINTS = {
   SENSOR_TEMPLATES: '/sensor-templates',
   SENSOR_STATUS: '/master-status',
   SENSOR_STATUS_UPLOAD: '/master-status/upload',
-  
+
   // Sites & Buildings
   SITES: '/sites',
-  BUILDINGS: '/buildings',
+  BUILDINGS: '/building',
   FLOORS: '/floors',
-  
+
   // Patients & Profiles
   PATIENTS: '/patient',
   PROFILES: '/profiles',
-  
+
   // Roles & Permissions
   ROLES: '/roles',
-  
+
   // Files & Uploads
   UPLOADS: '/uploads',
-  
+
   // Location Management
   PROVINCES: '/provinces',
   LOCATION: '/location',
+
+  SITE_TYPES: '/sites-type',
 }
 
 // Helper function to build full URL

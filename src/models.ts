@@ -22,6 +22,12 @@ export interface site {
   prov_id: number | null
   site_global: string
 }
+export interface SiteType {
+  id: number
+  name: string
+  remark?: string
+  active: boolean
+}
 export interface Building {
   id: number
   build_name: string
@@ -47,22 +53,22 @@ export interface Floor {
   remark: string
 }
 export interface HistoryNotification {
- Id: number;
-  Patient_Id: number| null;
-  Noti_time:string| null;
-  Noti_type:string;
-  Noti_desc:string;
-  Noti_id: number| null;
-  Noti_setting_id: number| null;
-    Status: number| null;
-    Sensor_id: number| null;
-    Sensor_type: string| null;
-    Device_id: string| null;
-    User_id: number;
-    Patient_indate: string | null;
-    Patient_remark: string;
-    Patient_department: string;
-    Patient_room_num: number| null;
+  Id: number
+  Patient_Id: number | null
+  Noti_time: string | null
+  Noti_type: string
+  Noti_desc: string
+  Noti_id: number | null
+  Noti_setting_id: number | null
+  Status: number | null
+  Sensor_id: number | null
+  Sensor_type: string | null
+  Device_id: string | null
+  User_id: number
+  Patient_indate: string | null
+  Patient_remark: string
+  Patient_department: string
+  Patient_room_num: number | null
 }
 
 export interface Patient {

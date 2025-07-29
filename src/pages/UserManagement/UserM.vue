@@ -179,6 +179,8 @@ import { useUserStore } from 'src/stores/userStore/userStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
 import { useRoleStore } from 'src/stores/roleStore/roleStore'
+import { useAuthStore } from 'src/stores/authStore/authStore'
+const authStore = useAuthStore()
 const roleStore = useRoleStore()
 const templateDialog = ref(false)
 const router = useRouter()
@@ -232,7 +234,15 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 }
 
 onMounted(async () => {
-  users.value = await userStore.getUsers()
+  if (authStore.currentUser?.role_id === 3) {
+    // If user is Super Admin, fetch all users
+    users.value = await userStore.getUsers()
+  } else if (authStore.currentUser?.role_id === 5) {
+    users.value = await userStore.fetchStaffAllUsers(authStore.currentUser?.sites_id || 0)
+  }
+   else {
+    users.value = await userStore.fetchAdminAllUsers(authStore.currentUser?.sites_id || 0)
+  }
   await roleStore.getRoles()
 })
 

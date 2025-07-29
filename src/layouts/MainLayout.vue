@@ -1,10 +1,10 @@
 <template>
   <q-layout view="lHh Lpr lFf" :class="{ 'content-expanded': isContentExpanded }">
-    <q-header elevated style="background-color: #00aed6; z-index: 3000;">
+    <q-header elevated style="background-color: #00aed6; z-index: 3000">
       <q-toolbar>
         <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
         <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
-        
+
         <q-space />
 
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
@@ -45,7 +45,9 @@
                     <div class="row justify-between">
                       <!-- ข้อความหลัก -->
                       <div>
-                        <q-item-label class="text-bold">{{ noti.notificationTitle }} {{ noti.notificationInfo }}</q-item-label>
+                        <q-item-label class="text-bold"
+                          >{{ noti.notificationTitle }} {{ noti.notificationInfo }}</q-item-label
+                        >
                         <q-item-label caption>คุณ {{ noti.patientName }}</q-item-label>
                       </div>
                       <!-- ข้อความ "ห้อง 402/เตียง 3" อยู่ทางขวา -->
@@ -56,7 +58,9 @@
 
                     <!-- แถวที่สอง: เวลา + ปุ่ม -->
                     <div class="row justify-between items-center">
-                      <q-item-label caption>{{ formatNotificationTime(noti.createdAt) }}</q-item-label>
+                      <q-item-label caption>{{
+                        formatNotificationTime(noti.createdAt)
+                      }}</q-item-label>
 
                       <div class="row items-center">
                         <q-btn
@@ -89,8 +93,8 @@
       </q-toolbar>
     </q-header>
 
-    <q-drawer 
-      v-model="leftDrawerOpen" 
+    <q-drawer
+      v-model="leftDrawerOpen"
       side="left"
       show-if-above
       class="sidebar-drawer"
@@ -111,10 +115,10 @@
           </div>
 
           <div class="nav-menu">
-            <q-item 
-              v-for="link in filteredLinks" 
+            <q-item
+              v-for="link in filteredLinks"
               :key="link.title"
-              clickable 
+              clickable
               v-ripple
               class="nav-item"
               :to="link.link"
@@ -138,9 +142,7 @@
               <q-item-section avatar class="logout-icon">
                 <q-icon name="logout" size="24px" />
               </q-item-section>
-              <q-item-section class="logout-text">
-                ออกจากระบบ
-              </q-item-section>
+              <q-item-section class="logout-text"> ออกจากระบบ </q-item-section>
             </q-item>
           </div>
         </div>
@@ -165,7 +167,10 @@ import { ref, watchEffect, computed } from 'vue'
 import type { EssentialLinkProps as BaseEssentialLinkProps } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/authStore/authStore'
-import { useNotification, getNotificationTitle } from 'src/stores/notificationStore/notificationStore'
+import {
+  useNotification,
+  getNotificationTitle,
+} from 'src/stores/notificationStore/notificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
@@ -211,7 +216,7 @@ function openNotiDetail(noti: UINotification) {
     ประเภท: noti.notificationTitle,
     รายละเอียด: noti.notificationInfo,
     ห้อง: `ห้อง ${noti.patientroom_id} / เตียง ${noti.patientbed_id}`,
-    'วันที่และเวลาที่เกิดแจ้งเตือน': formatFullDateTime(noti.createdAt),  // ✅ ใช้ฟังก์ชันแสดงวันที่เวลาแบบเต็ม
+    วันที่และเวลาที่เกิดแจ้งเตือน: formatFullDateTime(noti.createdAt), // ✅ ใช้ฟังก์ชันแสดงวันที่เวลาแบบเต็ม
     ผู้รับผิดชอบการแจ้งเตือน: noti.userName,
   }
   showDialog.value = true
@@ -246,30 +251,35 @@ const toggleContentExpansion = () => {
 
 function getThaiMenuTitle(englishTitle: string): string {
   const titleMap: Record<string, string> = {
-    'Patients': 'ข้อมูลผู้ป่วย',
-    'Sensor Management': 'การจัดการเซ็นเซอร์', 
-    'Dashboard': 'แดชบอร์ด',
+    Patients: 'ข้อมูลผู้ป่วย',
+    'Sensor Management': 'การจัดการเซ็นเซอร์',
+    Dashboard: 'แดชบอร์ด',
     'User Management': 'จัดการผู้ใช้',
     'Location Management': 'จัดการสถานที่',
-    'Notification History': 'ประวัติแจ้งเตือน'
+    'Notification History': 'ประวัติแจ้งเตือน',
   }
   return titleMap[englishTitle] || englishTitle
 }
 
 // ✅ รายการลิงก์ของ Sidebar พร้อมไอคอนที่เหมาะสม
 const linksList: EssentialLinkProps[] = [
-  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1] },
+  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1,4,3] },
   { title: 'Sensor Management', icon: 'settings', link: '/sensorsmanagement-page', role: [1] },
   {
     title: 'Sensor Management',
     icon: 'settings',
     link: '/sensorsmanagementadmin-page',
-    role: [2, 3],
+    role: [2,3,5],
   },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1] },
-  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3] },
-  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2, 3] },
-  { title: 'Notification History', icon: 'history', link: '/notification-history', role: [1, 2, 3] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1,4,3] },
+  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3 ,5] },
+  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2, 3,5] },
+  {
+    title: 'Notification History',
+    icon: 'history',
+    link: '/notification-history',
+    role: [1,2,3,4],
+  },
 ]
 
 const filteredLinks = computed(() => {
@@ -299,7 +309,7 @@ watchEffect(() => {
         patientroom_id: noti.patientroom_id || Number(patientDetails?.room_id) || 0,
         userName: authStore.currentUser?.name || 'ไม่ทราบชื่อผู้แจ้งเตือน',
         isActive: noti.isActive,
-        createdAt: noti.createdAt,  // ✅ เพิ่ม createdAt mapping
+        createdAt: noti.createdAt, // ✅ เพิ่ม createdAt mapping
       }
     })
 })
@@ -318,8 +328,8 @@ async function confirmNoti(id: number) {
 async function confirmAll() {
   console.log('[✅ ยืนยันทั้งหมด]')
 
-  const activeNotifications = notifications.value.filter(noti => noti.isActive)
-  const notificationIds = activeNotifications.map(noti => noti.id)
+  const activeNotifications = notifications.value.filter((noti) => noti.isActive)
+  const notificationIds = activeNotifications.map((noti) => noti.id)
 
   if (notificationIds.length === 0) {
     return
@@ -340,9 +350,6 @@ const activeNotificationsCount = computed(() => {
   return notifications.value.filter((noti) => noti.isActive).length
 })
 
-
-
-
 // ✅ ฟังก์ชันออกจากระบบ
 async function btnLogout() {
   authStore.logout()
@@ -354,9 +361,13 @@ function NameRole(roleId: number) {
     case 1:
       return 'พยาบาล'
     case 2:
-      return 'แอดมิน'
+      return 'Admin'
     case 3:
       return 'Super Admin'
+    case 4:
+      return 'Reception'
+        case 5:
+      return 'Staff'
     default:
       return '-'
   }
@@ -395,7 +406,7 @@ function formatNotificationTime(dateString: string | Date): string {
     month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
   })
 }
 
@@ -412,7 +423,7 @@ function formatFullDateTime(dateString: string | Date): string {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit'
+    second: '2-digit',
   })
 }
 </script>
@@ -420,7 +431,7 @@ function formatFullDateTime(dateString: string | Date): string {
 <style scoped>
 /* ✅ Sidebar ทำงานตามปกติของ Quasar */
 .sidebar-drawer {
-  background: #F3F7FE;
+  background: #f3f7fe;
   border: none;
   overflow-y: auto !important;
   overflow-x: hidden !important;
@@ -464,7 +475,9 @@ function formatFullDateTime(dateString: string | Date): string {
 /* ลบ CSS ที่บังคับ sidebar เมื่อขยาย */
 
 :deep(.q-header) {
-  transition: left 0.28s ease, width 0.28s ease !important;
+  transition:
+    left 0.28s ease,
+    width 0.28s ease !important;
   z-index: 3000 !important;
   position: fixed !important;
   width: 100% !important;
@@ -516,7 +529,7 @@ function formatFullDateTime(dateString: string | Date): string {
   padding: 16px 12px;
   overflow-y: auto;
   overflow-x: hidden;
-  background: #F3F7FE;
+  background: #f3f7fe;
   zoom: 1 !important;
   transform: scale(1) !important;
   font-size: 14px !important;
@@ -530,7 +543,7 @@ function formatFullDateTime(dateString: string | Date): string {
   background: white;
   border-radius: 12px;
   border: none;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   overflow: visible;
 }
 
@@ -553,13 +566,13 @@ function formatFullDateTime(dateString: string | Date): string {
   left: 20px;
   right: 20px;
   height: 2px;
-  background-color: #6b7280;
+  background-color: #b6bbc4;
 }
 
 .profile-avatar {
   flex-shrink: 0;
-  border: 3px solid #e0e0e0;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .profile-info {
@@ -607,23 +620,23 @@ function formatFullDateTime(dateString: string | Date): string {
 }
 
 .nav-item:hover {
-  background: rgba(255,255,255,0.3);
+  background: rgba(255, 255, 255, 0.3);
   border: none;
   transform: translateY(-1px);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .nav-item-active {
   background: white !important;
   border: none !important;
   color: #000000;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   border-radius: 25px !important;
 }
 
 .nav-icon {
   min-width: 40px;
-  color: #6b7280;
+  color: #000000;
 }
 
 .nav-item-active .nav-icon {
@@ -633,7 +646,7 @@ function formatFullDateTime(dateString: string | Date): string {
 .nav-text {
   font-size: 16px !important;
   font-weight: 500;
-  color: #374151;
+  color: #414040;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 
@@ -663,9 +676,9 @@ function formatFullDateTime(dateString: string | Date): string {
 }
 
 .logout-item:hover {
-  background: rgba(244,67,54,0.1);
+  background: rgba(244, 67, 54, 0.1);
   transform: translateY(-1px);
-  box-shadow: 0 1px 4px rgba(244,67,54,0.08);
+  box-shadow: 0 1px 4px rgba(244, 67, 54, 0.08);
 }
 
 .logout-icon {
