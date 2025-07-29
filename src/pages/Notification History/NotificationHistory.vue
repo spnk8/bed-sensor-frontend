@@ -266,7 +266,7 @@ import type { HistoryNotification } from 'src/models'
 import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useUserStore } from 'src/stores/userStore/userStore'
 // import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
-// import { useProfileStore } from 'src/stores/profileStore/profileStore'
+import { useProfileStore } from 'src/stores/profileStore/profileStore'
 // import { useRoleStore } from 'src/stores/roleStore/roleStore'
 import { useHisNotiStore } from 'src/stores/HistoryNotification/historyNotificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
@@ -290,7 +290,7 @@ const sensorDetail = ref<{
 const templateDialog = ref(false)
 // const userStore = useUserStore()
 // const dialogStore = useDialogStore()
-// const profileStore = useProfileStore()
+const profileStore = useProfileStore()
 const HisNotis = ref<HistoryNotification[]>([])
 const patientStore = usePatientStore()
 const patientInfoDialog = ref(false)
@@ -321,6 +321,7 @@ onMounted(async () => {
   HisNotis.value = await HisNotiStore.getHisNoti()
   await patientStore.fetchAllPatients()
   await userStore.getUsers()
+  await profileStore.fetchAllprofiles()
   console.log('Fetched HisNotis:', HisNotis.value)
   console.log('Fetched patients:', patientStore.patients)
 })
@@ -329,7 +330,7 @@ onMounted(async () => {
 const columns: QTableProps['columns'] = [
   {
     name: 'Id',
-    label: 'Id',
+    label: 'รหัสการแจ้งเตือน',
     field: 'Id',
     align: 'left',
     sortable: true,
@@ -390,7 +391,9 @@ function showPatientInfo(row: HistoryNotification) {
 
 function getUserName(userId: number) {
   const user = userStore.users.find((u) => u.id === userId)
-  return user ? user.user_name : 'ไม่พบชื่อผู้ใช้'
+  
+  const profile = profileStore.profiles.find((u) => u.id === user?.profile_id)
+  return profile ? profile.name + profile.surname : 'ไม่พบชื่อผู้ใช้'
 }
 
 function getStatusText(status: number | null) {
@@ -427,27 +430,31 @@ function showPatientDetail(row: HistoryNotification) {
 }
 
 :deep(.sensor-table thead tr) {
-  background-color: #222d32; /* พื้นหลังดำ */
+  background-color: #222d32;
 }
 
 :deep(.sensor-table thead th) {
-  color: white; /* ตัวอักษรสีขาว */
+  color: white;
   font-size: 16px;
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
 }
 
-/* ลบเส้นขวาสุดของหัวตาราง */
-:deep(.sensor-table thead th:last-child) {
-  border-right: none;
+:deep(.sensor-table thead th:first-child),
+:deep(.sensor-table tbody td:first-child) {
+  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
 }
 
-/* แถวข้อมูล */
 :deep(.sensor-table tbody td) {
-  border-right: 1px solid #000; /* เส้นแนวตั้งสีดำ */
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #ccc;
 }
 
-/* ลบเส้นขวาสุดของข้อมูล */
-:deep(.sensor-table tbody td:last-child) {
-  border-right: none;
+:deep(.sensor-table .q-table__middle) {
+  min-height: 700px;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 48px;
+  border-bottom: 1px solid #ccc;
 }
 </style>
