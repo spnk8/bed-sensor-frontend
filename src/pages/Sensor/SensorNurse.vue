@@ -62,12 +62,14 @@
         :rows="rows"
         :columns="columns"
         row-key="id"
-        virtual-scroll
-        style="height: 770px"
+        separator="cell"
         class="sensor-table"
         flat
         bordered
-        :rows-per-page-options="[15]"
+        :rows-per-page-options="[5, 10, 13]"
+        :pagination="{ rowsPerPage: 13, page: 1 }"
+        :pagination-label="getPaginationLabel"
+        rows-per-page-label="จำนวนต่อหน้า:"
       >
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
@@ -176,20 +178,34 @@ import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
-import { usePatientStore } from 'src/stores/patientStore/patientStore'
 
 const templateDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
-const patientStore = usePatientStore()
 const template_name = ref('')
 const sensors = ref<Sensor[]>([])
 
-// ค้นหาด้วย Sensor ID
+// ค้นหาด้วย Sensor ID และข้อมูลอื่นๆ
 const search = ref('')
 const rows = computed(() => {
   if (!search.value) return sensors.value
-  return sensors.value.filter((row) => row.id.toString().includes(search.value.toString()))
+  const keyword = search.value.toString().toLowerCase()
+  return sensors.value.filter((row) => {
+    // สร้าง searchable string จาก fields ที่เป็น primitive values
+    const searchableFields = [
+      row.id?.toString(),
+      row.name,
+      row.mac,
+      row.desc,
+      row.sensorStatus,
+      row.patientId?.toString(),
+      row.patient?.name,
+      row.patient?.patient_id?.toString(),
+    ].filter(Boolean) // กรองค่า null/undefined ออก
+
+    const rowString = searchableFields.join(' ').toLowerCase()
+    return rowString.includes(keyword)
+  })
 })
 
 const reset = () => {
@@ -197,10 +213,14 @@ const reset = () => {
   sensorStore.selectedSensorType = null
 }
 
+// ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
+function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
+  return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
+}
+
 onMounted(async () => {
   await sensorStore.getSensors()
   await sensorStore.getSensorType()
-  await patientStore.fetchAllPatients()
   sensors.value = sensorStore.sensors
 })
 
@@ -242,8 +262,12 @@ const columns: QTableProps['columns'] = [
     name: 'patientID',
     label: 'รหัสผู้ป่วย',
     field: (row) => {
-      const patient = patientStore.patients.find((p) => p.sensors_id === row.id)
-      return patient ? `${patient.name} (ID: ${patient.patient_id})` : '-'
+      if (row.patient) {
+        return `${row.patient.name} (ID: ${row.patient.patient_id})`
+      } else if (row.patientId) {
+        return `ID: ${row.patientId}`
+      }
+      return '-'
     },
     align: 'center',
     sortable: true,
@@ -275,32 +299,108 @@ const columns: QTableProps['columns'] = [
   border-radius: 2;
 }
 
+/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
+:deep(.sensor-table) {
+  border: 1px solid #000;
+  border-radius: 0;
+  width: 100%;
+  font-family: 'Sarabun', sans-serif;
+  min-height: 600px;
+}
+
 :deep(.sensor-table thead tr) {
   background-color: #222d32;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
 }
 
 :deep(.sensor-table thead th) {
   color: white;
   font-size: 16px;
+  font-weight: bold;
   border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  text-align: center !important;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  vertical-align: middle;
+  box-sizing: border-box;
 }
 
 :deep(.sensor-table thead th:first-child),
 :deep(.sensor-table tbody td:first-child) {
-  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
+  border-left: 1px solid #000;
 }
 
 :deep(.sensor-table tbody td) {
   border-right: 1px solid #000;
-  border-bottom: 1px solid #ccc;
-}
-
-:deep(.sensor-table .q-table__middle) {
-  min-height: 700px;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  text-align: center !important;
+  font-size: 14px !important;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  vertical-align: middle;
+  box-sizing: border-box;
 }
 
 :deep(.sensor-table .q-table__middle tbody tr) {
-  height: 48px;
-  border-bottom: 1px solid #ccc;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  border-bottom: 1px solid #000;
+}
+
+/* ✅ เพิ่ม zebra striping - สลับสีเทา-ขาว */
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(even)) {
+  background-color: #f5f5f5;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(odd)) {
+  background-color: #ffffff;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:hover) {
+  background-color: #e3f2fd !important;
+}
+
+/* ✅ Pagination controls */
+:deep(.sensor-table .q-table__bottom) {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+:deep(.sensor-table .q-table__bottom .q-table__control) {
+  justify-content: flex-end;
+}
+
+/* ✅ ลบกรอบของ dropdown pagination */
+:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:before) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:after) {
+  border: none;
+}
+
+/* ✅ ซ่อน scrollbar ทั้งหมด */
+:deep(*) {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+:deep(*::-webkit-scrollbar) {
+  width: 0px;
+  background: transparent; /* Chrome/Safari/Webkit */
 }
 </style>

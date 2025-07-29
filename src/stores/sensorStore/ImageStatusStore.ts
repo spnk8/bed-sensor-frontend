@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export const useImageStatusStore = defineStore('ImageStatusStore', () => {
-  const apiUrl = 'http://localhost:3000/master-status/upload' // URL สำหรับอัปโหลดรูป
+  const apiUrl = buildApiUrl(API_ENDPOINTS.SENSOR_STATUS_UPLOAD) // URL สำหรับอัปโหลดรูป
   const uploadedImageUrl = ref<string | undefined>(undefined) // เก็บ URL รูปที่อัปโหลดล่าสุด
 
   // **🔹 อัปโหลดรูปภาพ**

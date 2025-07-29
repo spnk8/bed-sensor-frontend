@@ -58,12 +58,14 @@
         :rows="rows"
         :columns="columns"
         row-key="id"
-        virtual-scroll
-        style="height: 770px"
-        flat
+        separator="cell"
         class="sensor-table"
+        flat
         bordered
-        :rows-per-page-options="[15]"
+        :rows-per-page-options="[5, 10, 13]"
+        :pagination="{ rowsPerPage: 13, page: 1 }"
+        :pagination-label="getPaginationLabel"
+        rows-per-page-label="จำนวนต่อหน้า:"
       >
         <template v-slot:body-cell-status="props">
           <q-td :props="props">
@@ -184,7 +186,6 @@ const userStore = useUserStore()
 const dialogStore = useDialogStore()
 const profileStore = useProfileStore()
 const goToUserForm = () => router.push('/user-form')
-// ข้อมูล Mock Frontend
 const users = ref<User[]>([])
 const editData = (user_id: number) => router.push(`/user-form/${user_id}`)
 
@@ -195,7 +196,7 @@ const confirmDelete = async (user_id: number) => {
   )
 
   if (isConfirmed) {
-    await userStore.getUserById(user_id)
+    await userStore.fetchUserById(user_id)
     await profileStore.deleteprofile(userStore.userData?.profile_id || 0)
     await userStore.deleteUser(user_id)
     users.value = await userStore.getUsers()
@@ -223,6 +224,11 @@ const updateStatus = async (row: User, newStatus: number) => {
   await userStore.updateUser(row.id, { ...row, status: newStatus })
   // Refresh table data
   users.value = await userStore.getUsers()
+}
+
+// ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
+function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
+  return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
 }
 
 onMounted(async () => {
@@ -296,7 +302,7 @@ function getRoleName(code: string) {
 }
 
 /* .bg-page {
-  background: #f7f9fa;
+  background: white;
   font-family: 'Sarabun', sans-serif;
 } */
 
@@ -310,32 +316,111 @@ function getRoleName(code: string) {
   border: 1px solid black;
   border-radius: 2;
 }
+
+/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
+:deep(.sensor-table) {
+  border: 1px solid #000;
+  border-radius: 0;
+  width: 100%;
+  font-family: 'Sarabun', sans-serif;
+  min-height: 600px;
+}
+
 :deep(.sensor-table thead tr) {
   background-color: #222d32;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  box-sizing: border-box !important;
 }
 
 :deep(.sensor-table thead th) {
   color: white;
   font-size: 16px;
+  font-weight: bold;
   border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  text-align: center !important;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle;
 }
 
 :deep(.sensor-table thead th:first-child),
 :deep(.sensor-table tbody td:first-child) {
-  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
+  border-left: 1px solid #000;
 }
 
 :deep(.sensor-table tbody td) {
   border-right: 1px solid #000;
-  border-bottom: 1px solid #ccc;
-}
-
-:deep(.sensor-table .q-table__middle) {
-  min-height: 700px;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  text-align: center !important;
+  font-size: 14px !important;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  box-sizing: border-box !important;
+  vertical-align: middle;
 }
 
 :deep(.sensor-table .q-table__middle tbody tr) {
-  height: 48px;
-  border-bottom: 1px solid #ccc;
+  height: 50px !important;
+  max-height: 50px !important;
+  min-height: 50px !important;
+  box-sizing: border-box !important;
+  border-bottom: 1px solid #000;
+}
+
+/* ✅ เพิ่ม zebra striping - สลับสีเทา-ขาว */
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(even)) {
+  background-color: #f5f5f5;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(odd)) {
+  background-color: #ffffff;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:hover) {
+  background-color: #e3f2fd !important;
+}
+
+/* ✅ Pagination controls */
+:deep(.sensor-table .q-table__bottom) {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+:deep(.sensor-table .q-table__bottom .q-table__control) {
+  justify-content: flex-end;
+}
+
+/* ✅ ลบกรอบของ dropdown pagination */
+:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:before) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:after) {
+  border: none;
+}
+
+/* ✅ ซ่อน scrollbar ทั้งหมด */
+:deep(*) {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+:deep(*::-webkit-scrollbar) {
+  width: 0px;
+  background: transparent; /* Chrome/Safari/Webkit */
 }
 </style>

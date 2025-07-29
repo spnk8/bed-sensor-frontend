@@ -1,28 +1,23 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+  <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif;">
     <div class="row items-center justify-between q-mb-md no-wrap">
-      <div class="row items-center col-8">
-        <div>
-          <q-icon
-            v-for="size in ['md']"
-            :key="size"
-            :size="size"
-            name="info"
-            class="text-h5 q-mr-sm"
-            style="display: inline-block; vertical-align: middle"
-          />
-        </div>
-        <q-toolbar-title style="vertical-align: middle" class="form-title">
-          ประวัติการแจ้งเตือน
-        </q-toolbar-title>
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
       </div>
+      <q-toolbar-title class="form-title">ประวัติการแจ้งเตือน</q-toolbar-title>
 
       <div class="rowcol-2">
         <q-input
           outlined
           dense
           v-model="search"
-          type="text"
           placeholder="ค้นหา"
           class="q-mx-md"
           style="width: 330px"
@@ -32,246 +27,208 @@
           </template>
         </q-input>
       </div>
+
+      <!-- Export/Actions -->
+      <div class="rowcol-2">
+        <q-btn class="q-px-md bg-white text-black" flat style="border: 1px solid #ccc">
+          <q-menu>
+            <q-list style="min-width: 150px">
+              <q-item clickable v-close-popup @click="exportData">
+                <q-item-section>ส่งออกข้อมูล</q-item-section>
+              </q-item>
+            </q-list>
+          </q-menu>
+          <span class="q-mr-sm">ตัวเลือก</span>
+          <q-btn
+            round
+            icon="more_vert"
+            color="black"
+            text-color="white"
+            class="q-ml-sm"
+            style="width: 2px; height: 2px; font-size: 10px"
+          >
+          </q-btn>
+        </q-btn>
+      </div>
     </div>
 
     <!-- Table -->
     <div>
       <q-table
         :rows="rows"
-        :columns="visibleColumns"
+        :columns="columns"
         row-key="id"
-        virtual-scroll
-        style="height: 770px"
-        flat
+        separator="cell"
         class="sensor-table"
+        flat
         bordered
-        :rows-per-page-options="[15]"
+        :rows-per-page-options="[5, 10, 13]"
+        :pagination="{ rowsPerPage: 13, page: 1 }"
+        :pagination-label="getPaginationLabel"
+        rows-per-page-label="จำนวนต่อหน้า:"
       >
         <!-- ปุ่ม Action -->
-
-        <template v-slot:body-cell-sensor="props">
-          <q-td :props="props">
-            <q-btn
-              unelevated
-              color="black"
-              icon="folder"
-              label="เซ็นเซอร์"
-              @click="showSensorDetail(props.row)"
-              style="min-width: 120px"
-            />
-          </q-td>
-        </template>
         <template v-slot:body-cell-Additional_info="props">
           <q-td :props="props">
             <q-btn
-              unelevated
-              color="black"
-              icon="person"
-              label="ข้อมูลผู้ป่วย"
+              dense
+              text-color="white"
+              icon="search"
+              label="ข้อมูลผู้ป่วย"
+              class="q-mr-xs q-mb-xs"
+              size="sm"
               @click="showPatientDetail(props.row)"
-              style="min-width: 120px; margin-right: 8px"
+              style="min-width: 120px; border-radius: 4px; background-color: #222d32;"
             />
             <q-btn
-              unelevated
-              color="black"
+              dense
+              text-color="white"
               icon="warning"
               label="ข้อมูลการแจ้งเตือน"
+              class="q-mr-xs q-mb-xs"
+              size="sm"
               @click="showPatientInfo(props.row)"
-              style="min-width: 120px; margin-right: 8px"
+              style="min-width: 140px; border-radius: 4px; background-color: #222d32;"
             />
-            <!-- Add your second rectangle button here if needed -->
           </q-td>
         </template>
       </q-table>
-      <q-dialog v-model="patientInfoDialog">
-        <q-card style="min-width: 700px; max-width: 900px">
-          <q-card-section class="row items-center justify-between">
-            <div class="text-h6" style="width: 100%; text-align: center">ข้อมูลการแจ้งเตือน</div>
-            <q-btn
-              icon="close"
-              flat
-              round
-              dense
-              @click="patientInfoDialog = false"
-              style="position: absolute; top: 8px; right: 8px"
-            />
-          </q-card-section>
-          <q-card-section>
-            <div style="margin-bottom: 18px">
-              <b>รหัสผู้ป่วย:</b> {{ patientInfoDetail?.Patient_Id }}
-            </div>
-            <div style="margin-bottom: 18px">
-              <b>ชื่อผู้ป่วย:</b> {{ getName(String(patientInfoDetail?.Patient_Id)) }}
-            </div>
-            <div style="margin-bottom: 18px">
-              <b>วัน-เวลาแจ้งเตือน:</b> {{ patientInfoDetail?.Noti_time }}
-            </div>
-            <div style="margin-bottom: 18px">
-              <b>ประเภทแจ้งเตือน:</b> {{ patientInfoDetail?.Noti_type }}
-            </div>
-            <div style="margin-bottom: 18px">
-              <b>รายละเอียด:</b> {{ patientInfoDetail?.Noti_desc }}
-            </div>
-            <div style="margin-bottom: 18px">
-              <b>สถานะ:</b> {{ getStatusText(patientInfoDetail?.Status ?? null) }}
-            </div>
-            <div style="margin-bottom: 18px">
-              <b>ผู้ใช้งาน:</b> {{ getUserName(patientInfoDetail?.User_id ?? 0) }}
-            </div>
-          </q-card-section>
-          <q-card-actions align="center">
-            <q-btn
-              class="button"
-              label="ยืนยัน"
-              color="black"
-              @click="patientInfoDialog = false"
-              style="width: 120px"
-            />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
-      <q-dialog v-model="patientDetailDialog">
-        <q-card style="min-width: 700px; max-width: 900px">
-          <q-card-section class="row items-center justify-between">
-            <div class="text-h6" style="width: 100%; text-align: center">ข้อมูลผู้ป่วย</div>
-            <q-btn
-              icon="close"
-              flat
-              round
-              dense
-              @click="patientDetailDialog = false"
-              style="position: absolute; top: 8px; right: 8px"
-            />
-          </q-card-section>
-          <q-card-section>
-            <div style="margin-bottom: 18px">
-              <b>รหัสผู้ป่วย:</b> {{ patientDetail?.Patient_Id }}
-            </div>
-            <div style="margin-bottom: 18px">
-              <b>ชื่อผู้ป่วย:</b> {{ getName(String(patientDetail?.Patient_Id)) }}
-            </div>
-            <!-- Add more patient info fields as needed -->
-          </q-card-section>
-          <q-card-actions align="center">
-            <q-btn
-              class="button"
-              label="ยืนยัน"
-              color="black"
-              @click="patientDetailDialog = false"
-              style="width: 120px"
-            />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
-      <!-- Template Create -->
-      <q-dialog v-model="templateDialog">
-        <q-card style="width: 600px; height: 280px" class="card_template">
-          <q-card-section>
-            <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
-          </q-card-section>
-
-          <q-card-section>
-            <div class="col q-col-gutter-md">
-              <div class="col-12">
-                <q-input
-                  outlined
-                  dense
-                  v-model="name"
-                  placeholder="Template Name"
-                  class="q-mx-md"
-                  style="width: 500px"
-                >
-                </q-input>
-              </div>
-              <div class="col-12" style="margin-left: 17px">
-                <q-btn-dropdown style="width: 500px" class="q-pa-xs">
-                  <template v-slot:label>
-                    <div class="row justify-between items-center full-width">
-                      <span class="text-left" style="margin-left: 7px">DROPDOWN BUTTON</span>
-                    </div>
-                  </template>
-                  <q-list>
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Photos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Videos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Articles</q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-btn-dropdown>
-              </div>
-            </div>
-          </q-card-section>
-
-          <q-card-actions align="center" style="margin: 12px">
-            <q-btn
-              class="button"
-              label="ยืนยัน"
-              color="black"
-              v-close-popup
-              style="margin-right: 26px"
-            />
-            <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
     </div>
+
+    <!-- Patient Info Dialog -->
+    <q-dialog v-model="patientInfoDialog">
+      <q-card style="min-width: 700px; max-width: 900px">
+        <q-card-section class="row items-center justify-between">
+          <div class="text-h6" style="width: 100%; text-align: center">ข้อมูลการแจ้งเตือน</div>
+          <q-btn
+            icon="close"
+            flat
+            round
+            dense
+            @click="patientInfoDialog = false"
+            style="position: absolute; top: 8px; right: 8px"
+          />
+        </q-card-section>
+        <q-card-section>
+          <div style="margin-bottom: 18px">
+            <b>รหัสผู้ป่วย:</b> {{ patientInfoDetail?.Patient_Id }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>ชื่อผู้ป่วย:</b> {{ getName(String(patientInfoDetail?.Patient_Id)) }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>วัน-เวลาแจ้งเตือน:</b> {{ patientInfoDetail?.Noti_time }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>ประเภทแจ้งเตือน:</b> {{ patientInfoDetail?.Noti_type }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>รายละเอียด:</b> {{ patientInfoDetail?.Noti_desc }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>สถานะ:</b> {{ getStatusText(patientInfoDetail?.Status ?? null) }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>ผู้ใช้งาน:</b> {{ getUserName(patientInfoDetail?.User_id ?? 0) }}
+          </div>
+        </q-card-section>
+        <q-card-actions align="center">
+          <q-btn
+            class="button"
+            label="ยืนยัน"
+            color="black"
+            @click="patientInfoDialog = false"
+            style="width: 120px"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <!-- Patient Detail Dialog -->
+    <q-dialog v-model="patientDetailDialog">
+      <q-card style="min-width: 700px; max-width: 900px">
+        <q-card-section class="row items-center justify-between">
+          <div class="text-h6" style="width: 100%; text-align: center">ข้อมูลผู้ป่วย</div>
+          <q-btn
+            icon="close"
+            flat
+            round
+            dense
+            @click="patientDetailDialog = false"
+            style="position: absolute; top: 8px; right: 8px"
+          />
+        </q-card-section>
+        <q-card-section>
+          <div style="margin-bottom: 18px">
+            <b>รหัสผู้ป่วย:</b> {{ patientDetail?.Patient_Id }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>ชื่อผู้ป่วย:</b> {{ getName(String(patientDetail?.Patient_Id)) }}
+          </div>
+        </q-card-section>
+        <q-card-actions align="center">
+          <q-btn
+            class="button"
+            label="ยืนยัน"
+            color="black"
+            @click="patientDetailDialog = false"
+            style="width: 120px"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <!-- Sensor Dialog -->
+    <q-dialog v-model="sensorDialog">
+      <q-card style="min-width: 600px; max-width: 800px">
+        <q-card-section class="row items-center justify-between">
+          <div class="text-h6" style="width: 100%; text-align: center">ข้อมูลเซ็นเซอร์</div>
+          <q-btn
+            icon="close"
+            flat
+            round
+            dense
+            @click="sensorDialog = false"
+            style="position: absolute; top: 8px; right: 8px"
+          />
+        </q-card-section>
+        <q-card-section>
+          <div style="margin-bottom: 18px">
+            <b>Sensor ID:</b> {{ sensorDetail?.Sensor_id }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>ประเภทเซ็นเซอร์:</b> {{ sensorDetail?.Sensor_type }}
+          </div>
+          <div style="margin-bottom: 18px">
+            <b>Device ID:</b> {{ sensorDetail?.Device_id }}
+          </div>
+        </q-card-section>
+        <q-card-actions align="center">
+          <q-btn
+            class="button"
+            label="ยืนยัน"
+            color="black"
+            @click="sensorDialog = false"
+            style="width: 120px"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
   </q-page>
-  <q-dialog v-model="sensorDialog">
-    <q-card style="min-width: 500px; max-width: 700px">
-      <q-card-section class="row items-center justify-between">
-        <div class="text-h6" style="width: 100%; text-align: center">ข้อมูลเซ็นเซอร์</div>
-        <q-btn
-          icon="close"
-          flat
-          round
-          dense
-          @click="sensorDialog = false"
-          style="position: absolute; top: 8px; right: 8px"
-        />
-      </q-card-section>
-      <q-card-section>
-        <div style="margin-bottom: 18px"><b>Sensor ID:</b> {{ sensorDetail.Sensor_id }}</div>
-        <div style="margin-bottom: 18px"><b>Sensor Type:</b> {{ sensorDetail.Sensor_type }}</div>
-        <div style="margin-bottom: 18px"><b>Device ID:</b> {{ sensorDetail.Device_id }}</div>
-      </q-card-section>
-      <q-card-actions align="center">
-        <q-btn
-          class="button"
-          label="ยืนยัน"
-          color="black"
-          @click="sensorDialog = false"
-          style="width: 120px"
-        />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import type { HistoryNotification } from 'src/models'
-import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useUserStore } from 'src/stores/userStore/userStore'
 // import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
 // import { useRoleStore } from 'src/stores/roleStore/roleStore'
 import { useHisNotiStore } from 'src/stores/HistoryNotification/historyNotificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-import { useAuthStore } from 'src/stores/authStore/authStore'
-const authStore = useAuthStore()
+
 const userStore = useUserStore()
 const patientDetailDialog = ref(false)
 const patientDetail = ref<HistoryNotification | null>(null)
@@ -291,17 +248,69 @@ const templateDialog = ref(false)
 // const userStore = useUserStore()
 // const dialogStore = useDialogStore()
 const profileStore = useProfileStore()
+
 const HisNotis = ref<HistoryNotification[]>([])
 const patientStore = usePatientStore()
 const patientInfoDialog = ref(false)
 const patientInfoDetail = ref<HistoryNotification | null>(null)
 
-function showSensorDetail(row: HistoryNotification) {
-  sensorDetail.value.Sensor_id = row.Sensor_id
-  sensorDetail.value.Sensor_type = row.Sensor_type
-  sensorDetail.value.Device_id = row.Device_id
-  sensorDialog.value = true
+function showPatientDetail(row: HistoryNotification) {
+  patientDetail.value = row
+  patientDetailDialog.value = true
 }
+
+function showPatientInfo(row: HistoryNotification) {
+  patientInfoDetail.value = row
+  patientInfoDialog.value = true
+}
+
+// ✅ เพิ่มฟังก์ชันสำหรับ Export ข้อมูล
+function exportData() {
+  try {
+    const csvContent = convertToCSV(rows.value)
+    downloadCSV(csvContent, 'notification-history.csv')
+  } catch (error) {
+    console.error('Error exporting data:', error)
+  }
+}
+
+function convertToCSV(data: HistoryNotification[]) {
+  const headers = ['ID', 'รหัสผู้ป่วย', 'ชื่อผู้ป่วย', 'วัน-เวลาแจ้งเตือน', 'ประเภทการแจ้งเตือน', 'รายละเอียด', 'สถานะ']
+  const csvRows = [headers.join(',')]
+  
+  data.forEach(row => {
+    const values = [
+      row.Id,
+      row.Patient_Id,
+      getName(String(row.Patient_Id)),
+      row.Noti_time ? formatDateThai(row.Noti_time) : 'ไม่พบข้อมูล',
+      row.Noti_type,
+      row.Noti_desc,
+      getStatusText(row.Status)
+    ]
+    csvRows.push(values.join(','))
+  })
+  
+  return csvRows.join('\n')
+}
+
+function downloadCSV(csvContent: string, filename: string) {
+  const blob = new Blob([csvContent], { type: 'text/csv' })
+  const url = window.URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.setAttribute('hidden', '')
+  a.setAttribute('href', url)
+  a.setAttribute('download', filename)
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+}
+
+// ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
+function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
+  return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
+}
+
 const search = ref('')
 
 const rows = computed(() => {
@@ -336,99 +345,106 @@ const columns: QTableProps['columns'] = [
     sortable: true,
   },
   {
-    name: 'Patient_id',
+    name: 'Patient_Id',
     label: 'รหัสผู้ป่วย',
     field: 'Patient_Id',
     align: 'left',
     sortable: true,
   },
   {
-    name: 'Patient_id',
-    label: 'ชื่อผู้ป่วย',
+    name: 'Patient_name',
+    label: 'ชื่อ-นามสกุล',
     field: (row) => getName(String(row.Patient_Id)),
     align: 'left',
     sortable: true,
   },
   {
     name: 'Noti_time',
-    label: 'วัน-เวลาแจ้งเตือน',
-    field: 'Noti_time',
+    label: 'เวลาแจ้งเตือน',
+    field: (row) => row.Noti_time ? formatDateThai(row.Noti_time) : 'ไม่พบข้อมูล',
     align: 'left',
     sortable: true,
   },
   {
-    name: 'sensor',
-    label: 'เซ็นเซอร์',
-    field: 'sensor',
-    align: 'center',
-    sortable: false,
-  },
-  {
     name: 'Additional_info',
-    label: 'ดูข้อมูลเพิ่มเติม',
+    label: 'ข้อมูลเพิ่มเติม',
     field: 'Additional_info',
     align: 'center',
-    sortable: false,
   },
 ]
-const visibleColumns = computed(() => {
-  // Only show "sensor" column for role 2 or 3
-  if (authStore.currentUser?.role_id === 2 || authStore.currentUser?.role_id === 3) {
-    return columns
-  }
-  // Filter out the "sensor" column for other roles
-  return columns.filter((col) => col.name !== 'sensor')
-})
 
-function getName(code: string) {
-  const name = patientStore.patients.find((r) => String(r.patient_id) === code)
-  return name ? name.name : code
+function getName(patientId: string): string {
+  const patient = patientStore.patients.find((p) => p.patient_id === Number(patientId))
+  return patient ? patient.name : 'ไม่พบข้อมูล'
 }
-function showPatientInfo(row: HistoryNotification) {
-  patientInfoDetail.value = row
-  patientInfoDialog.value = true
+
+function getStatusText(status: number | null): string {
+  switch (status) {
+    case 0:
+      return 'ไม่ยืนยัน'
+    case 1:
+      return 'ยืนยันแล้ว'
+    default:
+      return 'ไม่ทราบสถานะ'
+  }
 }
 
 function getUserName(userId: number) {
   const user = userStore.users.find((u) => u.id === userId)
-  
-  const profile = profileStore.profiles.find((u) => u.id === user?.profile_id)
+  if (!user) {
+    return 'ไม่พบข้อมูลผู้ใช้'
+  }
+  const profile = profileStore.profiles.find((u) => u.id === user.profile_id)
   return profile ? profile.name + profile.surname : 'ไม่พบชื่อผู้ใช้'
 }
 
-function getStatusText(status: number | null) {
-  if (status === 1) return 'ดำเนินการแล้ว'
-  if (status === 0) return 'ยังไม่ดำเนินการแล้ว'
-  return ''
-}
-function showPatientDetail(row: HistoryNotification) {
-  patientDetail.value = row
-  patientDetailDialog.value = true
+function formatDateThai(dateString: string | Date): string {
+  if (!dateString) return ''
+  
+  const date = new Date(dateString)
+  if (isNaN(date.getTime())) return ''
+  
+  const thaiMonths = [
+    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+  ]
+  
+  const day = date.getDate()
+  const month = thaiMonths[date.getMonth()]
+  const year = date.getFullYear() + 543
+  const hours = date.getHours().toString().padStart(2, '0')
+  const minutes = date.getMinutes().toString().padStart(2, '0')
+  
+  return `${day} ${month} ${year} เวลา ${hours}:${minutes} น.`
 }
 </script>
 
 <style scoped>
+/* ✅ สไตล์แบบเดียวกับ Sensor Management */
+.bg-page {
+  background: white;
+}
+
 .form-title {
   font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 
+.sensor-table {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+
 .button {
   width: 100px;
-  border: 1px solid black;
-  border-radius: 0%;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-weight: 500;
+  text-transform: none;
 }
 
-/* .bg-page {
-  background: #f7f9fa;
-  font-family: 'Sarabun', sans-serif;
-} */
-
-.card_template {
-  border: 1px solid black;
-  border-radius: 2;
-}
-
+/* ✅ Table styling เหมือน Sensor Management */
 :deep(.sensor-table thead tr) {
   background-color: #222d32;
 }
@@ -436,12 +452,15 @@ function showPatientDetail(row: HistoryNotification) {
 :deep(.sensor-table thead th) {
   color: white;
   font-size: 16px;
+  font-weight: bold;
+  padding: 12px 16px;
   border-right: 1px solid #000;
 }
 
 :deep(.sensor-table thead th:first-child),
 :deep(.sensor-table tbody td:first-child) {
   border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
+  border-left: 1px solid #000;
 }
 
 :deep(.sensor-table tbody td) {
@@ -456,5 +475,173 @@ function showPatientDetail(row: HistoryNotification) {
 :deep(.sensor-table .q-table__middle tbody tr) {
   height: 48px;
   border-bottom: 1px solid #ccc;
+  padding: 12px 16px;
+}
+
+:deep(.sensor-table tbody tr:hover) {
+  background: #e3f2fd;
+}
+
+:deep(.sensor-table .q-table__middle) {
+  overflow: auto;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 24px;
+  border-bottom: 1px solid #000;
+}
+
+/* ✅ Action buttons styling */
+:deep(.q-btn.q-btn--round) {
+  width: 36px;
+  height: 36px;
+}
+
+:deep(.q-btn.q-btn--dense) {
+  font-size: 14px;
+}
+
+/* ✅ Search input styling */
+:deep(.q-field--outlined .q-field__control) {
+  border-radius: 6px;
+}
+
+/* ✅ Menu styling */
+:deep(.q-menu) {
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+:deep(.q-item) {
+  padding: 12px 16px;
+  transition: background 0.2s;
+}
+
+:deep(.q-item:hover) {
+  background: #f0f0f0;
+}
+
+/* ✅ ซ่อน scrollbar ทั้งหมด */
+:deep(*) {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* Internet Explorer 10+ */
+}
+
+:deep(*::-webkit-scrollbar) {
+  width: 0px;
+  background: transparent; /* Chrome/Safari/Webkit */
+}
+
+/* ✅ ซ่อน pagination เนื่องจากใช้ virtual scroll */
+:deep(.sensor-table .q-table__bottom) {
+  display: flex;
+  justify-content: flex-end;
+}
+
+:deep(.sensor-table .q-table__bottom .q-table__control) {
+  justify-content: flex-end;
+}
+
+/* ✅ ลบกรอบของ dropdown pagination */
+:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:before) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:after) {
+  border: none;
+}
+
+/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
+:deep(.sensor-table) {
+  border: 1px solid #000;
+  border-radius: 0;
+  width: 100%;
+  font-family: 'Sarabun', sans-serif;
+  min-height: 600px;
+}
+
+:deep(.sensor-table thead tr) {
+  background-color: #222d32;
+}
+
+:deep(.sensor-table thead th) {
+  color: white;
+  font-size: 16px;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  text-align: center !important;
+  height: 50px !important;
+  vertical-align: middle;
+}
+
+:deep(.sensor-table thead th:first-child),
+:deep(.sensor-table tbody td:first-child) {
+  border-left: 1px solid #000;
+}
+
+:deep(.sensor-table tbody td) {
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+  padding: 8px 12px;
+  height: 50px !important;
+  vertical-align: middle;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr) {
+  height: 50px !important;
+  border-bottom: 1px solid #000;
+}
+
+/* ✅ เพิ่ม zebra striping - สลับสีเทา-ขาว */
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(even)) {
+  background-color: #f5f5f5;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:nth-child(odd)) {
+  background-color: #ffffff;
+}
+
+:deep(.sensor-table .q-table__middle tbody tr:hover) {
+  background-color: #e3f2fd !important;
+}
+
+/* ✅ Pagination controls */
+:deep(.sensor-table .q-table__bottom) {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+:deep(.sensor-table .q-table__bottom .q-table__control) {
+  justify-content: flex-end;
+}
+
+/* ✅ ลบกรอบของ dropdown pagination */
+:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:before) {
+  border: none;
+}
+
+:deep(.sensor-table .q-table__bottom .q-field__control:after) {
+  border: none;
+}
+
+/* ✅ จัดตัวอักษรให้อยู่ตรงกลางทุกคอลัมน์ */
+:deep(.sensor-table thead th) {
+  text-align: center !important;
+}
+
+:deep(.sensor-table tbody td) {
+  text-align: center !important;
+  font-size: 14px !important;
 }
 </style>

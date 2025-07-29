@@ -192,7 +192,7 @@ onMounted(async () => {
   line-height: 2;
 }
 /* .bg-page {
-  background: #f7f9fa;
+  background: white;
   font-family: 'Sarabun', sans-serif;
 } */
 </style>

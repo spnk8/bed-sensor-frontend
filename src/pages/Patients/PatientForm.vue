@@ -237,7 +237,7 @@ import { QFile } from 'quasar'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useImagePatientStore } from 'src/stores/patientStore/ImagePatientStore'
 import { useRouter, useRoute } from 'vue-router'
-import { computed, onMounted, ref, onUnmounted } from 'vue'
+import { computed, onMounted, onActivated, ref, onUnmounted, watch } from 'vue'
 import { type Patient } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
@@ -320,17 +320,33 @@ const uploadedImage = ref('')
 //ref model
 const patientFormData = ref<Patient | null>(null)
 
-//load data Edit Mode or Create Mode
-onMounted(async () => {
+// ฟังก์ชันสำหรับโหลดข้อมูล
+const loadFormData = async () => {
+  console.log('🚀 Loading form data...')
   if (isEditMode.value) {
     patientId.value = Number(route.params.id)
+    console.log('📝 Edit mode - Loading patient ID:', patientId.value)
     await patientStore.fetchPatientById(patientId.value)
     if (patientStore.patientData) {
       patientFormData.value = { ...patientStore.patientData }
       uploadedImage.value = patientStore.patientData.image || ''
+      console.log('✅ Patient data loaded for editing')
     }
   } else {
-    patientFormData.value = await patientStore.getEmptyPatient()
+    console.log('➕ Create mode - Setting empty patient')
+    patientFormData.value = patientStore.getEmptyPatient()
+  }
+}
+
+//load data Edit Mode or Create Mode
+onMounted(loadFormData)
+
+onActivated(loadFormData)
+
+// Watch route params เมื่อมีการเปลี่ยน ID
+watch(() => route.params.id, async (newId) => {
+  if (newId !== undefined) {
+    await loadFormData()
   }
 })
 
