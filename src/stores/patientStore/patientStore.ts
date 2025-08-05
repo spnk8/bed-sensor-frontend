@@ -110,16 +110,10 @@ export const usePatientStore = defineStore('patient', () => {
     try {
       loading.value = true
       error.value = null
-
+      console.log('Updating patient:', id, updates)
       const response = await axios.put<Patient>(`${apiUrl}/${id}`, updates)
 
-      // Update in local state
-      const index = patients.value.findIndex((patient) => patient.patient_id === id)
-      if (index !== -1) {
-        patients.value[index] = response.data
-      }
-
-      return true
+      return response.data ? true : false
     } catch {
       error.value = 'Failed to update patient'
       return false
@@ -208,7 +202,7 @@ export const usePatientStore = defineStore('patient', () => {
       heartRate: 0,
       create_user_id: null,
       update_user_id: null,
-      sensors_id: null,
+      sensor_id: null,
     }
   }
 

@@ -89,7 +89,7 @@ export interface Patient {
   heartRate: number
   create_user_id: number | null
   update_user_id: number | null
-  sensors_id: number | null
+  sensor_id: number | null
 }
 
 export interface PatientStatus {

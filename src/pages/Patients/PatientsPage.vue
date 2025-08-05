@@ -35,25 +35,25 @@
           </template>
         </q-input>
 
-<q-btn
-  v-if="authStore.currentUser?.role_id !== 1"
-  class="q-px-md bg-white text-black"
-  flat
-  style="border: 1px solid #ccc"
-  @click="goToPatientForm"
->
-  <div class="row items-center no-wrap">
-    <span class="q-mr-sm">เพิ่ม</span>
-    <q-btn
-      round
-      icon="add"
-      color="black"
-      text-color="white"
-      class="q-ml-sm"
-      style="width: 2px; height: 2px; font-size: 10px"
-    />
-  </div>
-</q-btn>
+        <q-btn
+          v-if="authStore.currentUser?.role_id !== 1"
+          class="q-px-md bg-white text-black"
+          flat
+          style="border: 1px solid #ccc"
+          @click="goToPatientForm"
+        >
+          <div class="row items-center no-wrap">
+            <span class="q-mr-sm">เพิ่ม</span>
+            <q-btn
+              round
+              icon="add"
+              color="black"
+              text-color="white"
+              class="q-ml-sm"
+              style="width: 2px; height: 2px; font-size: 10px"
+            />
+          </div>
+        </q-btn>
 
         <q-btn-dropdown
           color="white"
@@ -123,7 +123,12 @@
                     <q-item-section>แก้ไขข้อมูล</q-item-section>
                   </q-item>
 
-                  <q-item v-if="authStore.currentUser?.role_id !== 1" clickable v-close-popup @click="confirmDelete(patient.patient_id) ">
+                  <q-item
+                    v-if="authStore.currentUser?.role_id !== 1"
+                    clickable
+                    v-close-popup
+                    @click="confirmDelete(patient.patient_id)"
+                  >
                     <q-item-section>ลบข้อมูล</q-item-section>
                   </q-item>
                 </q-list>

@@ -14,6 +14,7 @@ export const useSensorStore = defineStore('sensor', () => {
   const templates = ref<SensorTemplate[]>([])
   const loading = ref(false)
   const error = ref<string | null>(null)
+  const selectedSensor = ref<Sensor | null>(null)
 
   // ========================================
   // API CONFIGURATION
@@ -333,6 +334,7 @@ export const useSensorStore = defineStore('sensor', () => {
   return {
     // State
     sensors,
+    selectedSensor,
     sensorsType,
     selectedSensorType,
     templates,

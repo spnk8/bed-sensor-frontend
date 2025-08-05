@@ -79,7 +79,7 @@
               dense
               color="primary"
               icon="person_add"
-              @click="router.push({ name: 'SensorSync', query: { id: props.row.id } })"
+              @click="pairSensorToPatient(props.row)"
               class="q-mr-xs"
             />
             <q-btn
@@ -169,6 +169,11 @@
         </q-card>
       </q-dialog>
     </div>
+    <PairPatient
+      v-if="sensorStore.selectedSensor && pairSensorDialog"
+      :sensor="sensorStore.selectedSensor"
+      @close="refreshDialog(true)"
+    ></PairPatient>
   </q-page>
 </template>
 
@@ -178,19 +183,20 @@ import type { QTableProps } from 'quasar'
 import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import PairPatient from 'src/components/dialog/PairPatient.vue'
 
 const templateDialog = ref(false)
+const pairSensorDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
 const template_name = ref('')
-const sensors = ref<Sensor[]>([])
 
 // ค้นหาด้วย Sensor ID และข้อมูลอื่นๆ
 const search = ref('')
 const rows = computed(() => {
-  if (!search.value) return sensors.value
+  if (!search.value) return sensorStore.sensors
   const keyword = search.value.toString().toLowerCase()
-  return sensors.value.filter((row) => {
+  return sensorStore.sensors.filter((row) => {
     // สร้าง searchable string จาก fields ที่เป็น primitive values
     const searchableFields = [
       row.id?.toString(),
@@ -213,15 +219,25 @@ const reset = () => {
   sensorStore.selectedSensorType = null
 }
 
+const refreshDialog = async (Refresh: boolean) => {
+  pairSensorDialog.value = false
+  if (Refresh) {
+    await sensorStore.getSensors()
+  }
+}
 // ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
 function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
   return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
 }
 
+function pairSensorToPatient(sensor: Sensor) {
+  pairSensorDialog.value = true
+  sensorStore.selectedSensor = sensor
+}
+
 onMounted(async () => {
   await sensorStore.getSensors()
   await sensorStore.getSensorType()
-  sensors.value = sensorStore.sensors
 })
 
 // columns Table
