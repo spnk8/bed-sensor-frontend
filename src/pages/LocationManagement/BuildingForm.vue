@@ -79,6 +79,8 @@
                 :options="siteStore.sites"
                 option-label="sites_name"
                 option-value="id"
+                emit-value
+                map-options
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาเลือกโลเคชั่น']"
               />
@@ -91,7 +93,6 @@
       <div class="row justify-end q-mt-md">
         <q-btn
           label="บันทึก"
-          @click="submitForm"
           type="submit"
           class="q-mr-sm q-px-lg"
           style="background-color: #222d32; color: white"
@@ -115,7 +116,7 @@ import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { ref, onMounted } from 'vue'
 
 const siteStore = useSiteStore()
-const selectedSite = ref(null)
+const selectedSite = ref<number | null>(null)
 
 onMounted(async () => {
   await siteStore.fetchSites() // โหลดข้อมูลโลเคชั่นเข้ามา
@@ -127,7 +128,6 @@ const buildingStore = useBuildingStore()
 const name = ref('')
 const lat = ref('')
 const lng = ref('')
-const siteId = ref<number | null>(null) // ปรับให้ดึง site จาก select จริง
 const globalId = ref<number>(1) // หรือ ref เป็นค่าที่ต้องการ
 
 const cancelForm = () => {
@@ -135,7 +135,8 @@ const cancelForm = () => {
 }
 
 const submitForm = async () => {
-  if (!name.value || !lat.value || !lng.value || !siteId.value) {
+  if (!name.value || !lat.value || !lng.value || !selectedSite.value) {
+    alert('กรุณากรอกข้อมูลให้ครบ')
     return
   }
 
@@ -143,13 +144,16 @@ const submitForm = async () => {
     build_name: name.value.trim(),
     lat: parseFloat(lat.value),
     lng: parseFloat(lng.value),
-    sites_id: siteId.value,
+    sites_id: selectedSite.value,
     global_id: globalId.value,
   }
 
   try {
     await buildingStore.createBuilding(payload)
-    await router.push('/building-management') // ปรับ path ตามจริง
+    await router.push({
+      path: '/building-management',
+      query: { site_id: String(selectedSite.value) },
+    })
   } catch (error) {
     console.error('Error creating building:', error)
     alert('เกิดข้อผิดพลาดในการเพิ่มอาคาร')

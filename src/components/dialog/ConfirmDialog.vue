@@ -51,6 +51,7 @@ const dialogStore = useDialogStore()
   margin-bottom: 15px;
   font-size: 16px;
   font-weight: bold;
+  white-space: pre-line;
 }
 
 .dialog-actions {

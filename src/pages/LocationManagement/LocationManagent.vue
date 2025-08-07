@@ -71,7 +71,7 @@
                     <q-item-section>แก้ไขอาคาร</q-item-section>
                   </q-item>
 
-                  <q-item clickable v-close-popup @click="deleteSite(site.id)">
+                  <q-item clickable v-close-popup @click="handleDeleteSite(site.id)">
                     <q-item-section class="text-red">ลบ Site</q-item-section>
                   </q-item>
                 </q-list>
@@ -135,11 +135,12 @@ import { useRouter } from 'vue-router'
 import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useUserStore } from 'stores/userStore/userStore'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
 const router = useRouter()
 const search = ref('')
 const selectedSiteIndex = ref<number | null>(null)
-
+const dialogStore = useDialogStore()
 const siteStore = useSiteStore()
 const buildingStore = useBuildingStore()
 const userStore = useUserStore()
@@ -188,15 +189,13 @@ const filteredSites = computed(() => {
   )
 })
 
-async function deleteSite(id: number) {
-  const confirmed = confirm('คุณแน่ใจหรือไม่ว่าต้องการลบ Site นี้?')
-  if (!confirmed) return
-
-  try {
+const handleDeleteSite = async (id: number) => {
+  const confirmed = await dialogStore.openDialog(
+    'คุณแน่ใจหรือไม่ว่าต้องการลบ Site นี้?',
+    'confirm-cancel',
+  )
+  if (confirmed) {
     await siteStore.deleteSite(id)
-    await siteStore.fetchSites() // โหลดข้อมูลใหม่
-  } catch (error) {
-    console.error('ลบ site ไม่สำเร็จ:', error)
   }
 }
 </script>

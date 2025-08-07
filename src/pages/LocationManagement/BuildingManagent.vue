@@ -99,6 +99,10 @@
                   >
                     <q-item-section>เพิ่มชั้น</q-item-section>
                   </q-item>
+
+                  <q-item clickable v-close-popup @click="handleDeleteBuilding(building.id)">
+                    <q-item-section class="text-red">ลบตึก</q-item-section>
+                  </q-item>
                 </q-list>
               </q-menu>
             </q-btn>
@@ -176,10 +180,11 @@ import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
 import { storeToRefs } from 'pinia'
 import type { Floor } from 'src/models'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
 const route = useRoute()
 const router = useRouter()
-
+const dialogStore = useDialogStore()
 const buildingStore = useBuildingStore()
 const floorStore = useFloorStore()
 const floors = storeToRefs(floorStore).floors as Ref<Floor[]>
@@ -230,6 +235,16 @@ async function deleteFloor(floorId: number) {
   if (confirmed) {
     await floorStore.deleteFloor(floorId)
     await floorStore.fetchFloors()
+  }
+}
+
+const handleDeleteBuilding = async (id: number) => {
+  const confirmed = await dialogStore.openDialog(
+    'คุณต้องการลบตึกนี้หรือไม่?\n⚠️ หมายเหตุ: เมื่อคุณลบตึก ข้อมูลชั้น (Floor) ทั้งหมดภายในตึกนี้จะถูกลบไปด้วย',
+    'confirm-cancel',
+  )
+  if (confirmed) {
+    await buildingStore.deleteBuilding(id)
   }
 }
 </script>
