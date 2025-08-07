@@ -142,7 +142,7 @@
             >
               <div class="col text-center">{{ floor.id }}</div>
               <div class="col text-center">{{ floor.floor_name }}</div>
-              <div class="col text-center">{{ floor.floor_name_th }}</div>
+              <div class="col text-center">{{ floor.floor_name_en }}</div>
               <div class="col text-center">{{ floor.remark }}</div>
               <div class="col text-center">
                 <q-btn
@@ -159,7 +159,7 @@
                   color="negative"
                   icon="delete"
                   size="sm"
-                  @click="deleteFloor(floor.id)"
+                  @click="handleDeleteFloor(floor.id)"
                 />
               </div>
             </div>
@@ -230,11 +230,10 @@ async function editFloor(floorId: number) {
   await router.push(`/floor-form/${floorId}`)
 }
 
-async function deleteFloor(floorId: number) {
-  const confirmed = confirm('คุณแน่ใจว่าต้องการลบชั้นนี้?')
+const handleDeleteFloor = async (id: number) => {
+  const confirmed = await dialogStore.openDialog('คุณต้องการลบ Floor นี้หรือไม่?', 'confirm-cancel')
   if (confirmed) {
-    await floorStore.deleteFloor(floorId)
-    await floorStore.fetchFloors()
+    await floorStore.deleteFloor(id)
   }
 }
 

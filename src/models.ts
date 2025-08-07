@@ -49,7 +49,7 @@ export interface Profile {
 export interface Floor {
   id: number
   floor_name: string
-  floor_name_th: string
+  floor_name_en: string
   remark?: string
   building_id: number
   building: Building
