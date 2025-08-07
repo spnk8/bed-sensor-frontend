@@ -91,6 +91,7 @@
       <div class="row justify-end q-mt-md">
         <q-btn
           label="บันทึก"
+          @click="submitForm"
           type="submit"
           class="q-mr-sm q-px-lg"
           style="background-color: #222d32; color: white"

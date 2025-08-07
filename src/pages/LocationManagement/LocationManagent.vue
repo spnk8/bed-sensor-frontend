@@ -66,7 +66,7 @@
                   <q-item
                     clickable
                     v-close-popup
-                    @click="() => router.push(`/building-management/`)"
+                    @click="() => router.push(`/building-management?site_id=${site.id}`)"
                   >
                     <q-item-section>แก้ไขอาคาร</q-item-section>
                   </q-item>

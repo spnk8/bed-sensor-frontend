@@ -122,7 +122,7 @@ const submitForm = async () => {
     floor_name: floorForm.value.name.trim(),
     floor_name_th: floorForm.value.nameEn.trim(),
     remark: floorForm.value.remark?.trim() || '',
-    build_id: floorForm.value.buildId,
+    building_id: floorForm.value.buildId,
   }
 
   try {

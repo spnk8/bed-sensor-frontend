@@ -170,38 +170,55 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, onMounted, type Ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
+import { storeToRefs } from 'pinia'
+import type { Floor } from 'src/models'
 
+const route = useRoute()
 const router = useRouter()
+
 const buildingStore = useBuildingStore()
 const floorStore = useFloorStore()
-
-const search = ref('')
+const floors = storeToRefs(floorStore).floors as Ref<Floor[]>
+const siteId = ref<number | null>(null)
 const currentBuildingId = ref<number | null>(null)
+const search = ref('')
 
 onMounted(async () => {
+  siteId.value = Number(route.query.site_id)
+
   await buildingStore.fetchBuildings()
   await floorStore.fetchFloors()
-  if (buildingStore.buildings.length > 0 && buildingStore.buildings[0]?.id !== undefined) {
-    currentBuildingId.value = buildingStore.buildings[0].id!
+
+  console.log('🧱 floors:', floors.value)
+
+  // เลือก building แรกของ site เป็น default
+  const buildingsForSite = buildingStore.buildings.filter((b) => b.sites_id === siteId.value)
+  if (buildingsForSite.length > 0) {
+    currentBuildingId.value = buildingsForSite[0]?.id ?? null
   }
 })
 
+// Buildings ที่กรองด้วย siteId และ search
 const filteredBuildings = computed(() => {
-  if (!search.value) return buildingStore.buildings
+  const buildings = buildingStore.buildings.filter((b) => b.sites_id === siteId.value)
+  if (!search.value) return buildings
   const term = search.value.toLowerCase()
-  return buildingStore.buildings.filter((b) => b.build_name.toLowerCase().includes(term))
+  return buildings.filter((b) => b.build_name.toLowerCase().includes(term))
 })
 
+// Floors ของ building ที่ถูกเลือก
 const selectedFloors = computed(() => {
-  return floorStore.floors.filter((f) => f.build_id === currentBuildingId.value)
+  return floors.value.filter((f) => f.building?.id === currentBuildingId.value)
 })
 
 function selectBuilding(id: number) {
   currentBuildingId.value = id
+  console.log('🔁 Changed building to:', id)
+  console.log('📦 Floors for this building:', selectedFloors.value)
 }
 
 async function editFloor(floorId: number) {
