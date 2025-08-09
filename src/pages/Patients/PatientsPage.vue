@@ -275,11 +275,14 @@ const loadPatients = async (force = false) => {
     if (force) {
       patientStore.resetStore()
     }
-    await patientStore.fetchAllPatients(force)
+    if (authStore.currentUser?.role_id === 3) {
+      await patientStore.fetchAllPatients(force)
+    } else {
+      // ใช้ floor_id ของ user ถ้าไม่ใช่ role 3
+      await patientStore.fetchAllPatientsByFloor(authStore.currentUser?.floor_id ?? 1)
+    }
   } catch (err) {
-    console.error('Error loading patients:', err)
-  }
-}
+    console.error('Error loading patients:', err)}}
 
 // ใช้ immediate loading เพื่อไม่ให้ผู้ใช้รอ
 onMounted(async () => {
