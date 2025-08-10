@@ -110,10 +110,24 @@ const floorForm = ref({
 })
 
 // อ่าน build_id จาก query string ตอนโหลดหน้า
-onMounted(() => {
+onMounted(async () => {
   const buildIdParam = route.query.build_id
   if (typeof buildIdParam === 'string') {
     floorForm.value.buildId = parseInt(buildIdParam)
+  }
+
+  // โหมดแก้ไข
+  if (route.params.id) {
+    const floorId = Number(route.params.id)
+    const floor = await floorStore.fetchFloorById(floorId) // ต้องมีใน store
+    if (floor) {
+      floorForm.value = {
+        name: floor.floor_name,
+        nameEn: floor.floor_name_en,
+        remark: floor.remark || '',
+        buildId: floor.building_id,
+      }
+    }
   }
 })
 

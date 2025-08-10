@@ -62,6 +62,13 @@
             <q-btn flat round dense icon="more_vert" @click.stop>
               <q-menu>
                 <q-list>
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="() => router.push(`/sites-form/${site.id}`)"
+                  >
+                    <q-item-section>แก้ไข Site</q-item-section>
+                  </q-item>
                   <!-- ส่ง site.id ไปด้วย เพื่อแก้ไขอาคารเฉพาะ site นั้น -->
                   <q-item
                     clickable

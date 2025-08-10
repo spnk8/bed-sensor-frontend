@@ -144,36 +144,6 @@
         </div>
 
         <!-- ด้านขวา: upload image of site -->
-        <!-- <div class="col-4 flex flex-left">
-          <q-card bordered class="upload-container">
-            <q-file
-              ref="fileInput"
-              v-model="file"
-              accept="image/*"
-              class="upload-box"
-              dense
-              outlined
-              max-file-size="204800"
-              @update:model-value="handleFileChange"
-            />
-            <q-icon
-              v-if="!patientImageUrl && !previewUrl"
-              name="add"
-              class="upload-icon"
-              @click.stop="triggerUpload"
-            />
-            <div class="image-container" v-if="previewUrl || patientImageUrl">
-              <q-img
-                :src="(previewUrl ?? patientImageUrl) || undefined"
-                class="preview-img"
-                @click.stop="triggerUpload"
-              />
-              <div class="hover-overlay" @click="triggerUpload">
-                <q-icon name="edit" class="edit-icon" />
-              </div>
-            </div>
-          </q-card>
-        </div> -->
       </div>
 
       <!-- ปุ่ม -->
@@ -198,12 +168,13 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { useProvinceStore } from 'src/stores/locationStore/provinceStore'
 import axios from 'axios'
 
 const router = useRouter()
+const route = useRoute()
 const siteStore = useSiteStore()
 const provinceStore = useProvinceStore()
 
@@ -216,7 +187,7 @@ interface SiteType {
 
 interface Province {
   id: number
-  prov_code: string
+  prov_code: number
   prov_name: string
   prov_name_th: string
 }
@@ -253,8 +224,8 @@ const submitForm = async () => {
 
     const payload = {
       ...form.value,
-      sites_type_id: form.value.sites_type_id.id,
-      prov_id: form.value.prov_id.id,
+      sites_type_id: form.value.sites_type_id?.id || null,
+      prov_id: form.value.prov_id?.id || null,
     }
 
     console.log('Submit Payload:', payload)
@@ -270,6 +241,21 @@ const submitForm = async () => {
 onMounted(async () => {
   await siteStore.fetchSiteTypes()
   await provinceStore.fetchProvinces()
+
+  if (route.params.id) {
+    const siteId = Number(route.params.id)
+    const site = await siteStore.fetchSiteById(siteId)
+    if (site) {
+      form.value = {
+        sites_name: site.sites_name,
+        address: site.address,
+        lat: site.lat,
+        lng: site.lng,
+        sites_type_id: siteStore.siteTypes.find((t) => t.id === site.sites_type_id) || null,
+        prov_id: provinceStore.provinces.find((p) => p.id === site.prov_id) || null,
+      }
+    }
+  }
 })
 </script>
 

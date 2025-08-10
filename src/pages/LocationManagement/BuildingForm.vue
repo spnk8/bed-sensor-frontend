@@ -110,16 +110,29 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { ref, onMounted } from 'vue'
 
+const route = useRoute()
 const siteStore = useSiteStore()
 const selectedSite = ref<number | null>(null)
 
 onMounted(async () => {
-  await siteStore.fetchSites() // โหลดข้อมูลโลเคชั่นเข้ามา
+  await siteStore.fetchSites()
+
+  if (route.params.id) {
+    const buildingId = Number(route.params.id)
+    const building = await buildingStore.fetchBuildingById(buildingId) // ต้องมีใน store
+    if (building) {
+      name.value = building.build_name
+      lat.value = String(building.lat)
+      lng.value = String(building.lng)
+      selectedSite.value = building.sites_id
+      globalId.value = building.global_id
+    }
+  }
 })
 
 const router = useRouter()

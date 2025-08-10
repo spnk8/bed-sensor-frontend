@@ -94,6 +94,21 @@ export const useFloorStore = defineStore('floor', () => {
     }
   }
 
+  async function fetchFloorById(id: number): Promise<Floor | null> {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await axios.get<Floor>(`${apiUrl}/${id}`)
+      currentFloor.value = res.data
+      return res.data
+    } catch (err: unknown) {
+      error.value = err instanceof Error ? err.message : String(err)
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
   // ========================================
   // UTILS
   // ========================================
@@ -139,6 +154,7 @@ export const useFloorStore = defineStore('floor', () => {
     createFloor,
     updateFloor,
     deleteFloor,
+    fetchFloorById,
 
     // Utils
     getFloorsByBuilding,

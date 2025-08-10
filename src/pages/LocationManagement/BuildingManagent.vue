@@ -100,6 +100,14 @@
                     <q-item-section>เพิ่มชั้น</q-item-section>
                   </q-item>
 
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="router.push(`/building-form/${building.id}`)"
+                  >
+                    <q-item-section>แก้ไขตึก</q-item-section>
+                  </q-item>
+
                   <q-item clickable v-close-popup @click="handleDeleteBuilding(building.id)">
                     <q-item-section class="text-red">ลบตึก</q-item-section>
                   </q-item>
