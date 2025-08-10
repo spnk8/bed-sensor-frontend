@@ -9,8 +9,7 @@ export interface Province {
   hash: string
   remark: string
   geo_id: number
-  created_at: string
-  updated_at: string
+
 }
 
 export const useProvinceStore = defineStore('province', {

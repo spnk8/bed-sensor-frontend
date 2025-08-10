@@ -3,13 +3,11 @@ export interface User {
   role_id: number | null
   name: string
   user_password: string
-  created_at: Date | null
-  updated_at: Date | null
   sites_id: number | null
   user_name: string
   last_name: string
   build_id: number | null
-  status: string
+  status: number
   roles_code: string
   floor_id: number | null
   profile_id: number
@@ -22,9 +20,13 @@ export interface site {
   address: string
   sites_type_id: number | null
   prov_id: number | null
-  created_at: Date | null
-  updated_at: Date | null
   site_global: string
+}
+export interface SiteType {
+  id: number
+  name: string
+  remark?: string
+  active: boolean
 }
 export interface Building {
   id: number
@@ -33,8 +35,6 @@ export interface Building {
   lng: number
   sites_id: number | null
   global_id: number
-  created_at: Date | null
-  updated_at: Date | null
 }
 export interface Profile {
   id: number
@@ -44,35 +44,33 @@ export interface Profile {
   line_id: string
   photo: string
   sites_id: number | null
-  created_at: Date | null
-  updated_at: Date | null
 }
 
 export interface Floor {
   id: number
   floor_name: string
-  floor_name_th: string
-  remark: string
-  created_at: Date
-  updated_at: Date
+  floor_name_en: string
+  remark?: string
+  building_id: number | null
+  building?: Building | null
 }
 export interface HistoryNotification {
- Id: number;
-  Patient_Id: number| null;
-  Noti_time:string| null;
-  Noti_type:string;
-  Noti_desc:string;
-  Noti_id: number| null;
-  Noti_setting_id: number| null;
-    Status: number| null;
-    Sensor_id: number| null;
-    Sensor_type: string| null;
-    Device_id: string| null;
-    User_id: number;
-    Patient_indate: string | null;
-    Patient_remark: string;
-    Patient_department: string;
-    Patient_room_num: number| null;
+  Id: number
+  Patient_Id: number | null
+  Noti_time: string | null
+  Noti_type: string
+  Noti_desc: string
+  Noti_id: number | null
+  Noti_setting_id: number | null
+  Status: number | null
+  Sensor_id: number | null
+  Sensor_type: string | null
+  Device_id: string | null
+  User_id: number
+  Patient_indate: string | null
+  Patient_remark: string
+  Patient_department: string
+  Patient_room_num: number | null
 }
 
 export interface Patient {
@@ -93,9 +91,7 @@ export interface Patient {
   heartRate: number
   create_user_id: number | null
   update_user_id: number | null
-  created_date: Date | null
-  updated_date: Date | null
-  sensors_id: number | null
+  sensor_id: number | null
 }
 
 export interface PatientStatus {
@@ -106,8 +102,6 @@ export interface PatientStatus {
   active: boolean
   create_userlogin: number | null
   update_userlogin: number | null
-  created_at: Date | null
-  updated_at: Date | null
 }
 
 export interface Sensor {
@@ -117,15 +111,13 @@ export interface Sensor {
   desc: string
   sensorType_Id: number
   sensorStatus: string
-  created_date: Date | null
-  updated_date: Date | null
+  patientId?: number | null
+  patient?: Patient | null
 }
 
 export interface SensorType {
   id: number
   name: string
-  created_date: Date | null
-  updated_date: Date | null
 }
 
 //profile
@@ -148,8 +140,6 @@ export interface SensorProfile {
   sensor?: Sensor
   sensorType_Id: number
   config: SensorProfileConfig
-  created_at: Date | null
-  updated_at: Date | null
 }
 
 export interface SensorTemplate {
@@ -157,8 +147,6 @@ export interface SensorTemplate {
   name: string
   sensorType_Id: number | null
   config: SensorProfileConfig
-  created_at: Date | null
-  updated_at: Date | null
 }
 //
 
@@ -166,8 +154,6 @@ export interface Role {
   id: number
   roles_name: string
   desc: string
-  created_at: Date | null
-  updated_at: Date | null
   roles_code: string
 }
 
@@ -183,11 +169,26 @@ export interface Notification {
   notificationType: number
   notificationInfo: string
   isActive: boolean
-  createdDate: string
+  patientName?: string
+  sensorTypeName?: string
+  details?: string
+  createdAt: string // ✅ เปลี่ยนจาก optional เป็น required
+  notificationTitle?: string
+  patientbed_id?: number
+  patientroom_id?: number
+  userName?: string
 }
 
 export interface NotificationSetting {
   heartRate: { minValue: number; maxValue: number; duration: number }
   oxygen: { minValue: number; maxValue: number; duration: number }
   position: { allowedValues: number[]; duration: number }
+}
+
+export interface SensorStatus {
+  id: number
+  sensor_id: number
+  status: string
+  timestamp: Date
+  data: Record<string, unknown>
 }

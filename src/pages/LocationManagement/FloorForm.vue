@@ -94,18 +94,48 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
 
 const router = useRouter()
+const route = useRoute()
 const floorStore = useFloorStore()
+const editingId = ref<number | null>(null)
 
 const floorForm = ref({
   name: '',
   nameEn: '',
   remark: '',
-  buildId: null as number | null, // ต้องเลือก building จาก dropdown
+  buildId: null as number | null, // เก็บ id อาคาร
+})
+
+// อ่าน build_id จาก query string ตอนโหลดหน้า
+onMounted(async () => {
+  const buildIdParam = route.query.build_id
+  if (typeof buildIdParam === 'string') {
+    const parsedBuildId = parseInt(buildIdParam)
+    if (!isNaN(parsedBuildId)) {
+      floorForm.value.buildId = parsedBuildId
+    }
+  }
+
+  // โหมดแก้ไข ถ้ามี params.id
+  if (route.params.id) {
+    const floorId = Number(route.params.id)
+    if (!isNaN(floorId)) {
+      editingId.value = floorId
+      const floor = await floorStore.fetchFloorById(floorId)
+      if (floor) {
+        floorForm.value = {
+          name: floor.floor_name,
+          nameEn: floor.floor_name_en,
+          remark: floor.remark || '',
+          buildId: floor.building?.id || null,
+        }
+      }
+    }
+  }
 })
 
 const cancelForm = () => {
@@ -113,21 +143,31 @@ const cancelForm = () => {
 }
 
 const submitForm = async () => {
-  if (!floorForm.value.name || !floorForm.value.nameEn || !floorForm.value.buildId) {
+  if (!floorForm.value.name || !floorForm.value.nameEn) {
     alert('กรุณากรอกข้อมูลให้ครบถ้วน')
+    return
+  }
+  if (!floorForm.value.buildId) {
+    alert('ไม่พบข้อมูลอาคาร กรุณากลับไปเลือกอาคารก่อนเพิ่มชั้น')
     return
   }
 
   const payload = {
     floor_name: floorForm.value.name.trim(),
-    floor_name_th: floorForm.value.nameEn.trim(),
+    floor_name_en: floorForm.value.nameEn.trim(),
     remark: floorForm.value.remark?.trim() || '',
-    build_id: floorForm.value.buildId,
+    building_id: floorForm.value.buildId,
   }
 
   try {
-    await floorStore.createFloor(payload)
-    await router.push('/floor-management') // ปรับ path ตามจริง
+    if (editingId.value) {
+      // แก้ไขข้อมูล
+      await floorStore.updateFloor(editingId.value, payload)
+    } else {
+      // สร้างใหม่
+      await floorStore.createFloor(payload)
+    }
+    router.back()
   } catch (error) {
     console.error('Error creating floor:', error)
     alert('เกิดข้อผิดพลาดในการเพิ่มชั้น')

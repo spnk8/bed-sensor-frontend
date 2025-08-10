@@ -68,10 +68,7 @@
               </div>
               <div class="note-text font-info">
                 <strong>หมายเหตุ :</strong>
-                {{
-                  patientInfo?.remark ??
-                  'TEST แพ้ยากลุ่ม Penicillin และ มีความเสี่ยงจากภาวะน้ำตาลในเลือดต่ำ'
-                }}
+                {{ patientInfo?.remark ?? 'ไม่มีหมายเหตุ' }}
               </div>
             </div>
 
@@ -103,7 +100,9 @@
         <q-card class="q-pa-md flex flex-center bordered black-border" style="height: 275px">
           <q-card-section class="full-width flex flex-center column">
             <img src="/bedicon/heart-rate.png" alt="Heart Rate Icon" class="icon-image" />
-            <div class="text-h4 q-mt-md">{{ patientInfo?.heartRate }} bpm</div>
+            <div class="text-h4 q-mt-md">
+              {{ patientStore.getHeartRateDisplay(patientInfo?.heartRate || 0) }}{{ (patientInfo?.heartRate || 0) !== -1 ? ' bpm' : '' }}
+            </div>
           </q-card-section>
         </q-card>
       </div>
@@ -184,7 +183,7 @@
           </q-card-section>
           <q-card class="q-pa-md bordered black-border" style="height: 100px">
             <div class="text-subtitle1 flex flex-center column">%SpO2</div>
-            <div class="text-h3 flex flex-center column">{{ patientInfo?.oxygen }}</div>
+            <div class="text-h3 flex flex-center column">{{ patientStore.getOxygenDisplay(patientInfo?.oxygen || 0) }}</div>
           </q-card>
         </div>
         <!-- Getup Bed -->
@@ -252,7 +251,7 @@
 <script setup lang="ts">
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useRoute, useRouter } from 'vue-router'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onActivated, ref, watch } from 'vue'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useWebSocket } from 'src/composables/useWebSocket'
 import { Chart, registerables } from 'chart.js'
@@ -265,12 +264,18 @@ const { patientVitals } = useWebSocket()
 const JSChart = ref<HTMLCanvasElement | null>(null)
 Chart.register(...registerables)
 
-onMounted(async () => {
-  await patientStore.fetchPatientById(Number(route.params.patient_id))
-  console.log(patientInfo.value?.bed_id)
-  console.log(patientInfo.value?.floor_id)
-  console.log(patientInfo.value?.room_id)
-  //chart.js
+// ฟังก์ชันสำหรับโหลดข้อมูลผู้ป่วย
+const loadPatientData = async () => {
+  const patientId = Number(route.params.patient_id)
+  try {
+    await patientStore.fetchPatientById(patientId)
+  } catch (err) {
+    console.error('Error loading patient data:', err)
+  }
+}
+
+// ฟังก์ชันสำหรับสร้างกราф
+const initializeChart = () => {
   if (!JSChart.value) return
   new Chart(JSChart.value, {
     type: 'line',
@@ -298,6 +303,24 @@ onMounted(async () => {
       },
     },
   })
+}
+
+onMounted(async () => {
+  patientStore.forceResetLoading()
+  await loadPatientData()
+  initializeChart()
+})
+
+onActivated(async () => {
+  patientStore.forceResetLoading()
+  await loadPatientData()
+})
+
+// Watch route params เมื่อมีการเปลี่ยน patient ID
+watch(() => route.params.patient_id, async (newId) => {
+  if (newId) {
+    await loadPatientData()
+  }
 })
 
 const patientInfo = computed(() => {
@@ -314,7 +337,7 @@ const patientInfo = computed(() => {
     ...patient,
     heartRate: liveVitals.heartRate,
     oxygen: liveVitals.oxygen,
-    positionLabel: patientStore.getPositionLabel(liveVitals.position, liveVitals.status),
+    positionLabel: patientStore.getPositionLabel(liveVitals.position),
     positionImage: patientStore.getImagePosition(liveVitals.position),
     statusLabel: patientStore.getStatusLabel(liveVitals.status),
     sexLabel: patientStore.getSexLabel(patient.sex),

@@ -5,8 +5,7 @@ export interface Site {
   code: string
   active: boolean
   sites_type_id: number
-  created_at?: string
-  updated_at?: string
+
 }
 
 export interface SiteType {
@@ -14,8 +13,7 @@ export interface SiteType {
   name: string
   remark?: string
   active: boolean
-  created_at?: string
-  updated_at?: string
+
 }
 export interface Province {
   id: number

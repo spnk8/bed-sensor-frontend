@@ -12,7 +12,6 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-
       <q-toolbar-title class="form-title">จัดการโลเคชั่น</q-toolbar-title>
 
       <div class="row items-center">
@@ -59,12 +58,28 @@
         <div v-for="(site, idx) in filteredSites" :key="site.id" class="q-mb-md my-location-card">
           <!-- Header ของ card -->
           <div class="my-site-header row justify-between items-center">
-            <div class="site-title">{{ site.name }}</div>
+            <div class="site-title">{{ site.sites_name }}</div>
             <q-btn flat round dense icon="more_vert" @click.stop>
               <q-menu>
                 <q-list>
-                  <q-item clickable v-close-popup @click="router.push('/building-management')">
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="() => router.push(`/sites-form/${site.id}`)"
+                  >
+                    <q-item-section>แก้ไข Site</q-item-section>
+                  </q-item>
+                  <!-- ส่ง site.id ไปด้วย เพื่อแก้ไขอาคารเฉพาะ site นั้น -->
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="() => router.push(`/building-management?site_id=${site.id}`)"
+                  >
                     <q-item-section>แก้ไขอาคาร</q-item-section>
+                  </q-item>
+
+                  <q-item clickable v-close-popup @click="handleDeleteSite(site.id)">
+                    <q-item-section class="text-red">ลบ Site</q-item-section>
                   </q-item>
                 </q-list>
               </q-menu>
@@ -122,60 +137,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useSiteStore } from 'src/stores/locationStore/siteStore'
+import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
+import { useUserStore } from 'stores/userStore/userStore'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
 const router = useRouter()
 const search = ref('')
-
-const sites = ref([
-  {
-    id: 1,
-    name: 'ชื่อ site1',
-    image:
-      'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=600&q=80',
-    userCount: 169,
-    buildingCount: 23,
-    sensorCount: 104,
-    lat: 13.7563,
-    lng: 100.5018,
-  },
-  {
-    id: 2,
-    name: 'site 2',
-    image:
-      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
-    userCount: 200,
-    buildingCount: 30,
-    sensorCount: 150,
-    lat: 13.7563,
-    lng: 100.5118,
-  },
-  {
-    id: 3,
-    name: 'site 3',
-    image:
-      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
-    userCount: 200,
-    buildingCount: 30,
-    sensorCount: 150,
-    lat: 13.7563,
-    lng: 100.5118,
-  },
-  {
-    id: 4,
-    name: 'site 4',
-    image:
-      'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
-    userCount: 200,
-    buildingCount: 30,
-    sensorCount: 150,
-    lat: 13.7563,
-    lng: 100.5218,
-  },
-])
-
 const selectedSiteIndex = ref<number | null>(null)
+const dialogStore = useDialogStore()
+const siteStore = useSiteStore()
+const buildingStore = useBuildingStore()
+const userStore = useUserStore()
+
+// ดึงข้อมูลจาก backend เมื่อ component โหลด
+onMounted(async () => {
+  await Promise.all([
+    siteStore.fetchSites(),
+    buildingStore.fetchBuildings(),
+    userStore.fetchAllUsers(),
+  ])
+})
+
+// รวมข้อมูล site + จำนวน building/user/sensor (mock sensor เป็น 0)
+const sites = computed(() => {
+  return siteStore.sites.map((site) => {
+    const buildingCount = buildingStore.buildings.filter((b) => b.sites_id === site.id).length
+    const userCount = userStore.users.filter((u) => u.sites_id === site.id).length
+
+    return {
+      ...site,
+      userCount,
+      buildingCount,
+      sensorCount: 0, // หากมี sensorStore ให้มาเพิ่มตรงนี้
+      image:
+        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
+    }
+  })
+})
 
 function showMapMock(index: number) {
   selectedSiteIndex.value = index
@@ -191,9 +192,19 @@ const filteredSites = computed(() => {
   const term = search.value.trim().toLowerCase()
   if (!term) return sites.value
   return sites.value.filter(
-    (s) => s.name.toLowerCase().includes(term) || String(s.id).includes(term),
+    (s) => s.sites_name.toLowerCase().includes(term) || String(s.id).includes(term),
   )
 })
+
+const handleDeleteSite = async (id: number) => {
+  const confirmed = await dialogStore.openDialog(
+    'คุณแน่ใจหรือไม่ว่าต้องการลบ Site นี้?',
+    'confirm-cancel',
+  )
+  if (confirmed) {
+    await siteStore.deleteSite(id)
+  }
+}
 </script>
 
 <style scoped>
@@ -204,10 +215,10 @@ const filteredSites = computed(() => {
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 
-.bg-page {
-  background: #f7f9fa;
+/* .bg-page {
+  background: white;
   font-family: 'Sarabun', sans-serif;
-}
+} */
 
 .my-location-card {
   position: relative;

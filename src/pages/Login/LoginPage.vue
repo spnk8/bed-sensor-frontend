@@ -4,7 +4,7 @@
       <q-card-section class="text-center">
         <!-- โลโก้ -->
         <div>
-          <img src="/public/bedicon/iconlogin.png" class="logo-image" />
+          <img src="/bedicon/iconlogin.png" class="logo-image" />
         </div>
 
         <!-- ข้อความแนะนำ -->
@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import LoginFailedDialog from 'src/components/dialog/LoginFailedDialog.vue'
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -78,13 +78,25 @@ async function btnLogin() {
     try {
       const isLogin = await authStore.login(email.value, password.value)
       if (isLogin) {
+        // ให้เวลา auth state ตั้งค่าให้เสร็จ และ DOM อัพเดทก่อน
+        await nextTick()
+        await new Promise(resolve => setTimeout(resolve, 100))
+        
         if (authStore.currentUser?.role_id == 1) {
-          await router.replace('/patients-page')
+          await router.push('/patients-page')
         }
         if (authStore.currentUser?.role_id == 2) {
-          await router.replace('/sensorsmanagementadmin-page')
+          await router.push('/sensorsmanagementadmin-page')
         }
-        console.log('sucessfully to login')
+        if (authStore.currentUser?.role_id == 3) {
+          await router.push('/sensorsmanagementadmin-page')
+        }
+        if (authStore.currentUser?.role_id == 4) {
+          await router.push('/patients-page')
+        }
+        if (authStore.currentUser?.role_id == 5) {
+          await router.push('/sensorsmanagementadmin-page')
+        }
       } else {
         showDialog.value = true
       }
@@ -103,7 +115,7 @@ async function btnLogin() {
 /* พื้นหลังเป็นรูปห้องผู้ป่วย */
 .login-container {
   position: relative;
-  background-image: url('/public/bedicon/bed.jpg');
+  background-image: url('/bedicon/bed.jpg');
   background-size: cover;
   background-position: center;
   height: 100vh;

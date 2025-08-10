@@ -57,10 +57,11 @@ const selectedPatientId = ref<number | null>(null)
 const sensorId = Number(route.query.id)
 
 onMounted(async () => {
+  patientStore.forceResetLoading()
+
   await sensorStore.getSensors()
   await sensorStore.getSensorType()
   await patientStore.fetchAllPatients()
-  console.log('✅ Patients loaded:', patientStore.patients)
 })
 
 const patientOptions = computed(() =>
@@ -97,11 +98,6 @@ const bindSensorToPatient = async () => {
   }
 
   try {
-    await patientStore.updatePatient(patientId, {
-      ...patient,
-      sensors_id: sensorId, // ✅ ใช้ field ให้ตรงกับฐานข้อมูลจริง
-    })
-
     Notify.create({ type: 'positive', message: '✅ ผูกเซนเซอร์กับผู้ป่วยเรียบร้อยแล้ว' })
     await patientStore.fetchAllPatients()
     router.go(-1)

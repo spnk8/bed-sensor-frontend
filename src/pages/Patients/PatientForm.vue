@@ -40,6 +40,7 @@
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาใส่ชื่อ-นามสกุล']"
                 dense
+                :disable="isRemarkOnly"
               />
             </div>
           </div>
@@ -60,6 +61,7 @@
                 inline
                 :error="!!sexError"
                 :error-message="sexError"
+                :disable="isRemarkOnly"
               />
             </div>
           </div>
@@ -69,7 +71,7 @@
               <label style="font-size: large; margin-top: 15px">วันเดือนปีเกิด</label>
             </div>
             <div class="col-6" style="margin-top: 15px">
-              <q-input filled v-model="birthDateModel" type="date" dense />
+              <q-input :disable="isRemarkOnly" filled v-model="birthDateModel" type="date" dense />
             </div>
           </div>
 
@@ -79,6 +81,7 @@
             </div>
             <div class="col-6">
               <q-select
+              :disable="isRemarkOnly"
                 filled
                 v-model="departmentModel"
                 label="แผนก"
@@ -107,6 +110,7 @@
             </div>
             <div class="col-6">
               <q-select
+              :disable="isRemarkOnly"
                 filled
                 v-model="roomModel"
                 label="เลือกเลขห้อง"
@@ -128,6 +132,7 @@
             </div>
             <div class="col-6">
               <q-select
+              :disable="isRemarkOnly"
                 filled
                 v-model="bedModel"
                 label="เลือกเลขเตียง"
@@ -150,7 +155,7 @@
               <label style="font-size: large">เบอร์ญาติ</label>
             </div>
             <div class="col-6">
-              <q-input filled v-if="patientFormData" v-model="patientFormData.telFam" dense />
+              <q-input :disable="isRemarkOnly" filled v-if="patientFormData" v-model="patientFormData.telFam" dense />
             </div>
           </div>
           <div class="row q-mb-md">
@@ -158,13 +163,13 @@
               <label style="font-size: large; margin-top: 15px">วันที่เข้ารักษา</label>
             </div>
             <div class="col-6" style="margin-top: 15px">
-              <q-input filled v-model="admitDateModel" type="date" dense />
+              <q-input :disable="isRemarkOnly" filled v-model="admitDateModel" type="date" dense />
             </div>
           </div>
         </div>
 
         <div class="col-4 flex flex-left">
-          <q-card bordered class="upload-container">
+          <q-card :disable="isRemarkOnly" bordered class="upload-container">
             <q-file
               ref="fileInput"
               v-model="file"
@@ -174,6 +179,7 @@
               outlined
               max-file-size="204800"
               @update:model-value="handleFileChange"
+              
             />
             <q-icon
               v-if="!patientImageUrl && !previewUrl"
@@ -207,6 +213,7 @@
                 v-model="patientFormData.remark"
                 type="textarea"
                 dense
+
               />
             </div>
           </div>
@@ -237,7 +244,7 @@ import { QFile } from 'quasar'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useImagePatientStore } from 'src/stores/patientStore/ImagePatientStore'
 import { useRouter, useRoute } from 'vue-router'
-import { computed, onMounted, ref, onUnmounted } from 'vue'
+import { computed, onMounted, onActivated, ref, onUnmounted, watch } from 'vue'
 import { type Patient } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
@@ -255,7 +262,9 @@ const fileInput = ref<InstanceType<typeof QFile> | null>(null)
 const previewUrl = ref<string | null>(null)
 const file = ref<File | null>(null)
 const patientId = ref<number | null>(null)
-
+import { useAuthStore } from 'src/stores/authStore/authStore'
+const authStore = useAuthStore()
+const isRemarkOnly = computed(() => authStore.currentUser?.role_id === 1)
 const triggerUpload = () => {
   if (!fileInput.value || !fileInput.value.$el) return
   fileInput.value.$el.click()
@@ -320,17 +329,33 @@ const uploadedImage = ref('')
 //ref model
 const patientFormData = ref<Patient | null>(null)
 
-//load data Edit Mode or Create Mode
-onMounted(async () => {
+// ฟังก์ชันสำหรับโหลดข้อมูล
+const loadFormData = async () => {
+  console.log('🚀 Loading form data...')
   if (isEditMode.value) {
     patientId.value = Number(route.params.id)
+    console.log('📝 Edit mode - Loading patient ID:', patientId.value)
     await patientStore.fetchPatientById(patientId.value)
     if (patientStore.patientData) {
       patientFormData.value = { ...patientStore.patientData }
       uploadedImage.value = patientStore.patientData.image || ''
+      console.log('✅ Patient data loaded for editing')
     }
   } else {
-    patientFormData.value = await patientStore.getEmptyPatient()
+    console.log('➕ Create mode - Setting empty patient')
+    patientFormData.value = patientStore.getEmptyPatient()
+  }
+}
+
+//load data Edit Mode or Create Mode
+onMounted(loadFormData)
+
+onActivated(loadFormData)
+
+// Watch route params เมื่อมีการเปลี่ยน ID
+watch(() => route.params.id, async (newId) => {
+  if (newId !== undefined) {
+    await loadFormData()
   }
 })
 

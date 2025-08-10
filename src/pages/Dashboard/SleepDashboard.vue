@@ -1,7 +1,24 @@
 // src/pages/SleepDashboard.vue
 <template>
-  <q-page padding>
-    <div class="text-h5 q-mb-md">สุขภาพการนอน</div>
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md no-wrap">
+      <div class="row items-center col-8">
+        <div>
+          <q-icon
+            v-for="size in ['md']"
+            :key="size"
+            :size="size"
+            name="info"
+            class="text-h5 q-mr-sm"
+            style="display: inline-block; vertical-align: middle"
+          />
+        </div>
+        <q-toolbar-title style="vertical-align: middle" class="form-title">
+          สุขภาพการนอน
+        </q-toolbar-title>
+      </div>
+    </div>
+    <q-separator class="q-mb-md" />
 
     <div class="row items-center q-mb-md justify-between">
       <div class="row items-center">
@@ -443,6 +460,12 @@ const columns: (
 .line-chart {
   max-width: 100%;
 }
+
+.form-title {
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
 /* ปรับขนาดกราฟ */
 .chart-container {
   max-width: 1400px;
@@ -464,6 +487,12 @@ const columns: (
 /* ปรับความกว้างของตารางให้เต็มหน้า */
 .custom-table {
   width: 100%;
+}
+
+/* ✅ Pagination controls - ติดกับตาราง */
+.custom-table :deep(.q-table__bottom) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
 }
 
 /* เพิ่มสไตล์สำหรับปุ่มปฏิทิน */

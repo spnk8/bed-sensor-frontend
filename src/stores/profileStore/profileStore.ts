@@ -28,12 +28,6 @@ export const useProfileStore = defineStore('profileStore', () => {
       const response = await axios.get<Profile>(`${apiUrl}/${profile_id}`)
       profileData.value = {
         ...response.data,
-        created_at: response.data.created_at
-          ? new Date(response.data.created_at)
-          : new Date(),
-        updated_at: response.data.updated_at
-          ? new Date(response.data.updated_at)
-          : new Date(),
       }
     } catch (err) {
       console.error('❌ Error fetching profile:', err)
@@ -43,8 +37,6 @@ export const useProfileStore = defineStore('profileStore', () => {
   // Create
   async function createprofile(newprofile: Profile) {
     try {
-      newprofile.created_at = new Date()
-      newprofile.updated_at = new Date()
       const response = await axios.post<Profile>(apiUrl, newprofile)
       profiles.value.push(response.data)
       return response.data
@@ -57,7 +49,6 @@ export const useProfileStore = defineStore('profileStore', () => {
   async function updateprofile(id: number, updatedFields: Partial<Profile>) {
     try {
       const payload = { ...updatedFields, updated_at: new Date().toISOString() }
-      delete payload.created_at
 
       const response = await axios.patch(`${apiUrl}/${id}`, payload)
 
@@ -118,8 +109,6 @@ export const useProfileStore = defineStore('profileStore', () => {
       line_id: '',
       photo: '',
       sites_id: null ,
-      created_at: new Date(),
-      updated_at: new Date(),
     }
   }
 
@@ -147,12 +136,6 @@ export const useProfileStore = defineStore('profileStore', () => {
       const response = await axios.get<Profile>(`${apiUrl}/${userId}`)
       profileData.value = {
         ...response.data,
-        created_at: response.data.created_at
-          ? new Date(response.data.created_at)
-          : new Date(),
-        updated_at: response.data.updated_at
-          ? new Date(response.data.updated_at)
-          : new Date(),
       }
       console.log('profileData:', profileData.value)
     } catch (err) {
@@ -165,12 +148,6 @@ export const useProfileStore = defineStore('profileStore', () => {
       const response = await axios.get<Profile>(`${apiUrl}/${userId}`)
       currentProfile.value = {
         ...response.data,
-        created_at: response.data.created_at
-          ? new Date(response.data.created_at)
-          : new Date(),
-        updated_at: response.data.updated_at
-          ? new Date(response.data.updated_at)
-          : new Date(),
       }
       console.log('profileData:', profileData.value)
     } catch (err) {
