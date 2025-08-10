@@ -51,8 +51,8 @@ export interface Floor {
   floor_name: string
   floor_name_en: string
   remark?: string
-  building_id: number
-  building: Building
+  building_id: number | null
+  building?: Building | null
 }
 export interface HistoryNotification {
   Id: number

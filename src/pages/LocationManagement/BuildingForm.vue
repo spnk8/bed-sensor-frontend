@@ -118,6 +118,7 @@ import { ref, onMounted } from 'vue'
 const route = useRoute()
 const siteStore = useSiteStore()
 const selectedSite = ref<number | null>(null)
+const editingId = ref<number | null>(null)
 
 onMounted(async () => {
   await siteStore.fetchSites()
@@ -126,6 +127,7 @@ onMounted(async () => {
     const buildingId = Number(route.params.id)
     const building = await buildingStore.fetchBuildingById(buildingId) // ต้องมีใน store
     if (building) {
+      editingId.value = building.id
       name.value = building.build_name
       lat.value = String(building.lat)
       lng.value = String(building.lng)
@@ -162,7 +164,13 @@ const submitForm = async () => {
   }
 
   try {
-    await buildingStore.createBuilding(payload)
+    if (editingId.value) {
+      // ถ้ามี id แปลว่าแก้ไข (update)
+      await buildingStore.updateBuilding(editingId.value, payload)
+    } else {
+      // ไม่มี id แปลว่าเพิ่มใหม่ (create)
+      await buildingStore.createBuilding(payload)
+    }
     await router.push({
       path: '/building-management',
       query: { site_id: String(selectedSite.value) },

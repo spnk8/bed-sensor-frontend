@@ -101,6 +101,7 @@ import { useFloorStore } from 'src/stores/locationStore/floorStore'
 const router = useRouter()
 const route = useRoute()
 const floorStore = useFloorStore()
+const editingId = ref<number | null>(null)
 
 const floorForm = ref({
   name: '',
@@ -113,19 +114,25 @@ const floorForm = ref({
 onMounted(async () => {
   const buildIdParam = route.query.build_id
   if (typeof buildIdParam === 'string') {
-    floorForm.value.buildId = parseInt(buildIdParam)
+    const parsedBuildId = parseInt(buildIdParam)
+    if (!isNaN(parsedBuildId)) {
+      floorForm.value.buildId = parsedBuildId
+    }
   }
 
-  // โหมดแก้ไข
+  // โหมดแก้ไข ถ้ามี params.id
   if (route.params.id) {
     const floorId = Number(route.params.id)
-    const floor = await floorStore.fetchFloorById(floorId) // ต้องมีใน store
-    if (floor) {
-      floorForm.value = {
-        name: floor.floor_name,
-        nameEn: floor.floor_name_en,
-        remark: floor.remark || '',
-        buildId: floor.building_id,
+    if (!isNaN(floorId)) {
+      editingId.value = floorId
+      const floor = await floorStore.fetchFloorById(floorId)
+      if (floor) {
+        floorForm.value = {
+          name: floor.floor_name,
+          nameEn: floor.floor_name_en,
+          remark: floor.remark || '',
+          buildId: floor.building?.id || null,
+        }
       }
     }
   }
@@ -153,7 +160,13 @@ const submitForm = async () => {
   }
 
   try {
-    await floorStore.createFloor(payload)
+    if (editingId.value) {
+      // แก้ไขข้อมูล
+      await floorStore.updateFloor(editingId.value, payload)
+    } else {
+      // สร้างใหม่
+      await floorStore.createFloor(payload)
+    }
     router.back()
   } catch (error) {
     console.error('Error creating floor:', error)

@@ -2,14 +2,7 @@ import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
-
-export interface Floor {
-  id: number
-  floor_name: string
-  floor_name_en: string
-  remark?: string
-  building_id: number
-}
+import type { Floor } from 'src/models' // ✅ ใช้จาก model.ts
 
 export const useFloorStore = defineStore('floor', () => {
   // ========================================
@@ -47,7 +40,7 @@ export const useFloorStore = defineStore('floor', () => {
     }
   }
 
-  async function createFloor(payload: Omit<Floor, 'id'>): Promise<Floor> {
+  async function createFloor(payload: Omit<Floor, 'id' | 'building'>): Promise<Floor> {
     loading.value = true
     error.value = null
     try {
@@ -69,7 +62,7 @@ export const useFloorStore = defineStore('floor', () => {
       const res = await axios.patch<Floor>(`${apiUrl}/${id}`, payload)
       const index = floors.value.findIndex((f) => f.id === id)
       if (index !== -1) {
-        floors.value[index] = res.data
+        floors.value.splice(index, 1, res.data) // reactive update
       }
       return res.data
     } catch (err: unknown) {
@@ -127,17 +120,13 @@ export const useFloorStore = defineStore('floor', () => {
     error.value = null
   }
 
-  // ========================================
-  // LEGACY
-  // ========================================
+  // Legacy alias
   const addfloor = createFloor
-  const updatefloor = (floor: Partial<Floor>) => (floor.id ? updateFloor(floor.id, floor) : false)
+  const updatefloor = (floor: Partial<Floor>) =>
+    floor.id ? updateFloor(floor.id, floor) : Promise.reject(new Error('Missing id'))
   const getfloors = fetchFloors
   const getfloorsDB = fetchFloors
 
-  // ========================================
-  // EXPORT
-  // ========================================
   return {
     // State
     floors,
@@ -169,7 +158,6 @@ export const useFloorStore = defineStore('floor', () => {
   }
 })
 
-// HMR
 if (import.meta.hot) {
   import.meta.hot.accept(acceptHMRUpdate(useFloorStore, import.meta.hot))
 }

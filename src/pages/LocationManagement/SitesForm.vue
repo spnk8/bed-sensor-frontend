@@ -177,6 +177,7 @@ const router = useRouter()
 const route = useRoute()
 const siteStore = useSiteStore()
 const provinceStore = useProvinceStore()
+const editingId = ref<number | null>(null)
 
 // ประกาศ interface ให้ถูกต้องตาม type ที่ใช้จริง
 interface SiteType {
@@ -230,7 +231,13 @@ const submitForm = async () => {
 
     console.log('Submit Payload:', payload)
 
-    await axios.post('http://localhost:3000/sites', payload)
+    if (editingId.value) {
+      // แก้ไข
+      await axios.put(`http://localhost:3000/sites/${editingId.value}`, payload)
+    } else {
+      // เพิ่มใหม่
+      await axios.post('http://localhost:3000/sites', payload)
+    }
     await router.push('/location-management')
   } catch (error) {
     console.error('Error submitting form:', error)
@@ -246,6 +253,7 @@ onMounted(async () => {
     const siteId = Number(route.params.id)
     const site = await siteStore.fetchSiteById(siteId)
     if (site) {
+      editingId.value = site.id
       form.value = {
         sites_name: site.sites_name,
         address: site.address,
