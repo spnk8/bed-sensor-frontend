@@ -41,10 +41,7 @@ build_frontend:
   stage: build
   script:
     - echo "Building Quasar application..."
-    - ls -la
-    - pwd
-    - quasar info
-    - quasar build
+    - npm run build
     - echo "Build completed successfully"
   artifacts:
     paths:
