@@ -20,7 +20,7 @@ variables:
 
 # Before script - install dependencies
 before_script:
-  - npm install --cache .npm --prefer-offline
+  - npm install --include=dev --cache .npm --prefer-offline
   - npm install -g @quasar/cli
 
 # Lint and Test Stage
@@ -40,8 +40,11 @@ lint_and_test:
 build_frontend:
   stage: build
   script:
-    - echo "Building Quasar application with Vite..."
-    - npm run build
+    - echo "Building Quasar application..."
+    - ls -la
+    - pwd
+    - quasar info
+    - quasar build
     - echo "Build completed successfully"
   artifacts:
     paths:
