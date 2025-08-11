@@ -9,13 +9,21 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install dependencies
+<<<<<<< HEAD
 RUN npm ci
+=======
+RUN npm ci --only=production
+>>>>>>> dev
 
 # Copy source code
 COPY . .
 
 # Build the application
+<<<<<<< HEAD
 RUN npm run build:quasar
+=======
+RUN npm run build
+>>>>>>> dev
 
 # Stage 2: Serve the application
 FROM nginx:alpine AS production

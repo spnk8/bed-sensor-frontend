@@ -19,7 +19,7 @@ export const useImageStatusStore = defineStore('ImageStatusStore', () => {
       }
 
       const response = await axios.post<{ imageUrl: string }>(
-        'http://localhost:3000/master-status/upload',
+        apiUrl,
         formData,
       )
 
@@ -62,7 +62,7 @@ export const useImageStatusStore = defineStore('ImageStatusStore', () => {
     if (!uploadedImageUrl.value) return false // ถ้าไม่มีรูปให้ข้ามไปเลย
 
     try {
-      await axios.patch(`http://localhost:3000/master-status/${statusId}/image`, {
+      await axios.patch(`${buildApiUrl(API_ENDPOINTS.SENSOR_STATUS)}/${statusId}/image`, {
         imageUrl: uploadedImageUrl.value, // อัปเดต URL ของรูปให้ Status
       })
       return true

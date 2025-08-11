@@ -163,7 +163,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watchEffect, computed } from 'vue'
+import { ref, computed } from 'vue'
 import type { EssentialLinkProps as BaseEssentialLinkProps } from 'components/EssentialLink.vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from 'src/stores/authStore/authStore'
@@ -172,8 +172,11 @@ import {
   getNotificationTitle,
 } from 'src/stores/notificationStore/notificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { useWebSocket } from 'src/composables/useWebSocket'
 import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
+import { API_CONFIG } from 'src/config/api'
+import { logger } from 'src/config/env'
 // import { watch } from 'vue'
 import { onMounted } from 'vue'
 
@@ -195,18 +198,31 @@ const userImageUrl = ref<string | undefined>(undefined)
 // In your main layout or App.vue setup
 async function fetchUserImageUrl() {
   await profileStore.getCurrentProfileById(authStore.currentUser?.profile_id || 0)
-  userImageUrl.value = profileStore.currentProfile?.photo || undefined
+  const photoPath = profileStore.currentProfile?.photo
+  
+  if (photoPath) {
+    // ✅ ตรวจสอบว่าเป็น full URL หรือ relative path
+    if (photoPath.startsWith('http')) {
+      userImageUrl.value = photoPath
+    } else if (photoPath.startsWith('/uploads/')) {
+      userImageUrl.value = `${API_CONFIG.BASE_URL}${photoPath}`
+    } else {
+      userImageUrl.value = `${API_CONFIG.BASE_URL}/uploads/${photoPath}`
+    }
+    
+    logger.log('🖼️ User image URL:', userImageUrl.value)
+  } else {
+    userImageUrl.value = undefined
+    logger.log('🖼️ No user image found')
+  }
 }
 onMounted(async () => {
   await fetchUserImageUrl()
   // ดึง notifications จาก backend เมื่อโหลดหน้า
   await notificationStore.fetchNotifications()
-  // ไม่ต้องดึงข้อมูลผู้ป่วยที่นี่ ให้แต่ละหน้าดึงเอง
-
-  // ตั้งเวลาดึงข้อมูล notifications ทุก 5 นาที (backup สำหรับกรณี real-time ขาด)
-  setInterval(() => {
-    void notificationStore.fetchNotifications()
-  }, 300000) // 5 นาที
+  
+  // WebSocket จะเรียก notificationStore.fetchNotifications() อัตโนมัติเมื่อมี notification ใหม่
+  // ลบ interval polling เพราะใช้ real-time WebSocket แล้ว
 })
 
 function openNotiDetail(noti: UINotification) {
@@ -240,6 +256,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 const notificationStore = useNotification()
 const patientStore = usePatientStore()
+useWebSocket() // เชื่อมต่อ WebSocket สำหรับ real-time notifications
 const leftDrawerOpen = ref(true)
 const isContentExpanded = ref(false)
 authStore.loadLocalStorage()
@@ -290,11 +307,9 @@ const filteredLinks = computed(() => {
   )
 })
 
-// ✅ รายการแจ้งเตือน (กำหนด Type)
-const notifications = ref<UINotification[]>([])
-
-watchEffect(() => {
-  notifications.value = notificationStore.notifications
+// ✅ รายการแจ้งเตือน (computed สำหรับ real-time reactivity)
+const notifications = computed(() => {
+  return notificationStore.notifications
     .filter((noti) => noti.isActive) // กรองเฉพาะแจ้งเตือนที่ isActive
     .map((noti) => {
       const patientDetails = patientStore.getPatientDetails(noti.patientId)

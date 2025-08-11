@@ -136,6 +136,7 @@ import { useImageStatusStore } from 'src/stores/sensorStore/ImageStatusStore'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { API_CONFIG } from 'src/config/api'
 
 const fileInput = ref<InstanceType<typeof QFile> | null>(null)
 const statusFormData = ref<PatientStatus | null>(null)
@@ -194,7 +195,18 @@ const handleFileChange = (newFile: File | null) => {
 }
 
 const statusImageUrl = computed(() => {
-  return statusFormData.value?.name_img ? `${statusFormData.value.name_img}` : undefined
+  const imagePath = statusFormData.value?.name_img
+  if (imagePath) {
+    // ✅ ตรวจสอบว่าเป็น full URL หรือ relative path
+    if (imagePath.startsWith('http')) {
+      return imagePath
+    } else if (imagePath.startsWith('/uploads/')) {
+      return `${API_CONFIG.BASE_URL}${imagePath}`
+    } else {
+      return `${API_CONFIG.BASE_URL}/uploads/${imagePath}`
+    }
+  }
+  return undefined
 })
 
 onMounted(async () => {

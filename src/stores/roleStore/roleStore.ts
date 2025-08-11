@@ -2,10 +2,11 @@ import axios from 'axios'
 import { defineStore } from 'pinia'
 import type { Role } from 'src/models'
 import { ref } from 'vue'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export const useRoleStore = defineStore('roleStore', () => {
   // API
-  const apiUrlRole = 'http://localhost:3000/roles'
+  const apiUrlRole = buildApiUrl(API_ENDPOINTS.ROLES)
 
 
   const roles = ref<Role[]>([

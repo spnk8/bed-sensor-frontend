@@ -3,13 +3,14 @@ import { useNotification } from 'src/stores/notificationStore/notificationStore'
 import { type Profile } from 'src/models'
 import { ref } from 'vue'
 import axios from 'axios'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 const notificationStore = useNotification()
 
 export const useProfileStore = defineStore('profileStore', () => {
   const profiles = ref<Profile[]>([]) // read all
   const profileData = ref<Profile | null>(null) // read one
-  const apiUrl = 'http://localhost:3000/profile' // URL Backend
+  const apiUrl = buildApiUrl(API_ENDPOINTS.PROFILES) // URL Backend
   const currentProfile = ref<Profile| null>(null)
   //Read A
   async function fetchAllprofiles() {

@@ -247,6 +247,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { computed, onMounted, onActivated, ref, onUnmounted, watch } from 'vue'
 import { type Patient } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
+import { API_CONFIG } from 'src/config/api'
 
 const patientStore = usePatientStore()
 const imagePatientStore = useImagePatientStore()
@@ -472,7 +473,18 @@ const cancelForm = async () => {
 }
 
 const patientImageUrl = computed(() => {
-  return patientFormData.value?.image ? `${patientFormData.value.image}` : undefined
+  const imagePath = patientFormData.value?.image
+  if (imagePath) {
+    // ✅ ตรวจสอบว่าเป็น full URL หรือ relative path
+    if (imagePath.startsWith('http')) {
+      return imagePath
+    } else if (imagePath.startsWith('/uploads/')) {
+      return `${API_CONFIG.BASE_URL}${imagePath}`
+    } else {
+      return `${API_CONFIG.BASE_URL}/uploads/${imagePath}`
+    }
+  }
+  return undefined
 })
 </script>
 <style scoped>
