@@ -41,7 +41,7 @@ build_frontend:
   stage: build
   script:
     - echo "Building Quasar application..."
-    - npm run build
+    - npm run build:gitlab
     - echo "Build completed successfully"
   artifacts:
     paths:

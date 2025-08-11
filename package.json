@@ -11,10 +11,6 @@
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
     "test": "echo \"No test specified\" && exit 0",
     "dev": "quasar dev",
-<<<<<<< HEAD
-    "build": "vite build",
-    "build:quasar": "quasar build"
-=======
     "dev:local": "NODE_ENV=development quasar dev",
     "build": "quasar build",
     "build:dev": "NODE_ENV=development quasar build",
@@ -28,7 +24,6 @@
     "ci:test": "npm run lint && npm run test",
     "docker:build": "docker build -t bed-sensor-frontend .",
     "docker:run": "docker run -p 80:80 bed-sensor-frontend"
->>>>>>> dev
   },
   "dependencies": {
     "@quasar/extras": "^1.16.4",
