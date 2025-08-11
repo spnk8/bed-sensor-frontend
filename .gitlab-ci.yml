@@ -17,6 +17,12 @@ cache:
 variables:
   DOCKER_DRIVER: overlay2
   NODE_ENV: production
+  # Default production values (can be overridden by GitLab Variables)
+  VITE_API_BASE_URL: "https://backendbedproject-production.up.railway.app"
+  VITE_WEBSOCKET_URL: "wss://backendbedproject-production.up.railway.app"
+  VITE_APP_NAME: "8BitSensor"
+  VUE_ROUTER_MODE: "hash"
+  VUE_ROUTER_BASE: "/bed-sensor-frontend/"
 
 # Before script - install dependencies
 before_script:
@@ -39,8 +45,28 @@ lint_and_test:
 # Build Stage
 build_frontend:
   stage: build
+# Build Stage
+build_frontend:
+  stage: build
   script:
     - echo "Building Quasar application..."
+    - echo "Environment: $NODE_ENV"
+    # Export environment variables for Vite build process
+    - export VITE_API_BASE_URL="$VITE_API_BASE_URL"
+    - export VITE_WEBSOCKET_URL="$VITE_WEBSOCKET_URL"
+    - export VITE_APP_NAME="$VITE_APP_NAME"
+    - export VUE_ROUTER_MODE="$VUE_ROUTER_MODE"
+    - export VUE_ROUTER_BASE="$VUE_ROUTER_BASE"
+    - export NODE_ENV="$NODE_ENV"
+    - export VITE_ENABLE_DEBUG=false
+    - export VITE_ENABLE_LOGGING=false
+    # Show exported variables
+    - echo "VITE_API_BASE_URL = $VITE_API_BASE_URL"
+    - echo "VITE_WEBSOCKET_URL = $VITE_WEBSOCKET_URL"
+    - echo "NODE_ENV = $NODE_ENV"
+    # Override with uploaded .env file if exists
+    - if [ -f "$ENV_FILE" ]; then echo "Using uploaded ENV_FILE"; export $(cat "$ENV_FILE" | grep -v '^#' | xargs); fi
+    # Run build with exported variables
     - npm run build
     - echo "Build completed successfully"
   artifacts:
