@@ -255,6 +255,7 @@ import { computed, onMounted, onActivated, ref, watch } from 'vue'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { useWebSocket } from 'src/composables/useWebSocket'
 import { Chart, registerables } from 'chart.js'
+import { API_CONFIG } from 'src/config/api'
 
 const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
@@ -365,7 +366,7 @@ const confirmDelete = async (id: number) => {
 const patientImageUrl = computed(() => {
   const image = patientInfo.value?.image
   if (image) {
-    return image.startsWith('/uploads/') ? `http://localhost:3000${image}` : image
+    return image.startsWith('/uploads/') ? `${API_CONFIG.BASE_URL}${image}` : image
   }
   return '/bedicon/bed.jpg'
 })
