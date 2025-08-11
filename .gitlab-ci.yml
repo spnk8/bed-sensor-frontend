@@ -21,7 +21,7 @@ variables:
 # Before script - install dependencies
 before_script:
   - npm ci --cache .npm --prefer-offline
-  - npm install @quasar/app-vite
+  - npm install -g @quasar/cli
   - npm install -g @quasar/cli
 
 # Lint and Test Stage
@@ -41,18 +41,16 @@ lint_and_test:
 build_frontend:
   stage: build
   script:
-    - echo "Building Quasar application with Vite..."
-    - npm install vite @vitejs/plugin-vue
-    - npx vite build
+    - echo "Building Quasar application..."
+    - npm run build:quasar
     - echo "Build completed successfully"
   artifacts:
     paths:
       - dist/
     expire_in: 1 hour
   only:
-    - develop
+    - dev
     - master
-    - main
 
 # Deploy to GitLab Pages
 pages:
@@ -69,7 +67,7 @@ pages:
     - master
 
 # Deploy to Staging (GitLab Pages Preview)
-pages:staging:
+deploy_staging:
   stage: deploy
   script:
     - echo "Deploying staging to GitLab Pages..."
@@ -83,4 +81,4 @@ pages:staging:
     name: staging
     url: https://$CI_PROJECT_NAMESPACE.gitlab.io/-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/public/index.html
   only:
-    - develop
+    - dev

@@ -10,7 +10,7 @@ export default defineConfig({
       template: { transformAssetUrls }
     }),
     quasar({
-      sassVariables: 'src/css/quasar-variables.sass'
+      // sassVariables: 'src/css/quasar-variables.sass'
     })
   ],
   resolve: {
@@ -27,7 +27,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist',
+    outDir: 'dist/spa',
     assetsDir: 'assets',
     sourcemap: false,
     rollupOptions: {
