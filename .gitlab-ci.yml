@@ -59,6 +59,7 @@ pages:
   stage: deploy
   script:
     - echo "Deploying to GitLab Pages..."
+    - rm -rf public
     - mkdir public
     - cp -r dist/spa/* public/
     - echo "Deployment to GitLab Pages completed"
@@ -73,6 +74,7 @@ deploy_staging:
   stage: deploy
   script:
     - echo "Deploying staging to GitLab Pages..."
+    - rm -rf public
     - mkdir public
     - cp -r dist/spa/* public/
     - echo "Staging deployment completed"
