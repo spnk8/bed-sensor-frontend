@@ -20,7 +20,7 @@ variables:
 
 # Before script - install dependencies
 before_script:
-  - npm ci --cache .npm --prefer-offline
+  - npm install --cache .npm --prefer-offline
   - npm install -g @quasar/cli
 
 # Lint and Test Stage
