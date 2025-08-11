@@ -21,6 +21,7 @@ variables:
 # Before script - install dependencies
 before_script:
   - npm ci --cache .npm --prefer-offline
+  - npm install @quasar/app-vite
   - npm install -g @quasar/cli
 
 # Lint and Test Stage
@@ -40,9 +41,9 @@ lint_and_test:
 build_frontend:
   stage: build
   script:
-    - echo "Building Quasar application..."
-    - echo "Initialize Quasar project..."
-    - npx @quasar/app-vite build
+    - echo "Building Quasar application with Vite..."
+    - npm install vite @vitejs/plugin-vue
+    - npx vite build
     - echo "Build completed successfully"
   artifacts:
     paths:
