@@ -58,6 +58,15 @@ export function useWebSocket() {
       void notificationStore.fetchNotifications()
     })
 
+    // ฟังเมื่อมีการยืนยัน notification แล้วต้องตรวจสอบเงื่อนไขใหม่
+    socket.on('recheckSensorCondition', (data) => {
+      logger.log('🔄 ตรวจสอบเงื่อนไข sensor ใหม่หลังยืนยัน notification:', data)
+      // ดึง notifications ใหม่เพื่อดูว่ามี notification ใหม่เกิดขึ้นหรือไม่
+      setTimeout(() => {
+        void notificationStore.fetchNotifications()
+      }, 1000) // รอ 1 วินาทีเพื่อให้ระบบประมวลผลเสร็จ
+    })
+
     // Request ข้อมูล vitals ทันทีหลังจากเชื่อมต่อ
     socket.on('connect', () => {
       socket?.emit('requestPatientVitals')
