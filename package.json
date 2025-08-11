@@ -16,10 +16,11 @@
     "build:dev": "NODE_ENV=development quasar build",
     "build:prod": "NODE_ENV=production quasar build",
     "build:staging": "NODE_ENV=staging quasar build",
+    "build:gitlab": "NODE_ENV=production quasar build",
     "preview": "quasar build && quasar serve dist/spa --port 8080",
     "postinstall": "quasar prepare",
     "ci:install": "npm ci --cache .npm --prefer-offline",
-    "ci:build": "npm run build:prod",
+    "ci:build": "npm run build:gitlab",
     "ci:test": "npm run lint && npm run test",
     "docker:build": "docker build -t bed-sensor-frontend .",
     "docker:run": "docker run -p 80:80 bed-sensor-frontend"
