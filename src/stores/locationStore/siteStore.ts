@@ -18,7 +18,7 @@ export const useSiteStore = defineStore('site', () => {
   // API CONFIGURATION
   // ========================================
   const apiUrl = buildApiUrl(API_ENDPOINTS.SITES)
-  const siteTypeUrl = buildApiUrl(API_ENDPOINTS.SITE_TYPES) || 'http://localhost:3000/sites-type'
+  const siteTypeUrl = buildApiUrl(API_ENDPOINTS.SITE_TYPES)
 
   // ========================================
   // COMPUTED

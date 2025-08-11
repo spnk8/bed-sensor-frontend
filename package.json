@@ -11,7 +11,11 @@
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
     "test": "echo \"No test specified\" && exit 0",
     "dev": "quasar dev",
+    "dev:local": "NODE_ENV=development quasar dev",
     "build": "quasar build",
+    "build:dev": "NODE_ENV=development quasar build",
+    "build:prod": "NODE_ENV=production quasar build",
+    "preview": "quasar build && quasar serve dist/spa --port 8080",
     "postinstall": "quasar prepare"
   },
   "dependencies": {

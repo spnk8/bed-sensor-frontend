@@ -2,11 +2,12 @@ import axios from 'axios'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import {type HistoryNotification } from 'src/models'
 import { ref } from 'vue'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export const useHisNotiStore = defineStore('hisNoti', () => {
   const historyNotifications = ref<HistoryNotification[]>([])
   // const historyNotificationData = ref<HistoryNotification | null>(null)
-  const apiUrlHisNoti = 'http://localhost:3000/history-notification'
+  const apiUrlHisNoti = buildApiUrl(API_ENDPOINTS.HISTORY_NOTIFICATIONS)
 // Helper function for formatting
 function formatDateTime(date: Date | string | null): string {
   if (!date) return ''

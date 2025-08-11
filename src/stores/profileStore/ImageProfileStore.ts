@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export const useImageprofileStore = defineStore('ImageProfileStore', () => {
-  const apiUrl = 'http://localhost:3000/profile/upload' // URL สำหรับอัปโหลดรูป
+  const apiUrl = buildApiUrl(API_ENDPOINTS.PROFILE_UPLOAD) // URL สำหรับอัปโหลดรูป
   const uploadedImageUrl = ref<string | undefined>(undefined) // เก็บ URL รูปที่อัปโหลดล่าสุด
 
   // **🔹 อัปโหลดรูปภาพ**
@@ -18,7 +19,7 @@ export const useImageprofileStore = defineStore('ImageProfileStore', () => {
       }
 
       const response = await axios.post<{ imageUrl: string }>(
-        'http://localhost:3000/profile/upload',
+        apiUrl,
         formData,
       )
 
@@ -61,7 +62,7 @@ export const useImageprofileStore = defineStore('ImageProfileStore', () => {
     if (!uploadedImageUrl.value) return false // ✅ ถ้าไม่มีรูปให้ข้ามไปเลย
 
     try {
-      await axios.patch(`http://localhost:3000/profile/${profileId}/image`, {
+      await axios.patch(`${buildApiUrl(API_ENDPOINTS.PROFILES)}/${profileId}/image`, {
         imageUrl: uploadedImageUrl.value, // ✅ อัปเดต URL ของรูปให้ profile
       })
       return true

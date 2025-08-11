@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import axios from 'axios'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export interface Province {
   id: number
@@ -24,7 +25,7 @@ export const useProvinceStore = defineStore('province', {
       this.loading = true
       this.error = null
       try {
-        const response = await axios.get('http://localhost:3000/province')
+        const response = await axios.get(buildApiUrl(API_ENDPOINTS.PROVINCES))
         console.log('FETCHED PROVINCES:', response.data)
         this.provinces = response.data
       } catch (error: unknown) {

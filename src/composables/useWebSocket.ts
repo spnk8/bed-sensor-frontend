@@ -2,6 +2,8 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { io } from 'socket.io-client'
 import type { Socket } from 'socket.io-client'
 import { useNotification } from 'src/stores/notificationStore/notificationStore'
+import { API_CONFIG } from 'src/config/api'
+import { ENV_CONFIG, logger } from 'src/config/env'
 
 export function useWebSocket() {
   const patientVitals = ref<
@@ -15,27 +17,31 @@ export function useWebSocket() {
   let socket: Socket | null = null
   const notificationStore = useNotification()
 
+  // ใช้ environment variables
+  const reconnectAttempts = ENV_CONFIG.WEBSOCKET_RECONNECT_ATTEMPTS
+  const reconnectDelay = ENV_CONFIG.WEBSOCKET_RECONNECT_DELAY
+
   onMounted(() => {
     isConnecting.value = true
     
-    socket = io('http://localhost:3000', {
+    socket = io(API_CONFIG.WEBSOCKET_URL, {
       // เพิ่ม options เพื่อให้เชื่อมต่อเร็วขึ้น
       transports: ['websocket', 'polling'],
       timeout: 5000,
       reconnection: true,
-      reconnectionDelay: 1000,
-      reconnectionAttempts: 5
+      reconnectionDelay: reconnectDelay,
+      reconnectionAttempts: reconnectAttempts
     })
 
     socket.on('connect', () => {
       isConnected.value = true
       isConnecting.value = false
-      console.log('🟢 WebSocket connected')
+      logger.log('🟢 WebSocket connected to:', API_CONFIG.WEBSOCKET_URL)
     })
 
     socket.on('disconnect', () => {
       isConnected.value = false
-      console.log('🔴 WebSocket disconnected')
+      logger.log('🔴 WebSocket disconnected')
     })
 
     socket.on('patientVitalsUpdate', (data) => {
@@ -47,7 +53,7 @@ export function useWebSocket() {
 
     // ฟัง real-time notifications จาก backend
     socket.on('newNotification', (notification) => {
-      console.log('🔔 รับ notification ใหม่:', notification)
+      logger.log('🔔 รับ notification ใหม่:', notification)
       // ดึง notifications ใหม่จาก backend
       void notificationStore.fetchNotifications()
     })
