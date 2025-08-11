@@ -40,8 +40,8 @@ lint_and_test:
 build_frontend:
   stage: build
   script:
-    - echo "Building Quasar application..."
-    - npm run build:gitlab
+    - echo "Building Quasar application with Vite..."
+    - npm run build
     - echo "Build completed successfully"
   artifacts:
     paths:
