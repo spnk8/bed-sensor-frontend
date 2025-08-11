@@ -41,12 +41,8 @@ build_frontend:
   stage: build
   script:
     - echo "Building Quasar application..."
-    - pwd
-    - ls -la
-    - echo "Checking quasar config..."
-    - cat quasar.config.ts | head -10
-    - echo "Building with global quasar..."
-    - quasar build
+    - echo "Initialize Quasar project..."
+    - npx @quasar/app-vite build
     - echo "Build completed successfully"
   artifacts:
     paths:
