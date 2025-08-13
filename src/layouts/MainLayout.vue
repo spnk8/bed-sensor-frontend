@@ -296,6 +296,11 @@ const linksList: EssentialLinkProps[] = [
     icon: 'history',
     link: '/notification-history',
     role: [1,2,3,4],
+  },  {
+    title: 'จัดการผู้ป่วย',
+    icon: 'folder_open',
+    link: '/patient-management-recptionist',
+    role: [3,4],
   },
 ]
 
