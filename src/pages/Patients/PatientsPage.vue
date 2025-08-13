@@ -36,7 +36,7 @@
         </q-input>
 
         <q-btn
-          v-if="authStore.currentUser?.role_id !== 1"
+          v-if="authStore.currentUser?.role_id !== 2"
           class="q-px-md bg-white text-black"
           flat
           style="border: 1px solid #ccc"
@@ -282,7 +282,9 @@ const loadPatients = async (force = false) => {
       await patientStore.fetchAllPatientsByFloor(authStore.currentUser?.floor_id ?? 1)
     }
   } catch (err) {
-    console.error('Error loading patients:', err)}}
+    console.error('Error loading patients:', err)
+  }
+}
 
 // ใช้ immediate loading เพื่อไม่ให้ผู้ใช้รอ
 onMounted(async () => {
