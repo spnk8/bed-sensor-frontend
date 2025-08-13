@@ -305,6 +305,18 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
+   {
+    path: '/patient-management-recptionist',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Patient Management',
+        component: () => import('pages/Patients/PatientRecp.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
   {
     //error page
     path: '/:catchAll(.*)*',

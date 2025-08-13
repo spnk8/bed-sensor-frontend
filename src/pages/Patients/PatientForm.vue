@@ -431,13 +431,21 @@ const submitForm = async () => {
   try {
     let patientId: number | null = null
     if (isEditMode.value) {
+        if (ref(patientFormData)) {
+        patientFormData.value.update_user_id = authStore.currentUser?.id || 1
+      }
       await patientStore.updatePatient(patientFormData.value.patient_id, patientFormData.value)
       patientId = patientFormData.value.patient_id
     } else {
       console.log(patientFormData.value)
-      const newPatient = await patientStore.createPatient(patientFormData.value)
-      if (newPatient && newPatient.patient_id) {
-        patientId = newPatient.patient_id
+      const newPatient = patientFormData.value
+      if (newPatient) {
+        newPatient.create_user_id = authStore.currentUser?.id || 1
+        newPatient.update_user_id = authStore.currentUser?.id || 1
+      }
+      const createdPatient = await patientStore.createPatient(newPatient)
+      if (createdPatient && createdPatient.patient_id) {
+        patientId = createdPatient.patient_id
       } else {
         console.error('❌ Error: createPatient() ไม่คืนค่า')
       }

@@ -224,8 +224,15 @@ const rows = computed(() => {
 const updateStatus = async (row: User, newStatus: number) => {
   // Update status in backend
   await userStore.updateUser(row.id, { ...row, status: newStatus })
-  // Refresh table data
-  users.value = await userStore.getUsers()
+  if (authStore.currentUser?.role_id === 3) {
+    // If user is Super Admin, fetch all users
+    users.value = await userStore.getUsers()
+  } else if (authStore.currentUser?.role_id === 5) {
+    users.value = await userStore.fetchStaffAllUsers(authStore.currentUser?.sites_id || 0)
+  }
+   else {
+    users.value = await userStore.fetchAdminAllUsers(authStore.currentUser?.sites_id || 0)
+   }
 }
 
 // ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
