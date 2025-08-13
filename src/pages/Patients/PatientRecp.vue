@@ -216,7 +216,19 @@ const rows = computed(() => {
 
 const updateStatus = async (row: Patient, newStatus: 0 | 1 | undefined) => {
   await patientStore.updatePatient(row.patient_id, { ...row, status: newStatus })
-  await patientStore.fetchAllPatients()
+  if (authStore.currentUser?.role_id === 3) {
+    await patientStore.fetchAllPatients()
+    patients.value = patientStore.patients
+  } else {
+    // You may want to get the user's floor_id from authStore or another source
+    const floor_id = authStore.currentUser?.floor_id
+    if (floor_id) {
+      await patientStore.fetchAllPatientsByFloor(floor_id)
+      patients.value = patientStore.patients
+    } else {
+      patients.value = []
+    }
+  }
   patients.value =  patientStore.patients
 }
 
