@@ -1,7 +1,8 @@
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000',
-  WEBSOCKET_URL: import.meta.env.VITE_WEBSOCKET_URL || 'http://localhost:3000',
+  BASE_URL: import.meta.env.VITE_API_BASE_URL || 'backendbedproject-production.up.railway.app',
+  WEBSOCKET_URL:
+    import.meta.env.VITE_WEBSOCKET_URL || 'backendbedproject-production.up.railway.app',
 }
 
 // API Endpoints
