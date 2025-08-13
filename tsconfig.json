@@ -1,4 +1,5 @@
 {
+  "extends": "./.quasar/tsconfig.json",
   "compilerOptions": {
     "target": "ES2020",
     "useDefineForClassFields": true,
@@ -7,7 +8,7 @@
     "skipLibCheck": true,
 
     /* Bundler mode */
-    "moduleResolution": "bundler",
+    "moduleResolution": "node",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
@@ -32,11 +33,12 @@
       "assets/*": ["src/assets/*"],
       "boot/*": ["src/boot/*"],
       "stores/*": ["src/stores/*"],
-      "#q-app/*": ["./.quasar/*"]
+      "#q-app": ["node_modules/@quasar/app-vite/types/index.d.ts"],
+      "#q-app/wrappers": ["node_modules/@quasar/app-vite/types/app-wrappers.d.ts"]
     },
 
     /* Quasar compatibility */
-    "types": ["quasar", "node", "vite/client"],
+    "types": ["quasar", "node", "vite/client", "@quasar/app-vite"],
     "allowJs": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,

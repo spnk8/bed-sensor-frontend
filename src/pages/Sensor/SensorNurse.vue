@@ -85,6 +85,14 @@
             <q-btn
               round
               dense
+              color="negative"
+              icon="delete"
+              @click="sensorStore.unPairPatient(props.row.id)"
+              class="q-mr-xs"
+            />
+            <q-btn
+              round
+              dense
               color="primary"
               icon="build"
               @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"

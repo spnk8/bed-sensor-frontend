@@ -333,7 +333,7 @@ import { useBuildingStore } from 'src/stores/locationStore/buildingStore' // Add
 import { useProfileStore } from 'stores/profileStore/profileStore'
 import { useImageprofileStore } from 'src/stores/profileStore/ImageProfileStore'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
-import { API_CONFIG } from 'src/config/api'
+import { getProfileImageUrl } from 'src/utils/imageUtils'
 
 const floorStore = useFloorStore() // Add this if you have a floor store
 const profileStore = useProfileStore()
@@ -589,17 +589,7 @@ const cancelForm = async () => {
 
 const userImageUrl = computed(() => {
   const photoPath = ProfileFormData.value?.photo
-  if (photoPath) {
-    // ✅ ตรวจสอบว่าเป็น full URL หรือ relative path
-    if (photoPath.startsWith('http')) {
-      return photoPath
-    } else if (photoPath.startsWith('/uploads/')) {
-      return `${API_CONFIG.BASE_URL}${photoPath}`
-    } else {
-      return `${API_CONFIG.BASE_URL}/uploads/${photoPath}`
-    }
-  }
-  return undefined
+  return getProfileImageUrl(photoPath)
 })
 </script>
 <style scoped>
