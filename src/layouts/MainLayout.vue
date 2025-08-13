@@ -2,8 +2,7 @@
   <q-layout view="lHh Lpr lFf" :class="{ 'content-expanded': isContentExpanded }">
     <q-header elevated style="background-color: #00aed6; z-index: 3000">
       <q-toolbar>
-        <q-btn
-}d icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
+        <q-btn icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
         <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
 
         <q-space />
@@ -200,7 +199,7 @@ const userImageUrl = ref<string | undefined>(undefined)
 async function fetchUserImageUrl() {
   await profileStore.getCurrentProfileById(authStore.currentUser?.profile_id || 0)
   const photoPath = profileStore.currentProfile?.photo
-  
+
   userImageUrl.value = getProfileImageUrl(photoPath)
   logger.log('🖼️ User image URL:', userImageUrl.value)
 }
@@ -208,7 +207,7 @@ onMounted(async () => {
   await fetchUserImageUrl()
   // ดึง notifications จาก backend เมื่อโหลดหน้า
   await notificationStore.fetchNotifications()
-  
+
   // WebSocket จะเรียก notificationStore.fetchNotifications() อัตโนมัติเมื่อมี notification ใหม่
   // ลบ interval polling เพราะใช้ real-time WebSocket แล้ว
 })
@@ -268,27 +267,33 @@ function getThaiMenuTitle(englishTitle: string): string {
 
 // ✅ รายการลิงก์ของ Sidebar พร้อมไอคอนที่เหมาะสม
 const linksList: EssentialLinkProps[] = [
-  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1,4,3] },
+  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1, 4, 3] },
   { title: 'Sensor Management', icon: 'settings', link: '/sensorsmanagement-page', role: [1] },
   {
     title: 'Sensor Management',
     icon: 'settings',
     link: '/sensorsmanagementadmin-page',
-    role: [2,3,5],
+    role: [2, 3, 5],
   },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1,4,3] },
-  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3 ,5] },
-  { title: 'Location Management', icon: 'location_on', link: '/location-management', role: [2, 3,5] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 4, 3] },
+  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3, 5] },
+  {
+    title: 'Location Management',
+    icon: 'location_on',
+    link: '/location-management',
+    role: [2, 3, 5],
+  },
   {
     title: 'Notification History',
     icon: 'history',
     link: '/notification-history',
-    role: [1,2,3,4],
-  },  {
+    role: [1, 2, 3, 4],
+  },
+  {
     title: 'จัดการผู้ป่วย',
     icon: 'folder_open',
     link: '/patient-management-recptionist',
-    role: [3,4],
+    role: [3, 4],
   },
 ]
 
@@ -374,7 +379,7 @@ function NameRole(roleId: number) {
       return 'Super Admin'
     case 4:
       return 'Reception'
-        case 5:
+    case 5:
       return 'Staff'
     default:
       return '-'

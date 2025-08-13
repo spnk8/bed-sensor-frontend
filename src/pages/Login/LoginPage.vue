@@ -120,7 +120,6 @@ async function btnLogin() {
   background-position: center;
   height: 100vh;
 }
-
 /* Layer สีดำโปร่งแสงคลุมพื้นหลัง */
 .login-container::before {
   content: '';
