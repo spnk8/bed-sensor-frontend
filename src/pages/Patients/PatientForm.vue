@@ -269,7 +269,7 @@ const file = ref<File | null>(null)
 const patientId = ref<number | null>(null)
 import { useAuthStore } from 'src/stores/authStore/authStore'
 const authStore = useAuthStore()
-const isRemarkOnly = computed(() => authStore.currentUser?.role_id === 1)
+const isRemarkOnly = computed(() => authStore.currentUser?.role_id === 2)
 const triggerUpload = () => {
   if (!fileInput.value || !fileInput.value.$el) return
   fileInput.value.$el.click()

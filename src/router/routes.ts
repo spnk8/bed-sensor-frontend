@@ -293,7 +293,7 @@ const routes: RouteRecordRaw[] = [
     ],
     meta: { requireAuth: true },
   },
-   {
+  {
     path: '/patient-management-recptionist',
     component: () => import('layouts/MainLayout.vue'),
     children: [
