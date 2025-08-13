@@ -2,7 +2,8 @@
   <q-layout view="lHh Lpr lFf" :class="{ 'content-expanded': isContentExpanded }">
     <q-header elevated style="background-color: #00aed6; z-index: 3000">
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
+        <q-btn
+}d icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
         <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
 
         <q-space />
@@ -175,7 +176,7 @@ import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useWebSocket } from 'src/composables/useWebSocket'
 import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
-import { API_CONFIG } from 'src/config/api'
+import { getProfileImageUrl } from 'src/utils/imageUtils'
 import { logger } from 'src/config/env'
 // import { watch } from 'vue'
 import { onMounted } from 'vue'
@@ -200,21 +201,8 @@ async function fetchUserImageUrl() {
   await profileStore.getCurrentProfileById(authStore.currentUser?.profile_id || 0)
   const photoPath = profileStore.currentProfile?.photo
   
-  if (photoPath) {
-    // ✅ ตรวจสอบว่าเป็น full URL หรือ relative path
-    if (photoPath.startsWith('http')) {
-      userImageUrl.value = photoPath
-    } else if (photoPath.startsWith('/uploads/')) {
-      userImageUrl.value = `${API_CONFIG.BASE_URL}${photoPath}`
-    } else {
-      userImageUrl.value = `${API_CONFIG.BASE_URL}/uploads/${photoPath}`
-    }
-    
-    logger.log('🖼️ User image URL:', userImageUrl.value)
-  } else {
-    userImageUrl.value = undefined
-    logger.log('🖼️ No user image found')
-  }
+  userImageUrl.value = getProfileImageUrl(photoPath)
+  logger.log('🖼️ User image URL:', userImageUrl.value)
 }
 onMounted(async () => {
   await fetchUserImageUrl()
