@@ -171,7 +171,6 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { useProvinceStore } from 'src/stores/locationStore/provinceStore'
-import axios from 'axios'
 
 const router = useRouter()
 const route = useRoute()
@@ -227,16 +226,18 @@ const submitForm = async () => {
       ...form.value,
       sites_type_id: form.value.sites_type_id?.id || null,
       prov_id: form.value.prov_id?.id || null,
+      lat: form.value.lat === null ? undefined : form.value.lat,
+      lng: form.value.lng === null ? undefined : form.value.lng,
     }
 
     console.log('Submit Payload:', payload)
 
     if (editingId.value) {
       // แก้ไข
-      await axios.put(`http://localhost:3000/sites/${editingId.value}`, payload)
+      await siteStore.updateSite(editingId.value, payload)
     } else {
       // เพิ่มใหม่
-      await axios.post('http://localhost:3000/sites', payload)
+      await siteStore.createSite(payload)
     }
     await router.push('/location-management')
   } catch (error) {

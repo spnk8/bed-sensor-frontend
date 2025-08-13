@@ -6,7 +6,7 @@
       </div>
       <q-card-section align="center">
         <div class="text-h6">กรุณากรอก</div>
-        <div class="text-h6">Email หรือ Password ให้ถูกต้อง</div>
+        <div class="text-h6">บัญชีผู้ใช้ หรือ รหัสผ่าน ให้ถูกต้อง</div>
       </q-card-section>
       <q-card-actions align="center" style="margin-top: 5%">
         <q-btn

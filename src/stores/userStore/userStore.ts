@@ -147,7 +147,7 @@ export const useUserStore = defineStore('user', () => {
       loading.value = true
       error.value = null
       
-      const response = await axios.put<User>(`${apiUrlUsers}/${id}`, updates)
+      const response = await axios.patch<User>(`${apiUrlUsers}/${id}`, updates)
       
       // Update in local state
       const index = users.value.findIndex(user => user.id === id)

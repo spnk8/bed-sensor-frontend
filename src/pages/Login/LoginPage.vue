@@ -19,7 +19,7 @@
         <q-form class="q-gutter-md" @submit.prevent="btnLogin">
           <q-input
             v-model="email"
-            label="Email"
+            label="ชื่อบัญชีผู้ใช้"
             outlined
             dense
             lazy-rules
@@ -28,7 +28,7 @@
           />
           <q-input
             v-model="password"
-            label="Password"
+            label="รหัสผ่าน"
             :type="hidePass ? 'password' : 'text'"
             outlined
             dense
@@ -80,8 +80,8 @@ async function btnLogin() {
       if (isLogin) {
         // ให้เวลา auth state ตั้งค่าให้เสร็จ และ DOM อัพเดทก่อน
         await nextTick()
-        await new Promise(resolve => setTimeout(resolve, 100))
-        
+        await new Promise((resolve) => setTimeout(resolve, 100))
+
         if (authStore.currentUser?.role_id == 1) {
           await router.push('/patients-page')
         }
