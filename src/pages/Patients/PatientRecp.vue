@@ -215,6 +215,13 @@ const rows = computed(() => {
 })
 
 const updateStatus = async (row: Patient, newStatus: 0 | 1 | undefined) => {
+  // Ensure newStatus is a valid status value
+  if (newStatus !== 0 && newStatus !== 1) {
+    console.warn('Invalid status value:', newStatus)
+    return
+  }
+  
+  // TypeScript now knows newStatus is 0 | 1
   await patientStore.updatePatient(row.patient_id, { ...row, status: newStatus })
   if (authStore.currentUser?.role_id === 3) {
     await patientStore.fetchAllPatients()

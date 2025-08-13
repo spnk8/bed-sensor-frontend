@@ -226,8 +226,8 @@ const submitForm = async () => {
       ...form.value,
       sites_type_id: form.value.sites_type_id?.id || null,
       prov_id: form.value.prov_id?.id || null,
-      lat: form.value.lat === null ? undefined : form.value.lat,
-      lng: form.value.lng === null ? undefined : form.value.lng,
+      lat: form.value.lat ?? 0, // ใช้ค่าเริ่มต้น 0 ถ้าเป็น undefined
+      lng: form.value.lng ?? 0, // ใช้ค่าเริ่มต้น 0 ถ้าเป็น undefined,
     }
 
     console.log('Submit Payload:', payload)
