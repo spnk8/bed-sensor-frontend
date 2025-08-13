@@ -77,6 +77,29 @@ export const useSensorStore = defineStore('sensor', () => {
     }
   }
 
+  // Unpair Patient from Sensor
+  async function unPairPatient(sensorId: number): Promise<boolean> {
+    try {
+      loading.value = true
+      error.value = null
+      const sensor = sensors.value.find((s) => s.id === sensorId)
+      if (!sensor) {
+        error.value = 'Sensor not found'
+        return false
+      }
+      // Update sensor to unpair
+      sensor.patientId = null
+      sensor.patient = null
+      const response = await axios.put<Sensor>(`${apiUrlSensor}/${sensorId}`, sensor)
+      return response.data ? true : false
+    } catch {
+      error.value = 'Failed to delete sensor'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
   // DELETE Sensor
   async function deleteSensor(id: number): Promise<boolean> {
     try {
@@ -368,6 +391,7 @@ export const useSensorStore = defineStore('sensor', () => {
     getSensorProfileBySensorID,
     addStatus,
     refresh,
+    unPairPatient,
     clearError,
     resetStore,
 
