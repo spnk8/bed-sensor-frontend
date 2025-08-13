@@ -1,0 +1,105 @@
+# GitLab CI/CD Pipeline for Quasar Frontend
+image: node:20-alpine
+
+# Define stages
+stages:
+  - test
+  - build
+  - deploy
+
+# Cache for faster builds
+cache:
+  paths:
+    - node_modules/
+    - .quasar/
+
+# Variables
+variables:
+  DOCKER_DRIVER: overlay2
+  NODE_ENV: production
+  # Default production values (can be overridden by GitLab Variables)
+  VITE_API_BASE_URL: "https://backendbedproject-production.up.railway.app"
+  VITE_WEBSOCKET_URL: "wss://backendbedproject-production.up.railway.app"
+  VITE_APP_NAME: "8BitSensor"
+  VUE_ROUTER_MODE: "hash"
+  VUE_ROUTER_BASE: "/bed-sensor-frontend/"
+
+# Before script - install dependencies
+before_script:
+  - npm install --include=dev --cache .npm --prefer-offline
+  - npm install -g @quasar/cli
+
+# Lint and Test Stage
+lint_and_test:
+  stage: test
+  script:
+    - echo "Skipping linter for now (ESLint dependency issues)..."
+    # - npm run lint
+    - echo "Running tests..."
+    # - npm run test # uncomment if you have tests
+  only:
+    - merge_requests
+    - dev
+    - master
+
+# Build Stage
+build_frontend:
+  stage: build
+  script:
+    - echo "Building Quasar application..."
+    - echo "Environment=$NODE_ENV"
+    - export VITE_API_BASE_URL="$VITE_API_BASE_URL"
+    - export VITE_WEBSOCKET_URL="$VITE_WEBSOCKET_URL"
+    - export VITE_APP_NAME="$VITE_APP_NAME"
+    - export VUE_ROUTER_MODE="$VUE_ROUTER_MODE"
+    - export VUE_ROUTER_BASE="$VUE_ROUTER_BASE"
+    - export NODE_ENV="$NODE_ENV"
+    - export VITE_ENABLE_DEBUG=false
+    - export VITE_ENABLE_LOGGING=false
+    - echo "VITE_API_BASE_URL=$VITE_API_BASE_URL"
+    - echo "VITE_WEBSOCKET_URL=$VITE_WEBSOCKET_URL"
+    - echo "NODE_ENV=$NODE_ENV"
+    - 'if [ -f "$ENV_FILE" ]; then echo "Using uploaded ENV_FILE"; export $(cat "$ENV_FILE" | grep -v "^#" | xargs); fi'
+    - npm run build
+    - echo "Build completed successfully"
+    - echo "Build completed successfully"
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 hour
+  only:
+    - dev
+    - master
+
+# Deploy to GitLab Pages
+pages:
+  stage: deploy
+  script:
+    - echo "Deploying to GitLab Pages..."
+    - rm -rf public
+    - mkdir public
+    - cp -r dist/spa/* public/
+    - echo "Deployment to GitLab Pages completed"
+  artifacts:
+    paths:
+      - public
+  only:
+    - master
+
+# Deploy to Staging (GitLab Pages Preview)
+deploy_staging:
+  stage: deploy
+  script:
+    - echo "Deploying staging to GitLab Pages..."
+    - rm -rf public
+    - mkdir public
+    - cp -r dist/spa/* public/
+    - echo "Staging deployment completed"
+  artifacts:
+    paths:
+      - public
+  environment:
+    name: staging
+    url: https://$CI_PROJECT_NAMESPACE.gitlab.io/-/$CI_PROJECT_NAME/-/jobs/$CI_JOB_ID/artifacts/public/index.html
+  only:
+    - dev

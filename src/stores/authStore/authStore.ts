@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { useUserStore } from '../userStore/userStore'
 import { type User } from 'src/models'
+import { ENV_CONFIG } from 'src/config/env'
 
 export const useAuthStore = defineStore('auth', () => {
   // ========================================
@@ -37,7 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
       }
 
       // Store tokens and user data
-      localStorage.setItem('access_token', response.data.access_token)
+      localStorage.setItem(ENV_CONFIG.TOKEN_STORAGE_KEY, response.data.access_token)
       localStorage.setItem('user', JSON.stringify(response.data.user))
       currentUser.value = response.data.data
       
@@ -65,12 +66,12 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function getAccessToken(): string | null {
-    return localStorage.getItem('access_token')
+    return localStorage.getItem(ENV_CONFIG.TOKEN_STORAGE_KEY)
   }
 
   function clearLocalStorage(): void {
     localStorage.removeItem('user')
-    localStorage.removeItem('access_token')
+    localStorage.removeItem(ENV_CONFIG.TOKEN_STORAGE_KEY)
   }
 
   function loadLocalStorage(): void {

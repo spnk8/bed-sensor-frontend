@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import axios from 'axios'
+import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 
 export const useImagePatientStore = defineStore('ImagePatientStore', () => {
-  const apiUrl = 'http://localhost:3000/patient/upload' // URL สำหรับอัปโหลดรูป
+  const apiUrl = buildApiUrl(API_ENDPOINTS.PATIENT_UPLOAD) // URL สำหรับอัปโหลดรูป
   const uploadedImageUrl = ref<string | undefined>(undefined) // เก็บ URL รูปที่อัปโหลดล่าสุด
 
   // **🔹 อัปโหลดรูปภาพ**
@@ -18,7 +19,7 @@ export const useImagePatientStore = defineStore('ImagePatientStore', () => {
       }
 
       const response = await axios.post<{ imageUrl: string }>(
-        'http://localhost:3000/patient/upload',
+        apiUrl,
         formData,
       )
 
@@ -61,7 +62,7 @@ export const useImagePatientStore = defineStore('ImagePatientStore', () => {
     if (!uploadedImageUrl.value) return false // ✅ ถ้าไม่มีรูปให้ข้ามไปเลย
 
     try {
-      await axios.patch(`http://localhost:3000/patient/${patientId}/image`, {
+      await axios.patch(`${buildApiUrl(API_ENDPOINTS.PATIENTS)}/${patientId}/image`, {
         imageUrl: uploadedImageUrl.value, // ✅ อัปเดต URL ของรูปให้ Patient
       })
       return true

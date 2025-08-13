@@ -79,6 +79,8 @@
                 :options="siteStore.sites"
                 option-label="sites_name"
                 option-value="id"
+                emit-value
+                map-options
                 lazy-rules
                 :rules="[(val) => !!val || 'กรุณาเลือกโลเคชั่น']"
               />
@@ -108,16 +110,31 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { ref, onMounted } from 'vue'
 
+const route = useRoute()
 const siteStore = useSiteStore()
-const selectedSite = ref(null)
+const selectedSite = ref<number | null>(null)
+const editingId = ref<number | null>(null)
 
 onMounted(async () => {
-  await siteStore.fetchSites() // โหลดข้อมูลโลเคชั่นเข้ามา
+  await siteStore.fetchSites()
+
+  if (route.params.id) {
+    const buildingId = Number(route.params.id)
+    const building = await buildingStore.fetchBuildingById(buildingId) // ต้องมีใน store
+    if (building) {
+      editingId.value = building.id
+      name.value = building.build_name
+      lat.value = String(building.lat)
+      lng.value = String(building.lng)
+      selectedSite.value = building.sites_id
+      globalId.value = building.global_id
+    }
+  }
 })
 
 const router = useRouter()
@@ -126,7 +143,6 @@ const buildingStore = useBuildingStore()
 const name = ref('')
 const lat = ref('')
 const lng = ref('')
-const siteId = ref<number | null>(null) // ปรับให้ดึง site จาก select จริง
 const globalId = ref<number>(1) // หรือ ref เป็นค่าที่ต้องการ
 
 const cancelForm = () => {
@@ -134,7 +150,8 @@ const cancelForm = () => {
 }
 
 const submitForm = async () => {
-  if (!name.value || !lat.value || !lng.value || !siteId.value) {
+  if (!name.value || !lat.value || !lng.value || !selectedSite.value) {
+    alert('กรุณากรอกข้อมูลให้ครบ')
     return
   }
 
@@ -142,13 +159,22 @@ const submitForm = async () => {
     build_name: name.value.trim(),
     lat: parseFloat(lat.value),
     lng: parseFloat(lng.value),
-    sites_id: siteId.value,
+    sites_id: selectedSite.value,
     global_id: globalId.value,
   }
 
   try {
-    await buildingStore.createBuilding(payload)
-    await router.push('/building-management') // ปรับ path ตามจริง
+    if (editingId.value) {
+      // ถ้ามี id แปลว่าแก้ไข (update)
+      await buildingStore.updateBuilding(editingId.value, payload)
+    } else {
+      // ไม่มี id แปลว่าเพิ่มใหม่ (create)
+      await buildingStore.createBuilding(payload)
+    }
+    await router.push({
+      path: '/building-management',
+      query: { site_id: String(selectedSite.value) },
+    })
   } catch (error) {
     console.error('Error creating building:', error)
     alert('เกิดข้อผิดพลาดในการเพิ่มอาคาร')

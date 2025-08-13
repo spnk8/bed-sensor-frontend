@@ -231,6 +231,23 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
+    path: '/sites-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Sites Form',
+        component: () => import('pages/LocationManagement/SitesForm.vue'),
+      },
+      {
+        path: ':id',
+        name: 'Edit Site',
+        component: () => import('pages/LocationManagement/SitesForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
     path: '/building-form',
     component: () => import('layouts/MainLayout.vue'),
     children: [
@@ -239,17 +256,10 @@ const routes: RouteRecordRaw[] = [
         name: 'Building Form',
         component: () => import('pages/LocationManagement/BuildingForm.vue'),
       },
-    ],
-    meta: { requireAuth: true },
-  },
-  {
-    path: '/sites-form',
-    component: () => import('layouts/MainLayout.vue'),
-    children: [
       {
-        path: '',
-        name: 'Sites Form',
-        component: () => import('pages/LocationManagement/SitesForm.vue'),
+        path: ':id',
+        name: 'Edit Building',
+        component: () => import('pages/LocationManagement/BuildingForm.vue'),
       },
     ],
     meta: { requireAuth: true },
@@ -263,6 +273,11 @@ const routes: RouteRecordRaw[] = [
         name: 'Floor Form',
         component: () => import('pages/LocationManagement/FloorForm.vue'),
       },
+      {
+        path: ':id',
+        name: 'Edit Floor',
+        component: () => import('pages/LocationManagement/FloorForm.vue'),
+      },
     ],
     meta: { requireAuth: true },
   },
@@ -274,6 +289,18 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'Notification History',
         component: () => import('pages/Notification History/NotificationHistory.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+   {
+    path: '/patient-management-recptionist',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Patient Management',
+        component: () => import('pages/Patients/PatientRecp.vue'),
       },
     ],
     meta: { requireAuth: true },

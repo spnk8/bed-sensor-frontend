@@ -99,6 +99,18 @@
                   >
                     <q-item-section>เพิ่มชั้น</q-item-section>
                   </q-item>
+
+                  <q-item
+                    clickable
+                    v-close-popup
+                    @click="router.push(`/building-form/${building.id}`)"
+                  >
+                    <q-item-section>แก้ไขตึก</q-item-section>
+                  </q-item>
+
+                  <q-item clickable v-close-popup @click="handleDeleteBuilding(building.id)">
+                    <q-item-section class="text-red">ลบตึก</q-item-section>
+                  </q-item>
                 </q-list>
               </q-menu>
             </q-btn>
@@ -138,7 +150,7 @@
             >
               <div class="col text-center">{{ floor.id }}</div>
               <div class="col text-center">{{ floor.floor_name }}</div>
-              <div class="col text-center">{{ floor.floor_name_th }}</div>
+              <div class="col text-center">{{ floor.floor_name_en }}</div>
               <div class="col text-center">{{ floor.remark }}</div>
               <div class="col text-center">
                 <q-btn
@@ -155,7 +167,7 @@
                   color="negative"
                   icon="delete"
                   size="sm"
-                  @click="deleteFloor(floor.id)"
+                  @click="handleDeleteFloor(floor.id)"
                 />
               </div>
             </div>
@@ -170,49 +182,76 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref, onMounted, type Ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
+import { storeToRefs } from 'pinia'
+import type { Floor } from 'src/models'
+import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
+const route = useRoute()
 const router = useRouter()
+const dialogStore = useDialogStore()
 const buildingStore = useBuildingStore()
 const floorStore = useFloorStore()
-
-const search = ref('')
+const floors = storeToRefs(floorStore).floors as Ref<Floor[]>
+const siteId = ref<number | null>(null)
 const currentBuildingId = ref<number | null>(null)
+const search = ref('')
 
 onMounted(async () => {
+  siteId.value = Number(route.query.site_id)
+
   await buildingStore.fetchBuildings()
   await floorStore.fetchFloors()
-  if (buildingStore.buildings.length > 0 && buildingStore.buildings[0]?.id !== undefined) {
-    currentBuildingId.value = buildingStore.buildings[0].id!
+
+  console.log('🧱 floors:', floors.value)
+
+  // เลือก building แรกของ site เป็น default
+  const buildingsForSite = buildingStore.buildings.filter((b) => b.sites_id === siteId.value)
+  if (buildingsForSite.length > 0) {
+    currentBuildingId.value = buildingsForSite[0]?.id ?? null
   }
 })
 
+// Buildings ที่กรองด้วย siteId และ search
 const filteredBuildings = computed(() => {
-  if (!search.value) return buildingStore.buildings
+  const buildings = buildingStore.buildings.filter((b) => b.sites_id === siteId.value)
+  if (!search.value) return buildings
   const term = search.value.toLowerCase()
-  return buildingStore.buildings.filter((b) => b.build_name.toLowerCase().includes(term))
+  return buildings.filter((b) => b.build_name.toLowerCase().includes(term))
 })
 
+// Floors ของ building ที่ถูกเลือก
 const selectedFloors = computed(() => {
-  return floorStore.floors.filter((f) => f.build_id === currentBuildingId.value)
+  return floors.value.filter((f) => f.building?.id === currentBuildingId.value)
 })
 
 function selectBuilding(id: number) {
   currentBuildingId.value = id
+  console.log('🔁 Changed building to:', id)
+  console.log('📦 Floors for this building:', selectedFloors.value)
 }
 
 async function editFloor(floorId: number) {
   await router.push(`/floor-form/${floorId}`)
 }
 
-async function deleteFloor(floorId: number) {
-  const confirmed = confirm('คุณแน่ใจว่าต้องการลบชั้นนี้?')
+const handleDeleteFloor = async (id: number) => {
+  const confirmed = await dialogStore.openDialog('คุณต้องการลบ Floor นี้หรือไม่?', 'confirm-cancel')
   if (confirmed) {
-    await floorStore.deleteFloor(floorId)
-    await floorStore.fetchFloors()
+    await floorStore.deleteFloor(id)
+  }
+}
+
+const handleDeleteBuilding = async (id: number) => {
+  const confirmed = await dialogStore.openDialog(
+    'คุณต้องการลบตึกนี้หรือไม่?\n⚠️ หมายเหตุ: เมื่อคุณลบตึก ข้อมูลชั้น (Floor) ทั้งหมดภายในตึกนี้จะถูกลบไปด้วย',
+    'confirm-cancel',
+  )
+  if (confirmed) {
+    await buildingStore.deleteBuilding(id)
   }
 }
 </script>

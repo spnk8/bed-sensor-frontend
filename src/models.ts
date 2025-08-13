@@ -49,8 +49,10 @@ export interface Profile {
 export interface Floor {
   id: number
   floor_name: string
-  floor_name_th: string
-  remark: string
+  floor_name_en: string
+  remark?: string
+  building_id: number | null
+  building?: Building | null
 }
 export interface HistoryNotification {
   Id: number

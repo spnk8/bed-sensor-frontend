@@ -3,7 +3,6 @@ import {
   createMemoryHistory,
   createRouter,
   createWebHashHistory,
-  createWebHistory,
 } from 'vue-router'
 import routes from './routes'
 import { useAuthStore } from 'src/stores/authStore/authStore'
@@ -20,9 +19,7 @@ import { useAuthStore } from 'src/stores/authStore/authStore'
 export default defineRouter(function (/* { store, ssrContext } */) {
   const createHistory = process.env.SERVER
     ? createMemoryHistory
-    : process.env.VUE_ROUTER_MODE === 'history'
-      ? createWebHistory
-      : createWebHashHistory
+    : createWebHashHistory  // Force hash mode for static hosting
 
   const Router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),

@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import type { Notification } from 'src/models'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
+import { logger } from 'src/config/env'
 
 const getNotificationTitle = (notificationType: number, sensorTypeName?: string): string => {
   // ใช้ชื่อ sensor type จาก backend message โดยตรง
@@ -27,8 +28,11 @@ export const useNotification = defineStore('notificationStore', () => {
   // ดึง notifications จาก backend
   const fetchNotifications = async () => {
     try {
+      logger.log('🔄 Fetching notifications from backend...')
       const response = await axios.get(`${apiUrl}?status=unread`)
       const backendNotifications = response.data
+      
+      logger.log(`📥 Retrieved ${backendNotifications.length} notifications from backend`)
 
       // แปลงข้อมูลจาก backend format เป็น frontend format
       notifications.value = backendNotifications.map(
@@ -103,6 +107,13 @@ export const useNotification = defineStore('notificationStore', () => {
 
       if (response.data.success) {
         removeNotification(id)
+        
+        // ✅ ดึงข้อมูล notifications ใหม่หลังยืนยันเพื่อแสดง notifications อื่นที่อาจเกิดขึ้น
+        setTimeout(() => {
+          void fetchNotifications()
+          logger.log('🔄 Re-fetched notifications after confirmation')
+        }, 1500) // รอ 1.5 วินาทีให้ backend ประมวลผลเสร็จ
+        
         return { success: true, message: response.data.message }
       } else {
         return { success: false, message: response.data.message }
@@ -122,6 +133,13 @@ export const useNotification = defineStore('notificationStore', () => {
 
       if (response.data.success) {
         ids.forEach((id) => removeNotification(id))
+        
+        // ✅ ดึงข้อมูล notifications ใหม่หลังยืนยันทั้งหมด
+        setTimeout(() => {
+          void fetchNotifications()
+          logger.log('🔄 Re-fetched notifications after bulk confirmation')
+        }, 1500) // รอ 1.5 วินาทีให้ backend ประมวลผลเสร็จ
+        
         return { success: true, message: response.data.message }
       } else {
         return { success: false, message: response.data.message }
