@@ -81,7 +81,7 @@
             </div>
             <div class="col-6">
               <q-select
-              :disable="isRemarkOnly"
+                :disable="isRemarkOnly"
                 filled
                 v-model="departmentModel"
                 label="แผนก"
@@ -110,7 +110,7 @@
             </div>
             <div class="col-6">
               <q-select
-              :disable="isRemarkOnly"
+                :disable="isRemarkOnly"
                 filled
                 v-model="roomModel"
                 label="เลือกเลขห้อง"
@@ -132,7 +132,7 @@
             </div>
             <div class="col-6">
               <q-select
-              :disable="isRemarkOnly"
+                :disable="isRemarkOnly"
                 filled
                 v-model="bedModel"
                 label="เลือกเลขเตียง"
@@ -155,7 +155,13 @@
               <label style="font-size: large">เบอร์ญาติ</label>
             </div>
             <div class="col-6">
-              <q-input :disable="isRemarkOnly" filled v-if="patientFormData" v-model="patientFormData.telFam" dense />
+              <q-input
+                :disable="isRemarkOnly"
+                filled
+                v-if="patientFormData"
+                v-model="patientFormData.telFam"
+                dense
+              />
             </div>
           </div>
           <div class="row q-mb-md">
@@ -179,7 +185,6 @@
               outlined
               max-file-size="204800"
               @update:model-value="handleFileChange"
-              
             />
             <q-icon
               v-if="!patientImageUrl && !previewUrl"
@@ -213,7 +218,6 @@
                 v-model="patientFormData.remark"
                 type="textarea"
                 dense
-
               />
             </div>
           </div>
@@ -265,7 +269,7 @@ const file = ref<File | null>(null)
 const patientId = ref<number | null>(null)
 import { useAuthStore } from 'src/stores/authStore/authStore'
 const authStore = useAuthStore()
-const isRemarkOnly = computed(() => authStore.currentUser?.role_id === 1)
+const isRemarkOnly = computed(() => authStore.currentUser?.role_id === 2)
 const triggerUpload = () => {
   if (!fileInput.value || !fileInput.value.$el) return
   fileInput.value.$el.click()
@@ -354,11 +358,14 @@ onMounted(loadFormData)
 onActivated(loadFormData)
 
 // Watch route params เมื่อมีการเปลี่ยน ID
-watch(() => route.params.id, async (newId) => {
-  if (newId !== undefined) {
-    await loadFormData()
-  }
-})
+watch(
+  () => route.params.id,
+  async (newId) => {
+    if (newId !== undefined) {
+      await loadFormData()
+    }
+  },
+)
 
 onUnmounted(async () => {
   await imagePatientStore.deleteTempImage()
@@ -431,7 +438,7 @@ const submitForm = async () => {
   try {
     let patientId: number | null = null
     if (isEditMode.value) {
-        if (ref(patientFormData)) {
+      if (ref(patientFormData)) {
         patientFormData.value.update_user_id = authStore.currentUser?.id || 1
       }
       await patientStore.updatePatient(patientFormData.value.patient_id, patientFormData.value)
