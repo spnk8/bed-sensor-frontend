@@ -144,38 +144,6 @@
       </q-card>
     </q-dialog>
 
-    <!-- Patient Detail Dialog -->
-    <q-dialog v-model="patientDetailDialog">
-      <q-card style="min-width: 700px; max-width: 900px">
-        <q-card-section class="row items-center justify-between">
-          <div class="text-h6" style="width: 100%; text-align: center">ข้อมูลผู้ป่วย</div>
-          <q-btn
-            icon="close"
-            flat
-            round
-            dense
-            @click="patientDetailDialog = false"
-            style="position: absolute; top: 8px; right: 8px"
-          />
-        </q-card-section>
-        <q-card-section>
-          <div style="margin-bottom: 18px"><b>รหัสผู้ป่วย:</b> {{ patientDetail?.Patient_Id }}</div>
-          <div style="margin-bottom: 18px">
-            <b>ชื่อผู้ป่วย:</b> {{ getName(String(patientDetail?.Patient_Id)) }}
-          </div>
-        </q-card-section>
-        <q-card-actions align="center">
-          <q-btn
-            class="button"
-            label="ยืนยัน"
-            color="black"
-            @click="patientDetailDialog = false"
-            style="width: 120px"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
     <!-- Sensor Dialog -->
     <q-dialog v-model="sensorDialog">
       <q-card style="min-width: 600px; max-width: 800px">
@@ -224,8 +192,6 @@ import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useRouter } from 'vue-router'
 
 const userStore = useUserStore()
-const patientDetailDialog = ref(false)
-const patientDetail = ref<HistoryNotification | null>(null)
 const HisNotiStore = useHisNotiStore()
 const sensorDialog = ref(false)
 const router = useRouter()
@@ -329,10 +295,14 @@ const rows = computed(() => {
 })
 
 onMounted(async () => {
-  HisNotis.value = await HisNotiStore.getHisNoti()
+  await HisNotiStore.getHisNoti()
   await patientStore.fetchAllPatients()
   await userStore.getUsers()
   await profileStore.fetchAllprofiles()
+  HisNotis.value = HisNotiStore.historyNotifications.filter((noti) => {
+    if (noti.Patient_Id === null || noti.Patient_Id === undefined) return false
+    return patientStore.patients.some((p) => p.patient_id === Number(noti.Patient_Id))
+  })
   console.log('Fetched HisNotis:', HisNotis.value)
   console.log('Fetched patients:', patientStore.patients)
 })
