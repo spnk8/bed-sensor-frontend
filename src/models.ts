@@ -78,6 +78,7 @@ export interface Patient {
   bed_id: number | null
   room_id: number | null
   floor_id: number | null
+  site_id: number | null
   name: string
   birthDate: Date | null
   admitDate: Date | null
