@@ -2,7 +2,6 @@
   <q-layout view="lHh Lpr lFf" :class="{ 'content-expanded': isContentExpanded }">
     <q-header elevated style="background-color: #00aed6; z-index: 3000">
       <q-toolbar>
-        <q-btn icon="menu" aria-label="Menu" @click="toggleContentExpansion" />
         <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
 
         <q-space />
@@ -249,9 +248,9 @@ const isContentExpanded = ref(false)
 authStore.loadLocalStorage()
 
 // ฟังก์ชันสำหรับ toggle sidebar
-const toggleContentExpansion = () => {
-  leftDrawerOpen.value = !leftDrawerOpen.value
-}
+// const toggleContentExpansion = () => {
+//   leftDrawerOpen.value = !leftDrawerOpen.value
+// }
 
 function getThaiMenuTitle(englishTitle: string): string {
   const titleMap: Record<string, string> = {

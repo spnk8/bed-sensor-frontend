@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif;">
+  <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div>
         <q-icon
@@ -78,7 +78,7 @@
               class="q-mr-xs q-mb-xs"
               size="sm"
               @click="showPatientDetail(props.row)"
-              style="min-width: 120px; border-radius: 4px; background-color: #222d32;"
+              style="min-width: 120px; border-radius: 4px; background-color: #222d32"
             />
             <q-btn
               dense
@@ -88,7 +88,7 @@
               class="q-mr-xs q-mb-xs"
               size="sm"
               @click="showPatientInfo(props.row)"
-              style="min-width: 140px; border-radius: 4px; background-color: #222d32;"
+              style="min-width: 140px; border-radius: 4px; background-color: #222d32"
             />
           </q-td>
         </template>
@@ -159,9 +159,7 @@
           />
         </q-card-section>
         <q-card-section>
-          <div style="margin-bottom: 18px">
-            <b>รหัสผู้ป่วย:</b> {{ patientDetail?.Patient_Id }}
-          </div>
+          <div style="margin-bottom: 18px"><b>รหัสผู้ป่วย:</b> {{ patientDetail?.Patient_Id }}</div>
           <div style="margin-bottom: 18px">
             <b>ชื่อผู้ป่วย:</b> {{ getName(String(patientDetail?.Patient_Id)) }}
           </div>
@@ -193,15 +191,11 @@
           />
         </q-card-section>
         <q-card-section>
-          <div style="margin-bottom: 18px">
-            <b>Sensor ID:</b> {{ sensorDetail?.Sensor_id }}
-          </div>
+          <div style="margin-bottom: 18px"><b>Sensor ID:</b> {{ sensorDetail?.Sensor_id }}</div>
           <div style="margin-bottom: 18px">
             <b>ประเภทเซ็นเซอร์:</b> {{ sensorDetail?.Sensor_type }}
           </div>
-          <div style="margin-bottom: 18px">
-            <b>Device ID:</b> {{ sensorDetail?.Device_id }}
-          </div>
+          <div style="margin-bottom: 18px"><b>Device ID:</b> {{ sensorDetail?.Device_id }}</div>
         </q-card-section>
         <q-card-actions align="center">
           <q-btn
@@ -214,7 +208,6 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
-
   </q-page>
 </template>
 
@@ -228,12 +221,14 @@ import { useProfileStore } from 'src/stores/profileStore/profileStore'
 // import { useRoleStore } from 'src/stores/roleStore/roleStore'
 import { useHisNotiStore } from 'src/stores/HistoryNotification/historyNotificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { useRouter } from 'vue-router'
 
 const userStore = useUserStore()
 const patientDetailDialog = ref(false)
 const patientDetail = ref<HistoryNotification | null>(null)
 const HisNotiStore = useHisNotiStore()
 const sensorDialog = ref(false)
+const router = useRouter()
 const sensorDetail = ref<{
   Sensor_id: number | null
   Sensor_type: string | null
@@ -254,9 +249,8 @@ const patientStore = usePatientStore()
 const patientInfoDialog = ref(false)
 const patientInfoDetail = ref<HistoryNotification | null>(null)
 
-function showPatientDetail(row: HistoryNotification) {
-  patientDetail.value = row
-  patientDetailDialog.value = true
+async function showPatientDetail(row: HistoryNotification) {
+  await router.push(`/patientinfo-page/${row.Patient_Id}`)
 }
 
 function showPatientInfo(row: HistoryNotification) {
@@ -275,10 +269,18 @@ function exportData() {
 }
 
 function convertToCSV(data: HistoryNotification[]) {
-  const headers = ['ID', 'รหัสผู้ป่วย', 'ชื่อผู้ป่วย', 'วัน-เวลาแจ้งเตือน', 'ประเภทการแจ้งเตือน', 'รายละเอียด', 'สถานะ']
+  const headers = [
+    'ID',
+    'รหัสผู้ป่วย',
+    'ชื่อผู้ป่วย',
+    'วัน-เวลาแจ้งเตือน',
+    'ประเภทการแจ้งเตือน',
+    'รายละเอียด',
+    'สถานะ',
+  ]
   const csvRows = [headers.join(',')]
-  
-  data.forEach(row => {
+
+  data.forEach((row) => {
     const values = [
       row.Id,
       row.Patient_Id,
@@ -286,11 +288,11 @@ function convertToCSV(data: HistoryNotification[]) {
       row.Noti_time ? formatDateThai(row.Noti_time) : 'ไม่พบข้อมูล',
       row.Noti_type,
       row.Noti_desc,
-      getStatusText(row.Status)
+      getStatusText(row.Status),
     ]
     csvRows.push(values.join(','))
   })
-  
+
   return csvRows.join('\n')
 }
 
@@ -361,7 +363,7 @@ const columns: QTableProps['columns'] = [
   {
     name: 'Noti_time',
     label: 'เวลาแจ้งเตือน',
-    field: (row) => row.Noti_time ? formatDateThai(row.Noti_time) : 'ไม่พบข้อมูล',
+    field: (row) => (row.Noti_time ? formatDateThai(row.Noti_time) : 'ไม่พบข้อมูล'),
     align: 'left',
     sortable: true,
   },
@@ -400,21 +402,31 @@ function getUserName(userId: number) {
 
 function formatDateThai(dateString: string | Date): string {
   if (!dateString) return ''
-  
+
   const date = new Date(dateString)
   if (isNaN(date.getTime())) return ''
-  
+
   const thaiMonths = [
-    'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
-    'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    'มกราคม',
+    'กุมภาพันธ์',
+    'มีนาคม',
+    'เมษายน',
+    'พฤษภาคม',
+    'มิถุนายน',
+    'กรกฎาคม',
+    'สิงหาคม',
+    'กันยายน',
+    'ตุลาคม',
+    'พฤศจิกายน',
+    'ธันวาคม',
   ]
-  
+
   const day = date.getDate()
   const month = thaiMonths[date.getMonth()]
   const year = date.getFullYear() + 543
   const hours = date.getHours().toString().padStart(2, '0')
   const minutes = date.getMinutes().toString().padStart(2, '0')
-  
+
   return `${day} ${month} ${year} เวลา ${hours}:${minutes} น.`
 }
 </script>
@@ -433,7 +445,7 @@ function formatDateThai(dateString: string | Date): string {
 .sensor-table {
   background: white;
   border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 }
 
 .button {
@@ -509,7 +521,7 @@ function formatDateThai(dateString: string | Date): string {
 /* ✅ Menu styling */
 :deep(.q-menu) {
   border-radius: 6px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 :deep(.q-item) {

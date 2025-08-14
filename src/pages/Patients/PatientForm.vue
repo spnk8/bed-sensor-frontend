@@ -445,6 +445,7 @@ const submitForm = async () => {
       patientId = patientFormData.value.patient_id
     } else {
       console.log(patientFormData.value)
+      patientFormData.value.site_id = authStore.currentUser?.sites_id || 1
       const newPatient = patientFormData.value
       if (newPatient) {
         newPatient.create_user_id = authStore.currentUser?.id || 1

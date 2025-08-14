@@ -67,7 +67,7 @@
                     v-close-popup
                     @click="() => router.push(`/sites-form/${site.id}`)"
                   >
-                    <q-item-section>แก้ไข Site</q-item-section>
+                    <q-item-section>แก้ไขสถานที่</q-item-section>
                   </q-item>
                   <!-- ส่ง site.id ไปด้วย เพื่อแก้ไขอาคารเฉพาะ site นั้น -->
                   <q-item
@@ -91,14 +91,14 @@
             :src="site.image"
             alt="site"
             style="width: 100%; height: 300px; object-fit: cover; cursor: pointer"
-            @click="showMapMock(idx)"
+            @click="showMap(idx)"
           />
 
           <!-- bottom stats -->
           <div class="q-pa-sm bg-grey-2 row justify-around my-site-stats">
+            <div><q-icon name="personal_injury" size="22px" /> {{ site.patientCount }}</div>
             <div><q-icon name="person" size="22px" /> {{ site.userCount }}</div>
             <div><q-icon name="apartment" size="22px" /> {{ site.buildingCount }}</div>
-            <div><q-icon name="memory" size="22px" /> {{ site.sensorCount }}</div>
           </div>
         </div>
       </div>
@@ -120,7 +120,7 @@
         >
           <iframe
             v-if="selectedSiteIndex !== null"
-            :src="googleMapUrlMock()"
+            :src="googleMapUrl()"
             width="100%"
             height="100%"
             frameborder="0"
@@ -143,6 +143,7 @@ import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useUserStore } from 'stores/userStore/userStore'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
+import { usePatientStore } from 'stores/patientStore/patientStore'
 
 const router = useRouter()
 const search = ref('')
@@ -150,6 +151,7 @@ const selectedSiteIndex = ref<number | null>(null)
 const dialogStore = useDialogStore()
 const siteStore = useSiteStore()
 const buildingStore = useBuildingStore()
+const patientStore = usePatientStore()
 const userStore = useUserStore()
 
 // ดึงข้อมูลจาก backend เมื่อ component โหลด
@@ -158,6 +160,7 @@ onMounted(async () => {
     siteStore.fetchSites(),
     buildingStore.fetchBuildings(),
     userStore.fetchAllUsers(),
+    patientStore.fetchAllPatients(),
   ])
 })
 
@@ -166,26 +169,29 @@ const sites = computed(() => {
   return siteStore.sites.map((site) => {
     const buildingCount = buildingStore.buildings.filter((b) => b.sites_id === site.id).length
     const userCount = userStore.users.filter((u) => u.sites_id === site.id).length
+    const patientCount = patientStore.patients.filter((p) => p.site_id === site.id).length
 
     return {
       ...site,
       userCount,
       buildingCount,
-      sensorCount: 0, // หากมี sensorStore ให้มาเพิ่มตรงนี้
+      patientCount,
       image:
         'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
     }
   })
 })
 
-function showMapMock(index: number) {
+function showMap(index: number) {
   selectedSiteIndex.value = index
 }
 
-function googleMapUrlMock(): string {
+function googleMapUrl(): string {
   const idx = selectedSiteIndex.value
   const site = typeof idx === 'number' ? sites.value[idx] : undefined
-  return site ? `https://www.google.com/maps?q=${site.lat},${site.lng}&hl=th&z=16&output=embed` : ''
+  return site
+    ? `https://maps.google.com/maps?q=${site.lat},${site.lng}&hl=th&z=16&output=embed`
+    : ''
 }
 
 const filteredSites = computed(() => {
