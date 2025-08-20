@@ -306,6 +306,30 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
+    path: '/bed-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Bed Management',
+        component: () => import('pages/BedManagement/BedManagement.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/bed-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Bed Form',
+        component: () => import('pages/BedManagement/BedForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
     //error page
     path: '/:catchAll(.*)*',
     component: () => import('pages/Permission/ErrorNotFound.vue'),

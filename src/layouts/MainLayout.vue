@@ -294,6 +294,12 @@ const linksList: EssentialLinkProps[] = [
     link: '/patient-management-recptionist',
     role: [3, 4],
   },
+  {
+    title: 'จัดการเตียง',
+    icon: 'folder_open',
+    link: '/bed-management',
+    role: [2, 3, 5],
+  },
 ]
 
 const filteredLinks = computed(() => {
