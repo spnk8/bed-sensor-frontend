@@ -335,7 +335,7 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         path: '',
-        name: 'Bed Form',
+        name: 'Department Management',
         component: () => import('pages/Department/DepartmentManagement.vue'),
       },
     ],

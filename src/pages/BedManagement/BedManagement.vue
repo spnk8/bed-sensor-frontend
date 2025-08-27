@@ -77,15 +77,16 @@
         </template>
 
         <!-- ปุ่ม Action -->
+        <!--ผูกผู้ป่วยกับเตียงเป็นDialog-->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
             <q-btn
               round
               dense
               color="primary"
+              icon="person_add"
+              @click="props.row"
               class="q-mr-xs"
-              icon="build"
-              @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
             />
             <q-btn
               round
@@ -93,7 +94,7 @@
               color="primary"
               icon="edit"
               style="margin-right: 4px"
-              @click="router.push({ name: 'SensorForm', query: { id: props.row.id } })"
+              @click="router.push({ name: 'Bed Form', query: { id: props.row.id } })"
             />
             <q-btn
               round
@@ -180,20 +181,6 @@ const columns: QTableProps['columns'] = [
     sortable: true,
   },
   {
-    name: 'name',
-    label: 'ชื่อเซนเซอร์',
-    field: 'name',
-    align: 'center',
-    sortable: true,
-  },
-  {
-    name: 'patient',
-    label: 'ผู้ป่วย',
-    field: 'patient',
-    align: 'center',
-    sortable: true,
-  },
-  {
     name: 'department',
     label: 'แผนก',
     field: 'department',
@@ -214,6 +201,21 @@ const columns: QTableProps['columns'] = [
     align: 'center',
     sortable: true,
   },
+  {
+    name: 'name',
+    label: 'ชื่อเซนเซอร์',
+    field: 'name',
+    align: 'center',
+    sortable: true,
+  },
+  {
+    name: 'patient',
+    label: 'ผู้ป่วย',
+    field: 'patient',
+    align: 'center',
+    sortable: true,
+  },
+
   {
     name: 'manage',
     label: 'จัดการ',
