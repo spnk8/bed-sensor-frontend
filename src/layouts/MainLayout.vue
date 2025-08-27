@@ -300,6 +300,12 @@ const linksList: EssentialLinkProps[] = [
     link: '/bed-management',
     role: [2, 3, 5],
   },
+  {
+    title: 'จัดการแผนก',
+    icon: 'folder_open',
+    link: '/department-management',
+    role: [2, 3, 5],
+  },
 ]
 
 const filteredLinks = computed(() => {

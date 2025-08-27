@@ -12,7 +12,7 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-      <q-toolbar-title class="form-title">เพิ่มสถานที่ (Site)</q-toolbar-title>
+      <q-toolbar-title class="form-title">เพิ่มเตียง</q-toolbar-title>
     </div>
     <q-separator />
     <br /><br />
@@ -26,87 +26,7 @@
               class="col-2 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">ชื่อ</label>
-            </div>
-            <div class="col-9">
-              <q-input
-                filled
-                v-model="form.sites_name"
-                dense
-                class="q-mb-md"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณากรอกชื่อ']"
-              />
-            </div>
-          </div>
-          <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">ที่อยู่</label>
-            </div>
-            <div class="col-9">
-              <q-input
-                filled
-                v-model="form.address"
-                dense
-                class="q-mb-md"
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณากรอกที่อยู่']"
-              />
-            </div>
-          </div>
-          <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">ละติจูด</label>
-            </div>
-            <div class="col-9">
-              <q-input
-                filled
-                v-model="form.lat"
-                type="number"
-                dense
-                class="q-mb-md"
-                lazy-rules
-                :rules="[
-                  (val) => (val !== null && val !== '') || 'กรุณากรอกละติจูด',
-                  (val) => (val >= -90 && val <= 90) || 'ละติจูดต้องอยู่ระหว่าง -90 ถึง 90',
-                ]"
-              />
-            </div>
-          </div>
-          <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">ลองจิจูด</label>
-            </div>
-            <div class="col-9">
-              <q-input
-                filled
-                v-model="form.lng"
-                type="number"
-                dense
-                class="q-mb-md"
-                lazy-rules
-                :rules="[
-                  (val) => (val !== null && val !== '') || 'กรุณากรอกลองจิจูด',
-                  (val) => (val >= -180 && val <= 180) || 'ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180',
-                ]"
-              />
-            </div>
-          </div>
-          <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">ประเภท</label>
+              <label style="font-size: large">เลือกแผนก</label>
             </div>
             <div class="col-9">
               <q-select
@@ -117,7 +37,7 @@
                 filled
                 dense
                 lazy-rules
-                :rules="[(val) => !!val || 'กรุณาเลือกประเภท']"
+                :rules="[(val) => !!val || 'กรุณาเลือกแผนก']"
               />
             </div>
           </div>
@@ -126,7 +46,7 @@
               class="col-2 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">จังหวัด</label>
+              <label style="font-size: large">เลือกตึก</label>
             </div>
             <div class="col-9">
               <q-select
@@ -137,7 +57,27 @@
                 filled
                 dense
                 lazy-rules
-                :rules="[(val) => !!val || 'กรุณาเลือกจังหวัด']"
+                :rules="[(val) => !!val || 'กรุณาเลือกตึก']"
+              />
+            </div>
+          </div>
+          <div class="row q-mb-md">
+            <div
+              class="col-2 text-left q-pr-md"
+              style="display: flex; justify-content: left; align-items: center"
+            >
+              <label style="font-size: large">เลือกชั้น</label>
+            </div>
+            <div class="col-9">
+              <q-select
+                v-model="form.prov_id"
+                :options="provinceStore.provinces"
+                option-label="prov_name_th"
+                option-value="id"
+                filled
+                dense
+                lazy-rules
+                :rules="[(val) => !!val || 'กรุณาเลือกชั้น']"
               />
             </div>
           </div>
@@ -218,7 +158,7 @@ const cancelForm = () => {
 const submitForm = async () => {
   try {
     if (!form.value.sites_type_id?.id || !form.value.prov_id?.id) {
-      alert('กรุณาเลือกประเภทสถานที่และจังหวัดให้ครบถ้วน')
+      alert('กรุณาเลือกข้อมูลให้ครบถ้วน')
       return
     }
 

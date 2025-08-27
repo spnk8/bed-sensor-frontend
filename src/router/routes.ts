@@ -330,6 +330,30 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
+    path: '/department-management',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Bed Form',
+        component: () => import('pages/Department/DepartmentManagement.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/department-form',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Department Form',
+        component: () => import('pages/Department/DepartmentForm.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
     //error page
     path: '/:catchAll(.*)*',
     component: () => import('pages/Permission/ErrorNotFound.vue'),
