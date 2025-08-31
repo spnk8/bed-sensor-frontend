@@ -69,3 +69,7 @@ export function getPatientImageUrl(imagePath: string | null | undefined): string
 export function getSensorImageUrl(imagePath: string | null | undefined): string {
   return normalizeImageUrl(imagePath)
 }
+
+export function getLocationImageUrl(imagePath: string | null | undefined): string {
+  return normalizeImageUrl(imagePath)
+}
