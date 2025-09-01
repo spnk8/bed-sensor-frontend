@@ -12,7 +12,7 @@ export interface User {
   floor_id: number | null
   profile_id: number
 }
-export interface site {
+export interface Site {
   id: number
   sites_name: string
   lat: number
@@ -21,6 +21,7 @@ export interface site {
   sites_type_id: number | null
   prov_id: number | null
   site_global: string
+  name_img: string | null
 }
 export interface SiteType {
   id: number

@@ -108,7 +108,9 @@
               <q-icon v-else name="account_circle" color="grey" size="70px" />
             </q-avatar>
             <div class="profile-info">
-              <div class="profile-name">{{ authStore.currentUser?.user_name }}</div>
+              <div class="profile-name">
+                {{ authStore.currentUser?.name }} {{ authStore.currentUser?.last_name }}
+              </div>
               <div class="profile-role">{{ NameRole(authStore.currentUser?.role_id!) }}</div>
             </div>
           </div>
@@ -293,6 +295,18 @@ const linksList: EssentialLinkProps[] = [
     icon: 'folder_open',
     link: '/patient-management-recptionist',
     role: [3, 4],
+  },
+  {
+    title: 'จัดการเตียง',
+    icon: 'folder_open',
+    link: '/bed-management',
+    role: [2, 3, 5],
+  },
+  {
+    title: 'จัดการแผนก',
+    icon: 'folder_open',
+    link: '/department-management',
+    role: [2, 3, 5],
   },
 ]
 
