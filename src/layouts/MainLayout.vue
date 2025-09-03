@@ -268,13 +268,19 @@ function getThaiMenuTitle(englishTitle: string): string {
 
 // ✅ รายการลิงก์ของ Sidebar พร้อมไอคอนที่เหมาะสม
 const linksList: EssentialLinkProps[] = [
-  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1, 4, 3] },
+  { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1, 3] },
   { title: 'Sensor Management', icon: 'settings', link: '/sensorsmanagement-page', role: [1] },
   {
     title: 'Sensor Management',
     icon: 'settings',
     link: '/sensorsmanagementadmin-page',
     role: [2, 3, 5],
+  },
+  {
+    title: 'จัดการผู้ป่วย',
+    icon: 'folder_open',
+    link: '/patient-management-recptionist',
+    role: [3, 4],
   },
   { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 4, 3] },
   { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3, 5] },
@@ -289,12 +295,6 @@ const linksList: EssentialLinkProps[] = [
     icon: 'history',
     link: '/notification-history',
     role: [1, 2, 3, 4],
-  },
-  {
-    title: 'จัดการผู้ป่วย',
-    icon: 'folder_open',
-    link: '/patient-management-recptionist',
-    role: [3, 4],
   },
   {
     title: 'จัดการเตียง',

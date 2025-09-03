@@ -61,6 +61,7 @@ function setMarker(event: google.maps.MapMouseEvent) {
       lat: event.latLng.lat(),
       lng: event.latLng.lng(),
     }
+    console.log(markerPosition.value)
   }
 }
 

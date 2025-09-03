@@ -20,7 +20,6 @@ export interface Site {
   address: string
   sites_type_id: number | null
   prov_id: number | null
-  site_global: string
   name_img: string | null
 }
 export interface SiteType {

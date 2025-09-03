@@ -197,7 +197,12 @@
         </div>
       </div>
     </q-form>
-    <PicklocationDialog v-if="showMap" :site="site" @close="showMap = false" />
+    <PicklocationDialog
+      v-if="showMap"
+      :site="site"
+      @select="handleLocationSelect"
+      @close="showMap = false"
+    />
   </q-page>
 </template>
 
@@ -261,6 +266,15 @@ const form = ref<SiteForm>({
 
 const cancelForm = () => {
   router.go(-1)
+}
+
+const handleLocationSelect = (sitelocation: Site) => {
+  if (site.value) {
+    site.value.lat = sitelocation.lat
+    site.value.lng = sitelocation.lng
+  }
+  form.value.lat = sitelocation.lat
+  form.value.lng = sitelocation.lng
 }
 
 const submitForm = async () => {
@@ -432,9 +446,4 @@ const handleFileChange = (newFile: File | null) => {
   object-fit: cover;
   border-radius: 8px;
 }
-
-/* .bg-page {
-  background: white;
-  font-family: 'Sarabun', sans-serif;
-} */
 </style>

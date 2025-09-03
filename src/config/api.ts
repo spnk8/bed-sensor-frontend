@@ -2,7 +2,8 @@
 export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000',
   WEBSOCKET_URL: import.meta.env.VITE_WEBSOCKET_URL || 'http://localhost:3000',
-  GOOGLE_MAPS_API_KEY: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '', //Key api จริง AIzaSyA3g0rthgyNga9M-PGktiI_cG4CilHr_kM -> ใช้จ่ายอย่างประหยัด
+  GOOGLE_MAPS_API_KEY:
+    import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'AIzaSyCAVihvIeeeT6X55G1q3kNPk4VRvX5iZLU', //Key api จริง AIzaSyCAVihvIeeeT6X55G1q3kNPk4VRvX5iZLU -> ใช้จ่ายอย่างประหยัด
 }
 
 // API Endpoints
