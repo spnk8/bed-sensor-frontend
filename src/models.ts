@@ -11,6 +11,7 @@ export interface User {
   roles_code: string
   floor_id: number | null
   profile_id: number
+  department_id: number | null
 }
 export interface Site {
   id: number
@@ -93,6 +94,7 @@ export interface Patient {
   create_user_id: number | null
   update_user_id: number | null
   sensor_id: number | null
+  department_id: number | null
 }
 
 export interface PatientStatus {

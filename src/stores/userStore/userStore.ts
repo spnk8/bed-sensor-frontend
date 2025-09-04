@@ -210,7 +210,8 @@ export const useUserStore = defineStore('user', () => {
       status: 1,
       roles_code: '',
       floor_id: null,
-      profile_id: 0
+      profile_id: 0,
+      department_id: null,
     }
   }
 
