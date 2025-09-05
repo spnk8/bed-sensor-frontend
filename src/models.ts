@@ -160,11 +160,6 @@ export interface Role {
   roles_code: string
 }
 
-export interface Department {
-  id: number
-  name: string
-}
-
 export interface Notification {
   id: number
   userId: number
@@ -194,4 +189,52 @@ export interface SensorStatus {
   status: string
   timestamp: Date
   data: Record<string, unknown>
+}
+
+export interface Department {
+  id: number
+  name: string
+}
+
+export interface Department {
+  department_id: number
+  department_name: string
+}
+
+export interface DepartmentBuilding {
+  id: number
+  department_id: number
+  building_id: number
+  floor_id: number
+  department?: Department
+  building?: Building
+  floor?: Floor
+  created_at?: string
+  updated_at?: string
+}
+
+export interface DepartmentBuildingDTO {
+  id: number
+  building: { id: number; build_name: string }
+  floor: { id: number; floor_name: string }
+}
+export interface DepartmentDTO {
+  id: number
+  name: string
+  departmentBuildings: DepartmentBuildingDTO[]
+}
+
+export interface DepartmentFormPayload {
+  department_name: string
+  building_ids: number[]
+  floor_ids: number[]
+}
+
+export interface DepartmentBuilding {
+  id: number
+  department_id: number
+  building_id: number
+  floor_id: number
+  created_at?: string
+  updated_at?: string
 }

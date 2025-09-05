@@ -117,11 +117,13 @@ import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+// import { useDepartmentStore } from '@/stores/departmentStore/departmentStore'
 
 const router = useRouter()
 const sensorStore = useSensorStore()
 const dialogStore = useDialogStore()
 const sensors = ref<Sensor[]>([])
+// const departmentStore = useDepartmentStore()
 
 // ค้นหา Sensor
 const search = ref('')
@@ -183,7 +185,7 @@ const columns: QTableProps['columns'] = [
   {
     name: 'department',
     label: 'แผนก',
-    field: 'department',
+    field: 'department.',
     align: 'center',
     sortable: true,
   },
