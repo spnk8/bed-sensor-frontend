@@ -193,3 +193,15 @@ export interface SensorStatus {
   timestamp: Date
   data: Record<string, unknown>
 }
+
+export interface PatientHistory {
+  id: number
+  patient_id: number
+  sensors_id: string
+  in_date: Date
+  out_date: number
+  remark: string
+  status: number
+  create_user_id: number
+  update_user_id: number
+}

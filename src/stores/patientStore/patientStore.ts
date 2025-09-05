@@ -71,6 +71,22 @@ export const usePatientStore = defineStore('patient', () => {
     }
   }
 
+  async function fetchAllPatientsBySite(site_id: number): Promise<Patient[]> {
+    try {
+      loading.value = true
+      error.value = null
+      const response = await axios.get<Patient[]>(`${apiUrl}/site/${site_id}`)
+      patients.value = response.data
+      console.log('Fetched Patients by site:', patients.value)
+      return response.data
+    } catch {
+      error.value = 'Failed to fetch Patients by site'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
   // READ - Fetch All
   async function fetchAllPatients(forceRefresh = false): Promise<void> {
     try {
@@ -371,6 +387,7 @@ export const usePatientStore = defineStore('patient', () => {
     resetStore,
     forceResetLoading,
     fetchAllPatientsByFloor,
+    fetchAllPatientsBySite,
   }
 })
 
