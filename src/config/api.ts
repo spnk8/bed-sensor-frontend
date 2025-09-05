@@ -50,6 +50,9 @@ export const API_ENDPOINTS = {
   LOCATION: '/location',
 
   SITE_TYPES: '/sites-type',
+
+  // Department & Buildings
+  DEPARTMENT_BUILDINGS: '/department-buildings',
 }
 
 // Helper function to build full URL

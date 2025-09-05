@@ -19,28 +19,28 @@
 
     <q-form @submit.prevent="submitForm" class="form-full">
       <div class="row q-col-gutter-md">
-        <!-- ด้านซ้าย: ฟอร์ม -->
         <div class="col-7">
+          <!-- ชื่อแผนก -->
           <div class="row q-mb-md">
             <div
               class="col-2 text-left q-pr-md"
               style="display: flex; justify-content: left; align-items: center"
             >
-              <label style="font-size: large">เลือกแผนก</label>
+              <label style="font-size: large">ชื่อแผนก</label>
             </div>
             <div class="col-9">
-              <q-select
-                v-model="form.sites_type_id"
-                :options="siteStore.siteTypes"
-                option-label="name"
-                option-value="id"
+              <q-input
+                v-model="form.department_name"
+                label="ชื่อแผนก"
                 filled
                 dense
                 lazy-rules
-                :rules="[(val) => !!val || 'กรุณาเลือกแผนก']"
+                :rules="[(val) => !!val || 'กรุณากรอกชื่อแผนก']"
               />
             </div>
           </div>
+
+          <!-- เลือกตึก (multi select) -->
           <div class="row q-mb-md">
             <div
               class="col-2 text-left q-pr-md"
@@ -50,17 +50,21 @@
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.prov_id"
-                :options="provinceStore.provinces"
-                option-label="prov_name_th"
+                v-model="form.building_ids"
+                :options="buildingStore.buildings"
+                option-label="build_name"
                 option-value="id"
+                multiple
                 filled
                 dense
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาเลือกตึก']"
+                emit-value
+                map-options
+                :rules="[(val) => (val && val.length > 0) || 'กรุณาเลือกตึก']"
               />
             </div>
           </div>
+
+          <!-- เลือกชั้น (multi select) -->
           <div class="row q-mb-md">
             <div
               class="col-2 text-left q-pr-md"
@@ -70,23 +74,23 @@
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.prov_id"
-                :options="provinceStore.provinces"
-                option-label="prov_name_th"
+                v-model="form.floor_ids"
+                :options="floorStore.floors"
+                option-label="floor_name"
                 option-value="id"
+                multiple
                 filled
                 dense
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณาเลือกชั้น']"
+                emit-value
+                map-options
+                :rules="[(val) => (val && val.length > 0) || 'กรุณาเลือกชั้น']"
               />
             </div>
           </div>
         </div>
-
-        <!-- ด้านขวา: upload image of site -->
       </div>
 
-      <!-- ปุ่ม -->
+      <!-- ปุ่มบันทึก/ยกเลิก -->
       <div class="row justify-end q-mt-md">
         <q-btn
           label="บันทึก"
@@ -109,100 +113,92 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useSiteStore } from 'src/stores/locationStore/siteStore'
-import { useProvinceStore } from 'src/stores/locationStore/provinceStore'
+import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
+import { useFloorStore } from 'src/stores/locationStore/floorStore'
+import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
 
 const router = useRouter()
 const route = useRoute()
-const siteStore = useSiteStore()
-const provinceStore = useProvinceStore()
+const buildingStore = useBuildingStore()
+const floorStore = useFloorStore()
+const departmentStore = useDepartmentStore()
 const editingId = ref<number | null>(null)
 
-// ประกาศ interface ให้ถูกต้องตาม type ที่ใช้จริง
-interface SiteType {
-  id: number
-  name: string
-  remark?: string
+// 🔹 Type ของฟอร์ม
+interface DepartmentForm {
+  department_name: string
+  building_ids: number[]
+  floor_ids: number[]
 }
 
-interface Province {
-  id: number
-  prov_code: number
-  prov_name: string
-  prov_name_th: string
-}
-
-interface SiteForm {
-  sites_name: string
-  address: string
-  lat: number | null
-  lng: number | null
-  sites_type_id: SiteType | null
-  prov_id: Province | null
-}
-
-// ใส่ type ให้ form เพื่อให้ typescript เข้าใจ
-const form = ref<SiteForm>({
-  sites_name: '',
-  address: '',
-  lat: null,
-  lng: null,
-  sites_type_id: null,
-  prov_id: null,
+// 🔹 Reactive form
+const form = ref<DepartmentForm>({
+  department_name: '',
+  building_ids: [],
+  floor_ids: [],
 })
 
-const cancelForm = () => {
-  router.go(-1)
+// 🔹 Type ของ Department ที่ได้จาก API
+interface DepartmentBuildingDTO {
+  id: number
+  building: { id: number; build_name: string }
+  floor: { id: number; floor_name: string }
 }
 
+interface DepartmentDTO {
+  id: number
+  name: string
+  departmentBuildings: DepartmentBuildingDTO[]
+}
+
+const cancelForm = () => router.go(-1)
+
 const submitForm = async () => {
+  if (!form.value.department_name) {
+    alert('กรุณากรอกชื่อแผนก')
+    return
+  }
+  if (!form.value.building_ids.length) {
+    alert('กรุณาเลือกตึก')
+    return
+  }
+  if (!form.value.floor_ids.length) {
+    alert('กรุณาเลือกชั้น')
+    return
+  }
+
+  const payload: DepartmentForm = {
+    department_name: form.value.department_name,
+    building_ids: form.value.building_ids,
+    floor_ids: form.value.floor_ids,
+  }
+
   try {
-    if (!form.value.sites_type_id?.id || !form.value.prov_id?.id) {
-      alert('กรุณาเลือกข้อมูลให้ครบถ้วน')
-      return
-    }
-
-    const payload = {
-      ...form.value,
-      sites_type_id: form.value.sites_type_id?.id || null,
-      prov_id: form.value.prov_id?.id || null,
-      lat: form.value.lat ?? 0, // ใช้ค่าเริ่มต้น 0 ถ้าเป็น undefined
-      lng: form.value.lng ?? 0, // ใช้ค่าเริ่มต้น 0 ถ้าเป็น undefined,
-    }
-
-    console.log('Submit Payload:', payload)
-
     if (editingId.value) {
-      // แก้ไข
-      await siteStore.updateSite(editingId.value, payload)
+      await departmentStore.updateDepartment(editingId.value, payload)
     } else {
-      // เพิ่มใหม่
-      await siteStore.createSite(payload)
+      await departmentStore.createDepartment(payload)
     }
-    await router.push('/location-management')
-  } catch (error) {
-    console.error('Error submitting form:', error)
+    await router.push('/department-management') // ESLint no-floating-promise fix
+  } catch (err) {
+    console.error(err)
     alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล')
   }
 }
 
 onMounted(async () => {
-  await siteStore.fetchSiteTypes()
-  await provinceStore.fetchProvinces()
+  await buildingStore.fetchBuildings()
+  await floorStore.fetchFloors()
 
+  // ถ้าแก้ไขข้อมูล
   if (route.params.id) {
-    const siteId = Number(route.params.id)
-    const site = await siteStore.fetchSiteById(siteId)
-    if (site) {
-      editingId.value = site.id
-      form.value = {
-        sites_name: site.sites_name,
-        address: site.address,
-        lat: site.lat,
-        lng: site.lng,
-        sites_type_id: siteStore.siteTypes.find((t) => t.id === site.sites_type_id) || null,
-        prov_id: provinceStore.provinces.find((p) => p.id === site.prov_id) || null,
-      }
+    const id = Number(route.params.id)
+    const dept: DepartmentDTO | null = await departmentStore.fetchDepartmentById(id)
+    if (dept) {
+      editingId.value = dept.id
+      form.value.department_name = dept.name
+      form.value.building_ids = dept.departmentBuildings.map((b) => b.building.id)
+      form.value.floor_ids = dept.departmentBuildings.map((f) => f.floor.id)
     }
   }
 })

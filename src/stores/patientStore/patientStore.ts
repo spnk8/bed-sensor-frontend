@@ -71,16 +71,21 @@ export const usePatientStore = defineStore('patient', () => {
     }
   }
 
-  async function fetchAllPatientsBySite(site_id: number): Promise<Patient[]> {
+  async function fetchAllPatientsByBuilding_Department(
+    floor_id: number,
+    department_id: number,
+  ): Promise<Patient[]> {
     try {
       loading.value = true
       error.value = null
-      const response = await axios.get<Patient[]>(`${apiUrl}/site/${site_id}`)
+      const response = await axios.get<Patient[]>(
+        `${apiUrl}/by-building-department/${floor_id}/${department_id}`,
+      )
       patients.value = response.data
-      console.log('Fetched Patients by site:', patients.value)
+      console.log('Fetched Patients by floor:', patients.value)
       return response.data
     } catch {
-      error.value = 'Failed to fetch Patients by site'
+      error.value = 'Failed to fetch Patients by floor'
       return []
     } finally {
       loading.value = false
@@ -236,6 +241,7 @@ export const usePatientStore = defineStore('patient', () => {
       update_user_id: null,
       sensor_id: null,
       site_id: null,
+      department_id: null,
     }
   }
 
@@ -387,7 +393,7 @@ export const usePatientStore = defineStore('patient', () => {
     resetStore,
     forceResetLoading,
     fetchAllPatientsByFloor,
-    fetchAllPatientsBySite,
+    fetchAllPatientsByBuilding_Department,
   }
 })
 

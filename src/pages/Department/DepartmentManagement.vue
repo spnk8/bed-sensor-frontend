@@ -13,12 +13,13 @@
       </div>
       <q-toolbar-title class="form-title"> จัดการแผนก</q-toolbar-title>
 
+      <!-- Search -->
       <div class="rowcol-2">
         <q-input
           outlined
           dense
           v-model="search"
-          placeholder="Sensor ID"
+          placeholder="ค้นหาแผนก"
           class="q-mx-md"
           style="width: 330px"
         >
@@ -28,7 +29,7 @@
         </q-input>
       </div>
 
-      <!-- Add Bed -->
+      <!-- Add Department -->
       <q-btn
         class="q-px-md bg-white text-black"
         flat
@@ -64,18 +65,6 @@
         :pagination-label="getPaginationLabel"
         rows-per-page-label="จำนวนต่อหน้า:"
       >
-        <!-- Toggle Status -->
-        <template v-slot:body-cell-sensorStatus="props">
-          <q-td :props="props">
-            <q-toggle
-              v-model="props.row.sensorStatus"
-              true-value="Active"
-              false-value="Inactive"
-              color="blue"
-            />
-          </q-td>
-        </template>
-
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
@@ -83,17 +72,9 @@
               round
               dense
               color="primary"
-              class="q-mr-xs"
-              icon="build"
-              @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
-            />
-            <q-btn
-              round
-              dense
-              color="primary"
               icon="edit"
               style="margin-right: 4px"
-              @click="router.push({ name: 'SensorForm', query: { id: props.row.id } })"
+              @click="router.push({ name: 'DepartmentForm', query: { id: props.row.id } })"
             />
             <q-btn
               round
@@ -111,38 +92,20 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import type { QTableProps } from 'quasar'
-import type { Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
-import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import type { DepartmentDTO } from 'src/models'
 
 const router = useRouter()
-const sensorStore = useSensorStore()
+const departmentStore = useDepartmentStore()
 const dialogStore = useDialogStore()
-const sensors = ref<Sensor[]>([])
-
-// ค้นหา Sensor
+const departments = ref<DepartmentDTO[]>([])
 const search = ref('')
-const rows = computed(() => {
-  if (!search.value) return sensors.value
-  const keyword = search.value.toString().toLowerCase()
-  return sensors.value.filter((row) => {
-    // สร้าง searchable string จาก fields ที่เป็น primitive values
-    const searchableFields = [
-      row.id?.toString(),
-      row.name,
-      row.mac,
-      row.desc,
-      row.sensorStatus,
-      row.patientId?.toString(),
-      row.patient?.name,
-      row.patient?.patient_id?.toString(),
-    ].filter(Boolean) // กรองค่า null/undefined ออก
 
-    const rowString = searchableFields.join(' ').toLowerCase()
-    return rowString.includes(keyword)
-  })
+const rows = computed(() => {
+  if (!search.value) return departments.value
+  return departments.value.filter((d) => d.name.toLowerCase().includes(search.value.toLowerCase()))
 })
 
 const confirmDelete = async (id: number) => {
@@ -151,53 +114,49 @@ const confirmDelete = async (id: number) => {
     'confirm-cancel',
   )
   if (isConfirmed) {
-    await sensorStore.deleteSensor(id)
-    await sensorStore.getSensors()
-    sensors.value = sensorStore.sensors
+    await departmentStore.deleteDepartment(id)
+    departments.value = departmentStore.departments
   }
 }
 
-// ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
-function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
-  return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
-}
-
 onMounted(async () => {
-  await sensorStore.getSensors()
-  await sensorStore.getSensorType()
-  sensors.value = sensorStore.sensors
-  console.log('Sensors data:', sensors.value)
-  console.log('First sensor:', sensors.value[0])
+  await departmentStore.fetchDepartments()
+  departments.value = departmentStore.departments
 })
 
-// columns Table
-const columns: QTableProps['columns'] = [
+const getPaginationLabel = (start: number, end: number, total: number) => {
+  return `${start} - ${end} จากทั้งหมด ${total}`
+}
+
+const columns = [
   {
-    name: 'department',
+    name: 'department_name',
     label: 'ชื่อแผนก',
-    field: 'department',
-    align: 'center',
+    field: (row: DepartmentDTO) => row.name,
+    align: 'center' as const,
     sortable: true,
   },
   {
     name: 'building',
     label: 'ชื่อตึก',
-    field: 'building',
-    align: 'center',
+    field: (row: DepartmentDTO) =>
+      row.departmentBuildings.map((b) => b.building.build_name).join(', '),
+    align: 'center' as const,
     sortable: true,
   },
   {
     name: 'floor',
     label: 'ชั้น',
-    field: 'floor',
-    align: 'center',
+    field: (row: DepartmentDTO) =>
+      row.departmentBuildings.map((f) => f.floor.floor_name).join(', '),
+    align: 'center' as const,
     sortable: true,
   },
   {
     name: 'manage',
     label: 'จัดการ',
     field: 'id',
-    align: 'center',
+    align: 'center' as const,
     sortable: false,
   },
 ]
