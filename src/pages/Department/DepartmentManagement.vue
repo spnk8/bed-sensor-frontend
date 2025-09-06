@@ -95,17 +95,23 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import { storeToRefs } from 'pinia'
 import type { DepartmentDTO } from 'src/models'
 
 const router = useRouter()
 const departmentStore = useDepartmentStore()
 const dialogStore = useDialogStore()
-const departments = ref<DepartmentDTO[]>([])
+
+// ✅ ผูก reactive กับ store โดยตรง (เลิกก็อปใส่ ref แยก เพื่อลด bug)
+const { departments } = storeToRefs(departmentStore)
+
 const search = ref('')
 
-const rows = computed(() => {
-  if (!search.value) return departments.value
-  return departments.value.filter((d) => d.name.toLowerCase().includes(search.value.toLowerCase()))
+const rows = computed<DepartmentDTO[]>(() => {
+  const list = departments.value || []
+  if (!search.value) return list
+  const q = search.value.toLowerCase()
+  return list.filter((d) => (d.name || '').toLowerCase().includes(q))
 })
 
 const confirmDelete = async (id: number) => {
@@ -115,22 +121,20 @@ const confirmDelete = async (id: number) => {
   )
   if (isConfirmed) {
     await departmentStore.deleteDepartment(id)
-    departments.value = departmentStore.departments
+    // ไม่ต้องเซ็ต rows เอง เพราะ rows อ่านจาก store โดยตรง
   }
 }
 
 onMounted(async () => {
   await departmentStore.fetchDepartments()
-  departments.value = departmentStore.departments
 })
 
-const getPaginationLabel = (start: number, end: number, total: number) => {
-  return `${start} - ${end} จากทั้งหมด ${total}`
-}
+const getPaginationLabel = (start: number, end: number, total: number) =>
+  `${start} - ${end} จากทั้งหมด ${total}`
 
 const columns = [
   {
-    name: 'department_name',
+    name: 'name',
     label: 'ชื่อแผนก',
     field: (row: DepartmentDTO) => row.name,
     align: 'center' as const,
@@ -140,7 +144,9 @@ const columns = [
     name: 'building',
     label: 'ชื่อตึก',
     field: (row: DepartmentDTO) =>
-      row.departmentBuildings.map((b) => b.building.build_name).join(', '),
+      row.departmentBuildings && row.departmentBuildings.length
+        ? row.departmentBuildings.map((b) => b.building.build_name).join(', ')
+        : '-',
     align: 'center' as const,
     sortable: true,
   },
@@ -148,7 +154,9 @@ const columns = [
     name: 'floor',
     label: 'ชั้น',
     field: (row: DepartmentDTO) =>
-      row.departmentBuildings.map((f) => f.floor.floor_name).join(', '),
+      row.departmentBuildings && row.departmentBuildings.length
+        ? row.departmentBuildings.map((b) => b.floor.floor_name).join(', ')
+        : '-',
     align: 'center' as const,
     sortable: true,
   },

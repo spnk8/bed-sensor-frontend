@@ -116,6 +116,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
 import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
+import type { DepartmentFormPayload } from '@/models'
 
 const router = useRouter()
 const route = useRoute()
@@ -167,10 +168,14 @@ const submitForm = async () => {
     return
   }
 
-  const payload: DepartmentForm = {
+  // map building_ids + floor_ids → mappings
+  const mappings = form.value.building_ids.flatMap((bId) =>
+    form.value.floor_ids.map((fId) => ({ building_id: bId, floor_id: fId })),
+  )
+
+  const payload: DepartmentFormPayload = {
     department_name: form.value.department_name,
-    building_ids: form.value.building_ids,
-    floor_ids: form.value.floor_ids,
+    mappings,
   }
 
   try {
@@ -179,7 +184,7 @@ const submitForm = async () => {
     } else {
       await departmentStore.createDepartment(payload)
     }
-    await router.push('/department-management') // ESLint no-floating-promise fix
+    await router.push('/department-management')
   } catch (err) {
     console.error(err)
     alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล')
