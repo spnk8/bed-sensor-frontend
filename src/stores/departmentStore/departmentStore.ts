@@ -1,8 +1,8 @@
-// ----------------- departmentStore.ts -----------------
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
-import type { DepartmentDTO, DepartmentFormPayload } from 'src/models'
+import type { DepartmentDTO, DepartmentFormPayload, DepartmentMappingResponse } from 'src/models'
+import { buildApiUrl, API_ENDPOINTS } from 'src/config/api'
 
 export const useDepartmentStore = defineStore('department', () => {
   const departments = ref<DepartmentDTO[]>([])
@@ -10,19 +10,56 @@ export const useDepartmentStore = defineStore('department', () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  const apiUrl = '/api/department-building'
+  const apiUrl = buildApiUrl(API_ENDPOINTS.DEPARTMENT_BUILDINGS)
 
-  // Computed
+  /** 🔧 ทำให้ข้อมูลเป็นรูป DepartmentDTO */
+  function normalizeDepartment(item: DepartmentMappingResponse): DepartmentDTO {
+    return {
+      id: item.department?.id ?? item.department_id ?? 0,
+      name: item.department?.name ?? '',
+      departmentBuildings: [
+        {
+          id: item.id,
+          building: { id: item.building?.id ?? 0, build_name: item.building?.build_name ?? '' },
+          floor: { id: item.floor?.id ?? 0, floor_name: item.floor?.floor_name ?? '' },
+        },
+      ],
+    }
+  }
+
   const departmentCount = computed(() => departments.value.length)
   const hasDepartments = computed(() => departmentCount.value > 0)
 
-  // Actions
   async function fetchDepartments(): Promise<void> {
     loading.value = true
     error.value = null
     try {
-      const res = await axios.get<DepartmentDTO[]>(apiUrl)
-      departments.value = res.data
+      const res = await axios.get(apiUrl)
+      const rawList: DepartmentMappingResponse[] = Array.isArray(res.data) ? res.data : []
+
+      const deptMap = new Map<number, DepartmentDTO>()
+
+      rawList.forEach((item) => {
+        const deptId = item.department?.id ?? item.department_id
+        if (!deptId) return
+
+        if (!deptMap.has(deptId)) {
+          deptMap.set(deptId, {
+            id: deptId,
+            name: item.department?.name ?? '',
+            departmentBuildings: [],
+          })
+        }
+
+        const dept = deptMap.get(deptId)!
+        dept.departmentBuildings.push({
+          id: item.id,
+          building: { id: item.building?.id ?? 0, build_name: item.building?.build_name ?? '' },
+          floor: { id: item.floor?.id ?? 0, floor_name: item.floor?.floor_name ?? '' },
+        })
+      })
+
+      departments.value = Array.from(deptMap.values())
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)
     } finally {
@@ -34,9 +71,10 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      const res = await axios.get<DepartmentDTO>(`${apiUrl}/${id}`)
-      currentDepartment.value = res.data
-      return res.data
+      const res = await axios.get(`${apiUrl}/${id}`)
+      const normalized = normalizeDepartment(res.data as DepartmentMappingResponse)
+      currentDepartment.value = normalized
+      return normalized
     } catch {
       return null
     } finally {
@@ -48,9 +86,9 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      const res = await axios.post<DepartmentDTO>(apiUrl, payload)
-      departments.value.push(res.data)
-      return res.data
+      const res = await axios.post(buildApiUrl(API_ENDPOINTS.DEPARTMENTS), payload)
+      // backend return full department object พร้อม mapping
+      return normalizeDepartment(res.data as DepartmentMappingResponse)
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)
       throw err
@@ -66,10 +104,8 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      const res = await axios.patch<DepartmentDTO>(`${apiUrl}/${id}`, payload)
-      const index = departments.value.findIndex((d) => d.id === id)
-      if (index !== -1) departments.value.splice(index, 1, res.data)
-      return res.data
+      const res = await axios.put(`${buildApiUrl(API_ENDPOINTS.DEPARTMENTS)}/${id}`, payload)
+      return normalizeDepartment(res.data as DepartmentMappingResponse)
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)
       throw err
@@ -82,7 +118,7 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      await axios.delete(`${apiUrl}/${id}`)
+      await axios.delete(`${buildApiUrl(API_ENDPOINTS.DEPARTMENTS)}/${id}`)
       departments.value = departments.value.filter((d) => d.id !== id)
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)

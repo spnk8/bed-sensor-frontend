@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+  <q-page class="q-pa-md bg-page">
     <!-- Header -->
     <div class="row items-center q-mb-md">
       <div>
@@ -19,6 +19,7 @@
 
     <q-form @submit.prevent="submitForm" class="form-full">
       <div class="row q-col-gutter-md">
+        <!-- ด้านซ้าย: ฟอร์ม -->
         <div class="col-7">
           <!-- ชื่อแผนก -->
           <div class="row q-mb-md">
@@ -29,61 +30,49 @@
               <label style="font-size: large">ชื่อแผนก</label>
             </div>
             <div class="col-9">
-              <q-input
-                v-model="form.department_name"
-                label="ชื่อแผนก"
-                filled
-                dense
-                lazy-rules
-                :rules="[(val) => !!val || 'กรุณากรอกชื่อแผนก']"
-              />
+              <q-input v-model="form.department_name" label="ชื่อแผนก" filled dense />
             </div>
           </div>
 
-          <!-- เลือกตึก (multi select) -->
+          <!-- เลือกตึก -->
           <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
               <label style="font-size: large">เลือกตึก</label>
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.building_ids"
+                v-model="selectedBuildings"
                 :options="buildingStore.buildings"
                 option-label="build_name"
                 option-value="id"
-                multiple
                 filled
                 dense
+                multiple
                 emit-value
                 map-options
-                :rules="[(val) => (val && val.length > 0) || 'กรุณาเลือกตึก']"
+                @update:model-value="onBuildingSelected"
+                :rules="[(val) => val?.length > 0 || 'กรุณาเลือกตึก']"
               />
             </div>
           </div>
 
-          <!-- เลือกชั้น (multi select) -->
-          <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">เลือกชั้น</label>
+          <!-- เลือกชั้น -->
+          <div v-for="bId in selectedBuildings" :key="bId" class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">{{ getBuildingName(bId) }} ชั้น</label>
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.floor_ids"
-                :options="floorStore.floors"
+                v-model="buildingFloorMap[bId]"
+                :options="floorStore.floors.filter((f) => f.building?.id === bId)"
                 option-label="floor_name"
                 option-value="id"
-                multiple
                 filled
                 dense
+                multiple
                 emit-value
                 map-options
-                :rules="[(val) => (val && val.length > 0) || 'กรุณาเลือกชั้น']"
+                :rules="[(val) => val?.length > 0 || 'กรุณาเลือกชั้น']"
               />
             </div>
           </div>
@@ -92,86 +81,80 @@
 
       <!-- ปุ่มบันทึก/ยกเลิก -->
       <div class="row justify-end q-mt-md">
-        <q-btn
-          label="บันทึก"
-          type="submit"
-          class="q-mr-sm q-px-lg"
-          style="background-color: #222d32; color: white"
-        />
-        <q-btn
-          label="ยกเลิก"
-          @click="cancelForm"
-          color="white"
-          class="black-border q-px-lg"
-          text-color="black"
-        />
+        <q-btn label="บันทึก" type="submit" color="primary" class="q-mr-sm" />
+        <q-btn label="ยกเลิก" @click="cancelForm" flat />
       </div>
     </q-form>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
 import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
+import type { DepartmentFormPayload } from '@/models'
 
 const router = useRouter()
 const route = useRoute()
 const buildingStore = useBuildingStore()
 const floorStore = useFloorStore()
 const departmentStore = useDepartmentStore()
+
+const form = reactive({ department_name: '' })
+const selectedBuildings = ref<number[]>([])
+const buildingFloorMap = reactive<Record<number, number[]>>({})
 const editingId = ref<number | null>(null)
 
-// 🔹 Type ของฟอร์ม
-interface DepartmentForm {
-  department_name: string
-  building_ids: number[]
-  floor_ids: number[]
-}
+// เมื่อเลือกตึก → โหลดชั้นที่สัมพันธ์กับตึก
+const onBuildingSelected = (bIds: number[]) => {
+  // ลบตึกที่ไม่ได้เลือกออก
+  Object.keys(buildingFloorMap).forEach((k) => {
+    if (!bIds.includes(Number(k))) delete buildingFloorMap[Number(k)]
+  })
 
-// 🔹 Reactive form
-const form = ref<DepartmentForm>({
-  department_name: '',
-  building_ids: [],
-  floor_ids: [],
-})
-
-// 🔹 Type ของ Department ที่ได้จาก API
-interface DepartmentBuildingDTO {
-  id: number
-  building: { id: number; build_name: string }
-  floor: { id: number; floor_name: string }
-}
-
-interface DepartmentDTO {
-  id: number
-  name: string
-  departmentBuildings: DepartmentBuildingDTO[]
+  // เพิ่มตึกใหม่
+  bIds.forEach((bId) => {
+    if (!buildingFloorMap[bId]) buildingFloorMap[bId] = []
+  })
 }
 
 const cancelForm = () => router.go(-1)
 
+const getBuildingName = (bId: number) =>
+  buildingStore.buildings.find((b) => b.id === bId)?.build_name ?? ''
+
+// watch selectedBuildings เพื่อ init array
+watch(
+  selectedBuildings,
+  (newVal) => {
+    newVal.forEach((bId) => {
+      if (!buildingFloorMap[bId]) buildingFloorMap[bId] = []
+    })
+    Object.keys(buildingFloorMap).forEach((k) => {
+      const id = Number(k)
+      if (!newVal.includes(id)) delete buildingFloorMap[id]
+    })
+  },
+  { immediate: true },
+)
+
 const submitForm = async () => {
-  if (!form.value.department_name) {
-    alert('กรุณากรอกชื่อแผนก')
-    return
-  }
-  if (!form.value.building_ids.length) {
-    alert('กรุณาเลือกตึก')
-    return
-  }
-  if (!form.value.floor_ids.length) {
-    alert('กรุณาเลือกชั้น')
-    return
+  if (!form.department_name) return alert('กรุณากรอกชื่อแผนก')
+  if (!selectedBuildings.value.length) return alert('กรุณาเลือกตึก')
+
+  for (const bId of selectedBuildings.value) {
+    if (!buildingFloorMap[bId]?.length) {
+      return alert(`กรุณาเลือกชั้นสำหรับตึก ${getBuildingName(bId)}`)
+    }
   }
 
-  const payload: DepartmentForm = {
-    department_name: form.value.department_name,
-    building_ids: form.value.building_ids,
-    floor_ids: form.value.floor_ids,
-  }
+  const mappings = selectedBuildings.value.flatMap((bId) =>
+    (buildingFloorMap[bId] ?? []).map((fId) => ({ building_id: bId, floor_id: fId })),
+  )
+
+  const payload: DepartmentFormPayload = { department_name: form.department_name, mappings }
 
   try {
     if (editingId.value) {
@@ -179,7 +162,9 @@ const submitForm = async () => {
     } else {
       await departmentStore.createDepartment(payload)
     }
-    await router.push('/department-management') // ESLint no-floating-promise fix
+    // หน่วงเวลา 500ms ก่อนย้อนกลับ
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    router.back()
   } catch (err) {
     console.error(err)
     alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล')
@@ -190,20 +175,27 @@ onMounted(async () => {
   await buildingStore.fetchBuildings()
   await floorStore.fetchFloors()
 
-  // ถ้าแก้ไขข้อมูล
   if (route.params.id) {
     const id = Number(route.params.id)
-    const dept: DepartmentDTO | null = await departmentStore.fetchDepartmentById(id)
+    const dept = await departmentStore.fetchDepartmentById(id)
     if (dept) {
       editingId.value = dept.id
-      form.value.department_name = dept.name
-      form.value.building_ids = dept.departmentBuildings.map((b) => b.building.id)
-      form.value.floor_ids = dept.departmentBuildings.map((f) => f.floor.id)
+      form.department_name = dept.name
+      dept.departmentBuildings.forEach((db) => {
+        const bId = db.building?.id
+        const fId = db.floor?.id
+        if (bId !== undefined) {
+          if (!selectedBuildings.value.includes(bId)) selectedBuildings.value.push(bId)
+          if (fId !== undefined) {
+            buildingFloorMap[bId] = buildingFloorMap[bId] ?? []
+            if (!buildingFloorMap[bId].includes(fId)) buildingFloorMap[bId].push(fId)
+          }
+        }
+      })
     }
   }
 })
 </script>
-
 <style scoped>
 .form-title {
   font-size: 2rem;

@@ -203,50 +203,52 @@ export interface PatientHistory {
   update_user_id: number
 }
 
+//ใช้ตัวนี้เป็นตัวหลักแทน Department table จริงใน DB
 export interface Department {
   id: number
-  name: string
-}
-
-export interface Department {
-  department_id: number
   department_name: string
+  created_at?: string
+  updated_at?: string
 }
 
+//ใช้เวลา join กับ Building/Floor
 export interface DepartmentBuilding {
   id: number
   department_id: number
   building_id: number
   floor_id: number
+  created_at?: string
+  updated_at?: string
   department?: Department
   building?: Building
   floor?: Floor
-  created_at?: string
-  updated_at?: string
 }
 
+//DTO เวลากลับจาก API (response)
 export interface DepartmentBuildingDTO {
   id: number
   building: { id: number; build_name: string }
   floor: { id: number; floor_name: string }
 }
+
 export interface DepartmentDTO {
   id: number
   name: string
   departmentBuildings: DepartmentBuildingDTO[]
 }
 
+//DTO เวลา request (payload ส่งไป create/update)
 export interface DepartmentFormPayload {
   department_name: string
-  building_ids: number[]
-  floor_ids: number[]
+  building_ids?: number[]
+  floor_ids?: number[]
+  mappings?: { building_id: number; floor_id: number }[]
 }
 
-export interface DepartmentBuilding {
+export interface DepartmentMappingResponse {
   id: number
   department_id: number
-  building_id: number
-  floor_id: number
-  created_at?: string
-  updated_at?: string
+  department: { id: number; name: string }
+  building?: { id?: number; build_name?: string }
+  floor?: { id?: number; floor_name?: string }
 }
