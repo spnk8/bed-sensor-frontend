@@ -194,11 +194,11 @@ export interface SensorStatus {
 export interface PatientHistory {
   id: number
   patient_id: number
-  sensors_id: string
+  sensors_id: number
   in_date: Date
-  out_date: number
+  out_date: Date
   remark: string
-  status: number
+  status: string
   create_user_id: number
   update_user_id: number
 }

@@ -38,6 +38,7 @@ export const API_ENDPOINTS = {
   PATIENT_UPLOAD: '/patient/upload',
   PROFILES: '/profile',
   PROFILE_UPLOAD: '/profile/upload',
+  PATIENT_HISTORYS: '/patient-history',
 
   // Roles & Permissions
   ROLES: '/roles',
