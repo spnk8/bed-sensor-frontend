@@ -86,10 +86,9 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      const res = await axios.post(apiUrl, payload)
-      const created = normalizeDepartment(res.data as DepartmentMappingResponse)
-      departments.value.push(created)
-      return created
+      const res = await axios.post(buildApiUrl(API_ENDPOINTS.DEPARTMENTS), payload)
+      // backend return full department object พร้อม mapping
+      return normalizeDepartment(res.data as DepartmentMappingResponse)
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)
       throw err
@@ -105,11 +104,8 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      const res = await axios.patch(`${apiUrl}/${id}`, payload)
-      const updated = normalizeDepartment(res.data as DepartmentMappingResponse)
-      const index = departments.value.findIndex((d) => d.id === id)
-      if (index !== -1) departments.value.splice(index, 1, updated)
-      return updated
+      const res = await axios.put(`${buildApiUrl(API_ENDPOINTS.DEPARTMENTS)}/${id}`, payload)
+      return normalizeDepartment(res.data as DepartmentMappingResponse)
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)
       throw err
@@ -122,7 +118,7 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      await axios.delete(`${apiUrl}/${id}`)
+      await axios.delete(`${buildApiUrl(API_ENDPOINTS.DEPARTMENTS)}/${id}`)
       departments.value = departments.value.filter((d) => d.id !== id)
     } catch (err: unknown) {
       error.value = err instanceof Error ? err.message : String(err)

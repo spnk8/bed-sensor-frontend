@@ -52,6 +52,7 @@ export const API_ENDPOINTS = {
   SITE_TYPES: '/sites-type',
 
   // Department & Buildings
+  DEPARTMENTS: '/departments',
   DEPARTMENT_BUILDINGS: '/department-buildings',
 }
 
