@@ -300,7 +300,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'Patient Management',
-        component: () => import('@/pages/Patients/PatientRecp.vue'),
+        component: () => import('pages/Patients/PatientRecp.vue'),
       },
     ],
     meta: { requireAuth: true },
