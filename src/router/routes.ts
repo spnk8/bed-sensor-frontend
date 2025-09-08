@@ -342,12 +342,12 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
-    path: '/department-form',
+    path: '/department-form/:id?',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '',
-        name: 'Department Form',
+        name: 'DepartmentForm',
         component: () => import('pages/Department/DepartmentForm.vue'),
       },
     ],

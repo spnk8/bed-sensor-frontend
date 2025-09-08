@@ -101,7 +101,6 @@ const route = useRoute()
 const buildingStore = useBuildingStore()
 const floorStore = useFloorStore()
 const departmentStore = useDepartmentStore()
-
 const form = reactive({ department_name: '' })
 const selectedBuildings = ref<number[]>([])
 const buildingFloorMap = reactive<Record<number, number[]>>({})
@@ -175,22 +174,24 @@ onMounted(async () => {
   await buildingStore.fetchBuildings()
   await floorStore.fetchFloors()
 
-  if (route.params.id) {
-    const id = Number(route.params.id)
+  const id = route.params.id ? Number(route.params.id) : null
+  if (id) {
+    editingId.value = id
     const dept = await departmentStore.fetchDepartmentById(id)
     if (dept) {
       editingId.value = dept.id
       form.department_name = dept.name
+
+      // clear ก่อน
+      selectedBuildings.value = []
+      Object.keys(buildingFloorMap).forEach((k) => delete buildingFloorMap[Number(k)])
+
       dept.departmentBuildings.forEach((db) => {
-        const bId = db.building?.id
-        const fId = db.floor?.id
-        if (bId !== undefined) {
-          if (!selectedBuildings.value.includes(bId)) selectedBuildings.value.push(bId)
-          if (fId !== undefined) {
-            buildingFloorMap[bId] = buildingFloorMap[bId] ?? []
-            if (!buildingFloorMap[bId].includes(fId)) buildingFloorMap[bId].push(fId)
-          }
-        }
+        const bId = db.building.id
+        const fId = db.floor.id
+        if (!selectedBuildings.value.includes(bId)) selectedBuildings.value.push(bId)
+        if (!buildingFloorMap[bId]) buildingFloorMap[bId] = []
+        if (!buildingFloorMap[bId].includes(fId)) buildingFloorMap[bId].push(fId)
       })
     }
   }

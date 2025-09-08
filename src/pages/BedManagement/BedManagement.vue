@@ -113,7 +113,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
-import type { Sensor } from 'src/models'
+import type { BedRow, Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
@@ -178,50 +178,49 @@ const columns: QTableProps['columns'] = [
   {
     name: 'id',
     label: 'หมายเลขเตียง',
-    field: 'id',
+    field: (row: BedRow) => row.bed_id,
     align: 'center',
     sortable: true,
   },
   {
     name: 'department',
     label: 'แผนก',
-    field: 'department.',
+    field: (row: BedRow) => row.departmentBuilding?.department?.department_name || '-',
     align: 'center',
     sortable: true,
   },
   {
     name: 'building',
     label: 'ตึก',
-    field: 'building',
+    field: (row: BedRow) => row.departmentBuilding?.building?.build_name || '-',
     align: 'center',
     sortable: true,
   },
   {
     name: 'floor',
     label: 'ชั้น',
-    field: 'floor',
+    field: (row: BedRow) => row.departmentBuilding?.floor?.floor_name || '-',
     align: 'center',
     sortable: true,
   },
   {
-    name: 'name',
-    label: 'ชื่อเซนเซอร์',
-    field: 'name',
+    name: 'sensor',
+    label: 'Sensor',
+    field: (row: BedRow) => row.sensor?.name || '-',
     align: 'center',
     sortable: true,
   },
   {
     name: 'patient',
-    label: 'ผู้ป่วย',
-    field: 'patient',
+    label: 'Patient',
+    field: (row: BedRow) => row.patient?.name || '-',
     align: 'center',
     sortable: true,
   },
-
   {
     name: 'manage',
     label: 'จัดการ',
-    field: 'id',
+    field: 'bed_id',
     align: 'center',
     sortable: false,
   },

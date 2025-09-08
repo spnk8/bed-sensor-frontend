@@ -252,3 +252,31 @@ export interface DepartmentMappingResponse {
   building?: { id?: number; build_name?: string }
   floor?: { id?: number; floor_name?: string }
 }
+
+export interface Bed {
+  bed_id: number
+  department_building_id: number
+  patient_id?: number | null
+  sensor_id?: number | null
+  created_at?: string
+  updated_at?: string
+
+  // relation join
+  departmentBuilding?: {
+    id: number
+    department?: { id: number; department_name: string }
+    building?: { id: number; build_name: string }
+    floor?: { id: number; floor_name: string }
+  }
+}
+
+export interface BedRow {
+  bed_id: number
+  departmentBuilding?: {
+    department?: { department_name: string }
+    building?: { build_name: string }
+    floor?: { floor_name: string }
+  }
+  sensor?: Sensor
+  patient?: Patient
+}

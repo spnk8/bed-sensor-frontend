@@ -1,99 +1,79 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+  <q-page class="q-pa-md bg-page">
     <!-- Header -->
     <div class="row items-center q-mb-md">
-      <div>
-        <q-icon
-          v-for="size in ['md']"
-          :key="size"
-          :size="size"
-          name="info"
-          class="text-h5 q-mr-sm"
-          style="display: inline-block; vertical-align: middle"
-        />
-      </div>
-      <q-toolbar-title class="form-title">เพิ่มเตียง</q-toolbar-title>
+      <q-icon name="bed" class="text-h5 q-mr-sm" />
+      <q-toolbar-title class="form-title">
+        {{ editingId ? 'แก้ไขเตียง' : 'เพิ่มเตียง' }}
+      </q-toolbar-title>
     </div>
-    <q-separator />
-    <br /><br />
+    <q-separator class="q-mb-md" />
 
     <q-form @submit.prevent="submitForm" class="form-full">
       <div class="row q-col-gutter-md">
-        <!-- ด้านซ้าย: ฟอร์ม -->
+        <!-- Form -->
         <div class="col-7">
+          <!-- Department -->
           <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">เลือกแผนก</label>
+            <div class="col-3 flex items-center">
+              <label class="text-lg">แผนก</label>
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.sites_type_id"
-                :options="siteStore.siteTypes"
+                v-model="form.departmentId"
+                :options="departments"
                 option-label="name"
                 option-value="id"
                 filled
                 dense
-                lazy-rules
+                :disable="editingId !== null"
                 :rules="[(val) => !!val || 'กรุณาเลือกแผนก']"
               />
             </div>
           </div>
+
+          <!-- Building -->
           <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">เลือกตึก</label>
+            <div class="col-3 flex items-center">
+              <label class="text-lg">ตึก</label>
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.prov_id"
-                :options="provinceStore.provinces"
-                option-label="prov_name_th"
+                v-model="form.buildingId"
+                :options="filteredBuildings"
+                option-label="name"
                 option-value="id"
                 filled
                 dense
-                lazy-rules
+                :disable="editingId !== null"
                 :rules="[(val) => !!val || 'กรุณาเลือกตึก']"
               />
             </div>
           </div>
+
+          <!-- Floor -->
           <div class="row q-mb-md">
-            <div
-              class="col-2 text-left q-pr-md"
-              style="display: flex; justify-content: left; align-items: center"
-            >
-              <label style="font-size: large">เลือกชั้น</label>
+            <div class="col-3 flex items-center">
+              <label class="text-lg">ชั้น</label>
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.prov_id"
-                :options="provinceStore.provinces"
-                option-label="prov_name_th"
+                v-model="form.floorId"
+                :options="filteredFloors"
+                option-label="name"
                 option-value="id"
                 filled
                 dense
-                lazy-rules
                 :rules="[(val) => !!val || 'กรุณาเลือกชั้น']"
               />
             </div>
           </div>
         </div>
-
-        <!-- ด้านขวา: upload image of site -->
       </div>
 
-      <!-- ปุ่ม -->
+      <!-- Buttons -->
       <div class="row justify-end q-mt-md">
-        <q-btn
-          label="บันทึก"
-          type="submit"
-          class="q-mr-sm q-px-lg"
-          style="background-color: #222d32; color: white"
-        />
+        <q-btn label="บันทึก" type="submit" class="q-mr-sm q-px-lg" color="primary" />
         <q-btn
           label="ยกเลิก"
           @click="cancelForm"
@@ -107,131 +87,158 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useSiteStore } from 'src/stores/locationStore/siteStore'
-import { useProvinceStore } from 'src/stores/locationStore/provinceStore'
+import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
+// import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
+// import { useFloorStore } from 'src/stores/locationStore/floorStore'
+import { useBedStore } from 'src/stores/bedStore/bedStore'
 
 const router = useRouter()
 const route = useRoute()
-const siteStore = useSiteStore()
-const provinceStore = useProvinceStore()
+
+// Stores
+const departmentStore = useDepartmentStore()
+// const buildingStore = useBuildingStore()
+// const floorStore = useFloorStore()
+const bedStore = useBedStore()
+
 const editingId = ref<number | null>(null)
 
-// ประกาศ interface ให้ถูกต้องตาม type ที่ใช้จริง
-interface SiteType {
-  id: number
-  name: string
-  remark?: string
+interface BedForm {
+  departmentId: number | null
+  buildingId: number | null
+  floorId: number | null
 }
 
-interface Province {
-  id: number
-  prov_code: number
-  prov_name: string
-  prov_name_th: string
-}
-
-interface SiteForm {
-  sites_name: string
-  address: string
-  lat: number | null
-  lng: number | null
-  sites_type_id: SiteType | null
-  prov_id: Province | null
-}
-
-// ใส่ type ให้ form เพื่อให้ typescript เข้าใจ
-const form = ref<SiteForm>({
-  sites_name: '',
-  address: '',
-  lat: null,
-  lng: null,
-  sites_type_id: null,
-  prov_id: null,
+const form = ref<BedForm>({
+  departmentId: null,
+  buildingId: null,
+  floorId: null,
 })
 
-const cancelForm = () => {
-  router.go(-1)
-}
+// Load data
+const departments = ref<{ id: number; name: string }[]>([])
+const buildings = ref<{ id: number; name: string; departmentId: number }[]>([])
+const floors = ref<{ id: number; name: string; buildingId: number }[]>([])
 
+const departmentBuildings = ref<
+  Array<{
+    id: number
+    department?: { id: number; department_name: string }
+    building?: { id: number; build_name: string }
+    floor?: { id: number; floor_name: string }
+  }>
+>([])
+
+onMounted(async () => {
+  await departmentStore.fetchDepartments()
+
+  // Departments
+  departments.value = departmentStore.departments.map((d) => ({
+    id: d.id,
+    name: d.name,
+  }))
+
+  // สร้าง departmentBuildings array เดียวจากทุก department
+  departmentBuildings.value = departmentStore.departments.flatMap((d) =>
+    d.departmentBuildings.map((db) => ({
+      id: db.id, // ใช้ id ของ department_building
+      department: { id: d.id, department_name: d.name },
+      building: db.building,
+      floor: db.floor,
+    })),
+  )
+
+  // Buildings และ Floors สำหรับ dropdown
+  buildings.value = departmentBuildings.value
+    .map((db) => ({
+      id: db.building?.id || 0,
+      name: db.building?.build_name || '',
+      departmentId: db.department?.id || 0,
+    }))
+    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i) // remove duplicate
+
+  floors.value = departmentBuildings.value
+    .map((db) => ({
+      id: db.floor?.id || 0,
+      name: db.floor?.floor_name || '',
+      buildingId: db.building?.id || 0,
+    }))
+    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
+
+  // Edit mode
+  if (route.params.id) {
+    const bedId = Number(route.params.id)
+    const bed = await bedStore.fetchBedById(bedId)
+    if (bed) {
+      editingId.value = bedId
+      form.value.departmentId = bed.departmentBuilding?.department?.id || null
+      form.value.buildingId = bed.departmentBuilding?.building?.id || null
+      form.value.floorId = bed.departmentBuilding?.floor?.id || null
+    }
+  }
+})
+
+// Cascade dropdown
+const filteredBuildings = computed(() =>
+  buildings.value.filter((b) => b.departmentId === form.value.departmentId),
+)
+
+const filteredFloors = computed(() =>
+  floors.value.filter((f) => f.buildingId === form.value.buildingId),
+)
+
+// Form submit
 const submitForm = async () => {
   try {
-    if (!form.value.sites_type_id?.id || !form.value.prov_id?.id) {
+    if (!form.value.departmentId || !form.value.buildingId || !form.value.floorId) {
       alert('กรุณาเลือกข้อมูลให้ครบถ้วน')
       return
     }
 
-    const payload = {
-      ...form.value,
-      sites_type_id: form.value.sites_type_id?.id || null,
-      prov_id: form.value.prov_id?.id || null,
-      lat: form.value.lat ?? 0, // ใช้ค่าเริ่มต้น 0 ถ้าเป็น undefined
-      lng: form.value.lng ?? 0, // ใช้ค่าเริ่มต้น 0 ถ้าเป็น undefined,
+    // หา department_building_id ที่ตรงกับ Department + Building + Floor
+    const selectedDepartmentBuilding = departmentBuildings.value.find(
+      (db) =>
+        db.department?.id === form.value.departmentId &&
+        db.building?.id === form.value.buildingId &&
+        db.floor?.id === form.value.floorId,
+    )
+
+    if (!selectedDepartmentBuilding) {
+      alert('ไม่พบข้อมูล Department/Building/Floor ที่เลือก')
+      return
     }
 
-    console.log('Submit Payload:', payload)
+    const payload = {
+      department_building_id: selectedDepartmentBuilding.id,
+      // patient_id และ sensor_id จะเพิ่มทีหลัง
+    }
 
     if (editingId.value) {
-      // แก้ไข
-      await siteStore.updateSite(editingId.value, payload)
+      await bedStore.updateBed(editingId.value, payload)
     } else {
-      // เพิ่มใหม่
-      await siteStore.createSite(payload)
+      await bedStore.createBed(payload)
     }
-    await router.push('/location-management')
+
+    await router.push('/bed-management')
   } catch (error) {
-    console.error('Error submitting form:', error)
-    alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล')
+    console.error('Error submitting bed form:', error)
+    alert('เกิดข้อผิดพลาดในการบันทึกเตียง')
   }
 }
 
-onMounted(async () => {
-  await siteStore.fetchSiteTypes()
-  await provinceStore.fetchProvinces()
-
-  if (route.params.id) {
-    const siteId = Number(route.params.id)
-    const site = await siteStore.fetchSiteById(siteId)
-    if (site) {
-      editingId.value = site.id
-      form.value = {
-        sites_name: site.sites_name,
-        address: site.address,
-        lat: site.lat,
-        lng: site.lng,
-        sites_type_id: siteStore.siteTypes.find((t) => t.id === site.sites_type_id) || null,
-        prov_id: provinceStore.provinces.find((p) => p.id === site.prov_id) || null,
-      }
-    }
-  }
-})
+const cancelForm = () => {
+  router.go(-1)
+}
 </script>
 
 <style scoped>
 .form-title {
-  font-size: 2rem;
-  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+  font-size: 1.8rem;
+  font-weight: 600;
 }
 .black-border {
   border: 1px solid black;
 }
-.btn-save {
-  background-color: #222d32;
-  color: white;
-  font-size: 1.1rem;
-}
-.btn-cancel {
-  background: white;
-  border: 1.5px solid #222d32;
-  color: #222d32;
-  font-size: 1.1rem;
-}
-.page-no-scroll {
-  overflow: hidden;
-}
-/* .bg-page {
-  background: white;
-  font-family: 'Sarabun', sans-serif;
-} */
 </style>

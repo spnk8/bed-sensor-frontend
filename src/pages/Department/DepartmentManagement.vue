@@ -74,7 +74,7 @@
               color="primary"
               icon="edit"
               style="margin-right: 4px"
-              @click="router.push({ name: 'DepartmentForm', query: { id: props.row.id } })"
+              @click="router.push({ name: 'DepartmentForm', params: { id: props.row.id } })"
             />
             <q-btn
               round
