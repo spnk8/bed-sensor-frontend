@@ -32,6 +32,22 @@ async function fetchAllHisNoti() {
   }
 }
 
+async function fetchHisNotiBySite(site_id: number) {
+  try {
+    const response = await axios.get<HistoryNotification[]>(`${apiUrlHisNoti}/site/${site_id}`)
+    // Format Noti_time for each notification
+    historyNotifications.value = response.data.map(noti => ({
+      ...noti,
+      Noti_time: noti.Noti_time
+        ? formatDateTime(noti.Noti_time)
+        : null
+    }))
+    console.log('Fetched HisNoti:', historyNotifications.value)
+  } catch (err) {
+    console.error('Error fetching all users:', err)
+  }
+}
+
 
 
   // function getUserName(userId: number): string {
@@ -146,7 +162,7 @@ async function fetchAllHisNoti() {
 
 
 
-  return { fetchAllHisNoti,getHisNoti,historyNotifications }
+  return { fetchAllHisNoti,getHisNoti,historyNotifications,fetchHisNotiBySite }
 })
 
 if (import.meta.hot) {

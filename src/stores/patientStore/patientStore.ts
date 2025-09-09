@@ -4,6 +4,7 @@ import { ref, computed } from 'vue'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 import { type Patient } from 'src/models'
 import { useAuthStore } from '../authStore/authStore'
+import { useHistoryPatientStore } from './patientHistoryStore'
 
 export const usePatientStore = defineStore('patient', () => {
   // ========================================
@@ -19,6 +20,7 @@ export const usePatientStore = defineStore('patient', () => {
   // DEPENDENCIES
   // ========================================
   const authStore = useAuthStore()
+  const patientHistoryStore = useHistoryPatientStore()
 
   // ========================================
   // API CONFIGURATION
@@ -60,6 +62,43 @@ export const usePatientStore = defineStore('patient', () => {
       loading.value = true
       error.value = null
       const response = await axios.get<Patient[]>(`${apiUrl}/floor/${floor_id}`)
+      patients.value = response.data
+      console.log('Fetched Patients by floor:', patients.value)
+      return response.data
+    } catch {
+      error.value = 'Failed to fetch Patients by floor'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchAllPatientsBySite(site_id: number): Promise<Patient[]> {
+    try {
+      loading.value = true
+      error.value = null
+      const response = await axios.get<Patient[]>(`${apiUrl}/site/${site_id}`)
+      patients.value = response.data
+      console.log('Fetched Patients by site:', patients.value)
+      return response.data
+    } catch {
+      error.value = 'Failed to fetch Patients by site'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function fetchAllPatientsByBuilding_Department(
+    floor_id: number,
+    department_id: number,
+  ): Promise<Patient[]> {
+    try {
+      loading.value = true
+      error.value = null
+      const response = await axios.get<Patient[]>(
+        `${apiUrl}/by-building-department/${floor_id}/${department_id}`,
+      )
       patients.value = response.data
       console.log('Fetched Patients by floor:', patients.value)
       return response.data
@@ -129,7 +168,23 @@ export const usePatientStore = defineStore('patient', () => {
       console.log('Updating patient:', id, updates)
       const response = await axios.put<Patient>(`${apiUrl}/${id}`, updates)
 
-      return response.data ? true : false
+      if (updates.status === 0) {
+        await patientHistoryStore.getActiveCase()
+        console.log(patientHistoryStore.activeCase)
+        // หา history ล่าสุดของ patient ที่ยังไม่ปิด (status = "0")
+        const activeHistory = patientHistoryStore.activeCase
+          .filter((history) => history.patient_id === id && history.status === '0')
+          .sort((a, b) => new Date(b.in_date).getTime() - new Date(a.in_date).getTime())[0]
+        console.log('Closed patient history:', activeHistory)
+        if (activeHistory) {
+          await patientHistoryStore.updatePatientHistory(activeHistory.id, {
+            status: '1', // ปิดการรักษา
+            update_user_id: updates.update_user_id!,
+            out_date: new Date(),
+          })
+        }
+      }
+      return !!response.data
     } catch {
       error.value = 'Failed to update patient'
       return false
@@ -220,6 +275,7 @@ export const usePatientStore = defineStore('patient', () => {
       update_user_id: null,
       sensor_id: null,
       site_id: null,
+      department_id: null,
     }
   }
 
@@ -324,6 +380,13 @@ export const usePatientStore = defineStore('patient', () => {
     error.value = null
   }
 
+  function dischargePatient(patientId: number): void {
+    const patient = getPatientById(patientId)
+    if (patient) {
+      patient.status = 0 // Set status to discharged
+    }
+  }
+
   // ========================================
   // BACKWARD COMPATIBILITY (Legacy methods)
   // ========================================
@@ -353,6 +416,7 @@ export const usePatientStore = defineStore('patient', () => {
     updatePatient,
     deletePatient,
     analyzePatient,
+    dischargePatient,
 
     // Utils
     getPatientById,
@@ -371,6 +435,8 @@ export const usePatientStore = defineStore('patient', () => {
     resetStore,
     forceResetLoading,
     fetchAllPatientsByFloor,
+    fetchAllPatientsByBuilding_Department,
+    fetchAllPatientsBySite,
   }
 })
 

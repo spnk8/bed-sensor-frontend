@@ -277,6 +277,14 @@ const loadPatients = async (force = false) => {
     }
     if (authStore.currentUser?.role_id === 3) {
       await patientStore.fetchAllPatients(force)
+    } else if (authStore.currentUser?.role_id === 1) {
+      // ใช้ department_id และ site_id ของ user ถ้าเป็น role 2
+      await patientStore.fetchAllPatientsByBuilding_Department(
+        authStore.currentUser?.department_id ?? 0,
+        authStore.currentUser?.build_id ?? 0,
+      )
+      console.log('department_id:', authStore.currentUser?.department_id)
+      console.log('site_id:', authStore.currentUser?.build_id)
     } else {
       // ใช้ floor_id ของ user ถ้าไม่ใช่ role 3
       await patientStore.fetchAllPatientsByFloor(authStore.currentUser?.floor_id ?? 1)

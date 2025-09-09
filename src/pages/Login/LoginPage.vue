@@ -92,7 +92,7 @@ async function btnLogin() {
           await router.push('/sensorsmanagementadmin-page')
         }
         if (authStore.currentUser?.role_id == 4) {
-          await router.push('/patients-page')
+          await router.push('/patient-management-recptionist')
         }
         if (authStore.currentUser?.role_id == 5) {
           await router.push('/sensorsmanagementadmin-page')

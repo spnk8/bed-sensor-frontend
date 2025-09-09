@@ -2,15 +2,15 @@ import axios from 'axios'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
-import type { site, SiteType } from 'src/models'
+import type { Site, SiteType } from 'src/models'
 
 export const useSiteStore = defineStore('site', () => {
   // ========================================
   // STATE
   // ========================================
-  const sites = ref<site[]>([])
+  const sites = ref<Site[]>([])
   const siteTypes = ref<SiteType[]>([])
-  const currentSite = ref<site | null>(null)
+  const currentSite = ref<Site | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -31,12 +31,12 @@ export const useSiteStore = defineStore('site', () => {
   // ========================================
 
   // CREATE
-  async function createSite(newSite: Partial<site>): Promise<boolean> {
+  async function createSite(newSite: Partial<Site>): Promise<boolean> {
     try {
       loading.value = true
       error.value = null
 
-      const response = await axios.post<site>(apiUrl, newSite)
+      const response = await axios.post<Site>(apiUrl, newSite)
       sites.value.push(response.data)
 
       return true
@@ -54,7 +54,7 @@ export const useSiteStore = defineStore('site', () => {
       loading.value = true
       error.value = null
 
-      const response = await axios.get<site[]>(apiUrl)
+      const response = await axios.get<Site[]>(apiUrl)
       sites.value = response.data
     } catch {
       error.value = 'Failed to fetch sites'
@@ -79,30 +79,30 @@ export const useSiteStore = defineStore('site', () => {
   }
 
   // READ - Fetch By ID
-  async function fetchSiteById(id: number): Promise<site | null> {
+  async function fetchSiteById(id: number): Promise<Site> {
     try {
       loading.value = true
       error.value = null
 
-      const response = await axios.get<site>(`${apiUrl}/${id}`)
+      const response = await axios.get<Site>(`${apiUrl}/${id}`)
       currentSite.value = response.data
 
       return response.data
     } catch {
       error.value = 'Failed to fetch site'
-      return null
+      return false as unknown as Site
     } finally {
       loading.value = false
     }
   }
 
   // UPDATE
-  async function updateSite(id: number, updates: Partial<site>): Promise<boolean> {
+  async function updateSite(id: number, updates: Partial<Site>): Promise<boolean> {
     try {
       loading.value = true
       error.value = null
 
-      const response = await axios.put<site>(`${apiUrl}/${id}`, updates)
+      const response = await axios.put<Site>(`${apiUrl}/${id}`, updates)
 
       const index = sites.value.findIndex((site) => site.id === id)
       if (index !== -1) {
@@ -139,7 +139,7 @@ export const useSiteStore = defineStore('site', () => {
   // ========================================
   // UTILITY FUNCTIONS
   // ========================================
-  function getSiteById(id: number): site | undefined {
+  function getSiteById(id: number): Site | undefined {
     return sites.value.find((site) => site.id === id)
   }
 
@@ -164,7 +164,7 @@ export const useSiteStore = defineStore('site', () => {
   // BACKWARD COMPATIBILITY (Legacy methods)
   // ========================================
   const addsite = createSite
-  const updatesite = (site: Partial<site>) => (site.id ? updateSite(site.id, site) : false)
+  const updatesite = (site: Partial<Site>) => (site.id ? updateSite(site.id, site) : false)
   const getsites = fetchSites
   const getsitesDB = fetchSites
 

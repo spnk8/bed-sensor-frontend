@@ -190,6 +190,7 @@ import { useProfileStore } from 'src/stores/profileStore/profileStore'
 import { useHisNotiStore } from 'src/stores/HistoryNotification/historyNotificationStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 
 const userStore = useUserStore()
 const HisNotiStore = useHisNotiStore()
@@ -214,7 +215,7 @@ const HisNotis = ref<HistoryNotification[]>([])
 const patientStore = usePatientStore()
 const patientInfoDialog = ref(false)
 const patientInfoDetail = ref<HistoryNotification | null>(null)
-
+const authStore = useAuthStore()
 async function showPatientDetail(row: HistoryNotification) {
   await router.push(`/patientinfo-page/${row.Patient_Id}`)
 }
@@ -295,16 +296,19 @@ const rows = computed(() => {
 })
 
 onMounted(async () => {
-  await HisNotiStore.getHisNoti()
-  await patientStore.fetchAllPatients()
   await userStore.getUsers()
   await profileStore.fetchAllprofiles()
-  HisNotis.value = HisNotiStore.historyNotifications.filter((noti) => {
+  await patientStore.fetchAllPatients()
+  if (authStore.currentUser && authStore.currentUser.sites_id && authStore.currentUser.role_id != 3) {
+    await HisNotiStore.fetchHisNotiBySite(authStore.currentUser.sites_id)
+  } else {
+    await HisNotiStore.getHisNoti()
+  }
+    HisNotis.value = HisNotiStore.historyNotifications.filter((noti) => {
     if (noti.Patient_Id === null || noti.Patient_Id === undefined) return false
     return patientStore.patients.some((p) => p.patient_id === Number(noti.Patient_Id))
   })
-  console.log('Fetched HisNotis:', HisNotis.value)
-  console.log('Fetched patients:', patientStore.patients)
+    console.log('Fetched patients:', patientStore.patients)
 })
 
 // columns Table

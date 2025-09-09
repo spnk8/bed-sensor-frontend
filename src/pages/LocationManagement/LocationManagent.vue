@@ -88,7 +88,7 @@
 
           <!-- รูป -->
           <img
-            :src="site.image"
+            :src="getSiteImage(site)"
             alt="site"
             style="width: 100%; height: 300px; object-fit: cover; cursor: pointer"
             @click="showMap(idx)"
@@ -144,6 +144,8 @@ import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useUserStore } from 'stores/userStore/userStore'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { usePatientStore } from 'stores/patientStore/patientStore'
+import { type Site } from 'src/models'
+import { getLocationImageUrl } from 'src/utils/imageUtils'
 
 const router = useRouter()
 const search = ref('')
@@ -176,8 +178,6 @@ const sites = computed(() => {
       userCount,
       buildingCount,
       patientCount,
-      image:
-        'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
     }
   })
 })
@@ -210,6 +210,12 @@ const handleDeleteSite = async (id: number) => {
   if (confirmed) {
     await siteStore.deleteSite(id)
   }
+}
+
+function getSiteImage(site: Site) {
+  return site.name_img
+    ? getLocationImageUrl(site.name_img) // <-- แปลง path ถ้า backend ส่งมาเป็น path
+    : 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80'
 }
 </script>
 

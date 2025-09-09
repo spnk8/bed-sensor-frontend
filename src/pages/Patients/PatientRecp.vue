@@ -68,14 +68,11 @@
         rows-per-page-label="จำนวนต่อหน้า:"
       >
         <template v-slot:body-cell-status="props">
-          <q-td :props="props">
-            <q-toggle
-              v-model="props.row.status"
-              :true-value="1"
-              :false-value="0"
-              color="blue"
-              :label="props.row.status === 1 ? 'Active' : 'Inactive'"
-              @update:model-value="(val) => updateStatus(props.row, val)"
+          <q-td :props="props" class="text-center">
+            <q-icon
+              :name="props.row.status === 1 ? 'circle' : 'circle'"
+              :color="props.row.status === 1 ? 'green' : 'red'"
+              size="16px"
             />
           </q-td>
         </template>
@@ -84,87 +81,116 @@
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
             <q-btn
-              round
               dense
-              color="primary"
-              icon="build"
-              @click="editData(props.row.patient_id)"
-              class="q-mr-xs"
+              text-color="white"
+              icon="search"
+              label="ข้อมูลผู้ป่วย"
+              class="q-mr-xs q-mb-xs"
+              size="sm"
+              @click="showPatientDetail(props.row)"
+              style="min-width: 120px; border-radius: 4px; background-color: #222d32"
             />
             <q-btn
-              round
               dense
-              color="negative"
-              icon="delete"
-              @click="confirmDelete(props.row.patient_id)"
-            />
+              text-color="white"
+              icon="folder_open"
+              label="ประวัติการรักษา"
+              class="q-mr-xs q-mb-xs"
+              size="sm"
+              @click="showPatientHistory(props.row)"
+              style="min-width: 140px; border-radius: 4px; background-color: #222d32"
+              ><!-- ประวัติรักษา -->
+              <q-menu anchor="bottom right" self="top right">
+                <q-list style="min-width: 450px">
+                  <q-item-label
+                    header
+                    class="text-bold text-white q-pa-sm row justify-between items-center"
+                    style="background-color: #222d32"
+                  >
+                    <span>ประวัติการรักษา</span>
+
+                    <q-btn flat dense round icon="close" color="white" v-close-popup />
+                  </q-item-label>
+
+                  <q-separator />
+                  <q-list style="padding-bottom: 100px">
+                    <!-- ส่วนข้อมูลหลัก -->
+                    <q-item-section>
+                      <div class="row justify-between">
+                        <q-td :props="props">
+                          <q-expansion-item
+                            v-for="(historyMed, idx) in historyMed.filter(
+                              (item) => item.patient_id === props.row.patient_id,
+                            )"
+                            :key="idx"
+                            expand-separator
+                            icon="event"
+                            :label="
+                              historyMed.in_date
+                                ? new Date(historyMed.in_date).toLocaleString('th-TH')
+                                : '-'
+                            "
+                            header-class="bg-grey-2 text-dark"
+                            style="width: 450px"
+                          >
+                            <q-card>
+                              <q-card-section>
+                                <div><b>รหัสการรักษา:</b> {{ historyMed.id }}</div>
+                                <div>
+                                  <b>ชื่อผู้ป่วย:</b> {{ getPatient(historyMed.patient_id) }}
+                                </div>
+                                <div>
+                                  <b>วันที่เข้ารักษา:</b>
+                                  {{
+                                    historyMed.in_date
+                                      ? new Date(historyMed.in_date).toLocaleString('th-TH')
+                                      : '-'
+                                  }}
+                                </div>
+                                <div>
+                                  <b>วันที่ออก:</b>
+                                  {{
+                                    historyMed.out_date
+                                      ? new Date(historyMed.out_date).toLocaleString('th-TH')
+                                      : '-'
+                                  }}
+                                </div>
+                                <div><b>หมายเหตุ:</b> {{ historyMed.remark || '-' }}</div>
+                                <div>
+                                  <b>ยืนยันการรักษาโดย:</b> {{ getUser(historyMed.update_user_id) }}
+                                </div>
+                              </q-card-section>
+                            </q-card>
+                          </q-expansion-item>
+                        </q-td>
+                      </div>
+                    </q-item-section>
+
+                    <div style="height: 350px"></div>
+                  </q-list>
+                </q-list> </q-menu
+            ></q-btn>
+            <q-btn dense round flat icon="menu" style="font-size: 24px; color: #222d32">
+              <q-menu>
+                <q-list style="min-width: 150px">
+                  <q-item clickable @click="editData(props.row.patient_id)" v-close-popup>
+                    <q-item-section>แก้ไขข้อมูล</q-item-section>
+                  </q-item>
+
+                  <q-item
+                    v-if="authStore.currentUser?.role_id !== 1"
+                    clickable
+                    v-close-popup
+                    @click="confirmDelete(props.row.patient_id)"
+                  >
+                    <q-item-section>ลบข้อมูล</q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+            </q-btn>
           </q-td>
         </template>
       </q-table>
-
-      <!-- Template Create -->
-      <q-dialog v-model="templateDialog">
-        <q-card style="width: 600px; height: 280px" class="card_template">
-          <q-card-section>
-            <div class="text-h4" style="text-align: center">ตั้งชื่อ Template</div>
-          </q-card-section>
-
-          <q-card-section>
-            <div class="col q-col-gutter-md">
-              <div class="col-12">
-                <q-input
-                  outlined
-                  dense
-                  v-model="name"
-                  placeholder="Template Name"
-                  class="q-mx-md"
-                  style="width: 500px"
-                >
-                </q-input>
-              </div>
-              <div class="col-12" style="margin-left: 17px">
-                <q-btn-dropdown style="width: 500px" class="q-pa-xs">
-                  <template v-slot:label>
-                    <div class="row justify-between items-center full-width">
-                      <span class="text-left" style="margin-left: 7px">DROPDOWN BUTTON</span>
-                    </div>
-                  </template>
-                  <q-list>
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Photos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Videos</q-item-label>
-                      </q-item-section>
-                    </q-item>
-
-                    <q-item clickable v-close-popup>
-                      <q-item-section>
-                        <q-item-label>Articles</q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-btn-dropdown>
-              </div>
-            </div>
-          </q-card-section>
-
-          <q-card-actions align="center" style="margin: 12px">
-            <q-btn
-              class="button"
-              label="ยืนยัน"
-              color="black"
-              v-close-popup
-              style="margin-right: 26px"
-            />
-            <q-btn flat class="button" label="ยกเลิก" color="secondry" v-close-popup />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
     </div>
   </q-page>
 </template>
@@ -173,20 +199,26 @@
 import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import { useRouter } from 'vue-router'
-import { name } from '@vue/eslint-config-prettier/skip-formatting'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
-import type { Patient } from 'src/models'
+import type { PatientHistory, Patient, User } from 'src/models'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useAuthStore } from 'src/stores/authStore/authStore'
- // Import your patient store
+import { useHistoryPatientStore } from 'src/stores/patientStore/patientHistoryStore'
+import { useUserStore } from 'src/stores/userStore/userStore'
+// Import your patient store
 const patientStore = usePatientStore()
-const templateDialog = ref(false)
-const router = useRouter()
 const dialogStore = useDialogStore()
-const goToPatientForm = () => router.push('/patientform-page') // Update redirect
-const patients = ref<Patient[]>([])
-const editData = (patient_id: number) => router.push(`/patientform-page/${patient_id}`) // Update edit
 const authStore = useAuthStore()
+const userStore = useUserStore()
+const historyPatientStore = useHistoryPatientStore()
+const router = useRouter()
+
+const goToPatientForm = () => router.push('/patientform-page') // Update redirect
+const editData = (patient_id: number) => router.push(`/patientform-page/${patient_id}`) // Update edit
+const search = ref('') // ค้นหา Patient
+const historyMed = ref<PatientHistory[]>([])
+const patients = ref<Patient[]>([])
+const users = ref<User[]>([])
 
 const confirmDelete = async (patient_id: number) => {
   const isConfirmed = await dialogStore.openDialog(
@@ -197,11 +229,9 @@ const confirmDelete = async (patient_id: number) => {
   if (isConfirmed) {
     await patientStore.deletePatient(patient_id)
     await patientStore.fetchAllPatients()
-    patients.value =  patientStore.patients
+    patients.value = patientStore.patients
   }
 }
-// ค้นหาด้วย Sensor ID
-const search = ref('')
 
 const rows = computed(() => {
   if (!search.value) return patients.value
@@ -209,51 +239,28 @@ const rows = computed(() => {
   return patients.value.filter((row) => {
     return (
       String(row.patient_id).includes(keyword) ||
-      (row.name && row.name.toLowerCase().includes(keyword)) 
+      (row.name && row.name.toLowerCase().includes(keyword))
     )
   })
 })
 
-const updateStatus = async (row: Patient, newStatus: 0 | 1 | undefined) => {
-  // Ensure newStatus is a valid status value
-  if (newStatus !== 0 && newStatus !== 1) {
-    console.warn('Invalid status value:', newStatus)
-    return
-  }
-  
-  // TypeScript now knows newStatus is 0 | 1
-  await patientStore.updatePatient(row.patient_id, { ...row, status: newStatus })
-  if (authStore.currentUser?.role_id === 3) {
-    await patientStore.fetchAllPatients()
-    patients.value = patientStore.patients
-  } else {
-    // You may want to get the user's floor_id from authStore or another source
-    const floor_id = authStore.currentUser?.floor_id
-    if (floor_id) {
-      await patientStore.fetchAllPatientsByFloor(floor_id)
-      patients.value = patientStore.patients
-    } else {
-      patients.value = []
-    }
-  }
-  patients.value =  patientStore.patients
-}
-
-// ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
 function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
   return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
 }
 
 onMounted(async () => {
   // If role_id is 3, fetch all patients. Otherwise, fetch by floor.
+  users.value = await userStore.fetchAllUsers()
+  await historyPatientStore.getAllPatientHistorys()
+  historyMed.value = historyPatientStore.PatientHistorys
   if (authStore.currentUser?.role_id === 3) {
     await patientStore.fetchAllPatients()
     patients.value = patientStore.patients
-  } else {
-    // You may want to get the user's floor_id from authStore or another source
-    const floor_id = authStore.currentUser?.floor_id
-    if (floor_id) {
-      await patientStore.fetchAllPatientsByFloor(floor_id)
+  }
+  if (authStore.currentUser?.role_id === 4) {
+    const site = authStore.currentUser?.sites_id
+    if (site) {
+      await patientStore.fetchAllPatientsBySite(site)
       patients.value = patientStore.patients
     } else {
       patients.value = []
@@ -272,10 +279,36 @@ const columns: QTableProps['columns'] = [
   },
   {
     name: 'name',
-    label: 'ชื่อ',
+    label: 'ชื่อ-นามสกุล',
     field: 'name',
     align: 'left',
     sortable: true,
+  },
+  {
+    name: 'age',
+    label: 'อายุ',
+    field: 'birthDate',
+    align: 'left',
+    sortable: true,
+    format: (val: string) => {
+      if (!val) return '-'
+      const birth = new Date(val)
+      const diff = Date.now() - birth.getTime()
+      const age = new Date(diff).getUTCFullYear() - 1970
+      return age
+    },
+  },
+  {
+    name: 'sex',
+    label: 'เพศ',
+    field: 'sex',
+    align: 'left',
+    sortable: true,
+    format: (val: string) => {
+      if (val === 'M') return 'ชาย'
+      if (val === 'F') return 'หญิง'
+      return '-'
+    },
   },
   {
     name: 'room_id',
@@ -285,29 +318,47 @@ const columns: QTableProps['columns'] = [
     sortable: true,
   },
   {
-    name: 'status',
-    label: 'สถานะ',
-    field: 'status',
-    align: 'center',
+    name: 'tel',
+    label: 'เบอร์ติดต่อญาติ',
+    field: 'telFam',
+    align: 'left',
     sortable: true,
+    format: (val: string) => val || '-',
   },
   {
     name: 'manage',
     label: 'จัดการ',
     field: 'manage',
-    align: 'center',
+    align: 'left',
     sortable: false,
   },
 ]
+
+function getPatient(patientId: number): string {
+  const p = patients.value.find((x) => x.patient_id === patientId)
+  return p ? p.name : '-'
+}
+
+function getUser(userId: number): string {
+  const p = users.value.find((x) => x.id === userId)
+  return p ? p.name + ' ' + p.last_name : '-'
+}
 
 // Use QTableProps and filter columns for status
 const filteredColumns = computed<QTableProps['columns']>(() => {
   if (showStatusColumn.value) {
     return columns
   }
-  return columns.filter(col => col.name !== 'status')
+  return columns.filter((col) => col.name !== 'status')
 })
 
+async function showPatientDetail(row: Patient) {
+  await router.push(`/patientinfo-page/${row.patient_id}`)
+}
+
+function showPatientHistory(row: Patient) {
+  return row
+}
 </script>
 
 <style scoped>

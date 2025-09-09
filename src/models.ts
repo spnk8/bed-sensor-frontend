@@ -11,8 +11,9 @@ export interface User {
   roles_code: string
   floor_id: number | null
   profile_id: number
+  department_id: number | null
 }
-export interface site {
+export interface Site {
   id: number
   sites_name: string
   lat: number
@@ -20,7 +21,7 @@ export interface site {
   address: string
   sites_type_id: number | null
   prov_id: number | null
-  site_global: string
+  name_img: string | null
 }
 export interface SiteType {
   id: number
@@ -93,6 +94,7 @@ export interface Patient {
   create_user_id: number | null
   update_user_id: number | null
   sensor_id: number | null
+  department_id: number | null
 }
 
 export interface PatientStatus {
@@ -158,11 +160,6 @@ export interface Role {
   roles_code: string
 }
 
-export interface Department {
-  id: number
-  name: string
-}
-
 export interface Notification {
   id: number
   userId: number
@@ -192,4 +189,94 @@ export interface SensorStatus {
   status: string
   timestamp: Date
   data: Record<string, unknown>
+}
+
+export interface PatientHistory {
+  id: number
+  patient_id: number
+  sensors_id: number
+  in_date: Date
+  out_date: Date
+  remark: string
+  status: string
+  create_user_id: number
+  update_user_id: number
+}
+
+//ใช้ตัวนี้เป็นตัวหลักแทน Department table จริงใน DB
+export interface Department {
+  id: number
+  department_name: string
+  created_at?: string
+  updated_at?: string
+}
+
+//ใช้เวลา join กับ Building/Floor
+export interface DepartmentBuilding {
+  id: number
+  department_id: number
+  building_id: number
+  floor_id: number
+  created_at?: string
+  updated_at?: string
+  department?: Department
+  building?: Building
+  floor?: Floor
+}
+
+//DTO เวลากลับจาก API (response)
+export interface DepartmentBuildingDTO {
+  id: number
+  building: { id: number; build_name: string }
+  floor: { id: number; floor_name: string }
+}
+
+export interface DepartmentDTO {
+  id: number
+  name: string
+  departmentBuildings: DepartmentBuildingDTO[]
+}
+
+//DTO เวลา request (payload ส่งไป create/update)
+export interface DepartmentFormPayload {
+  department_name: string
+  building_ids?: number[]
+  floor_ids?: number[]
+  mappings?: { building_id: number; floor_id: number }[]
+}
+
+export interface DepartmentMappingResponse {
+  id: number
+  department_id: number
+  department: { id: number; name: string }
+  building?: { id?: number; build_name?: string }
+  floor?: { id?: number; floor_name?: string }
+}
+
+export interface Bed {
+  bed_id: number
+  department_building_id: number
+  patient_id?: number | null
+  sensor_id?: number | null
+  created_at?: string
+  updated_at?: string
+
+  // relation join
+  departmentBuilding?: {
+    id: number
+    department?: { id: number; department_name: string }
+    building?: { id: number; build_name: string }
+    floor?: { id: number; floor_name: string }
+  }
+}
+
+export interface BedRow {
+  bed_id: number
+  departmentBuilding?: {
+    department?: { department_name: string }
+    building?: { build_name: string }
+    floor?: { floor_name: string }
+  }
+  sensor?: Sensor
+  patient?: Patient
 }

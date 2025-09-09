@@ -2,6 +2,8 @@
 export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000',
   WEBSOCKET_URL: import.meta.env.VITE_WEBSOCKET_URL || 'http://localhost:3000',
+  GOOGLE_MAPS_API_KEY:
+    import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'AIzaSyCAVihvIeeeT6X55G1q3kNPk4VRvX5iZLU', //Key api จริง AIzaSyCAVihvIeeeT6X55G1q3kNPk4VRvX5iZLU -> ใช้จ่ายอย่างประหยัด
 }
 
 // API Endpoints
@@ -29,12 +31,14 @@ export const API_ENDPOINTS = {
   SITES: '/sites',
   BUILDINGS: '/building',
   FLOORS: '/floors',
+  SITES_UPLOAD: '/sites/upload',
 
   // Patients & Profiles
   PATIENTS: '/patient',
   PATIENT_UPLOAD: '/patient/upload',
   PROFILES: '/profile',
   PROFILE_UPLOAD: '/profile/upload',
+  PATIENT_HISTORYS: '/patient-history',
 
   // Roles & Permissions
   ROLES: '/roles',
@@ -47,6 +51,13 @@ export const API_ENDPOINTS = {
   LOCATION: '/location',
 
   SITE_TYPES: '/sites-type',
+
+  // Department & Buildings
+  DEPARTMENTS: '/departments',
+  DEPARTMENT_BUILDINGS: '/department-buildings',
+
+  // Beds
+  BEDS: 'beds',
 }
 
 // Helper function to build full URL
