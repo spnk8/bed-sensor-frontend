@@ -451,6 +451,7 @@ const submitForm = async () => {
         newPatient.create_user_id = authStore.currentUser?.id || 1
         newPatient.update_user_id = authStore.currentUser?.id || 1
       }
+      newPatient.status = 1 // สถานะ 1 = กำลังรักษา
       const createdPatient = await patientStore.createPatient(newPatient)
       if (createdPatient && createdPatient.patient_id) {
         patientId = createdPatient.patient_id

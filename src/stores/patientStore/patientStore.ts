@@ -4,6 +4,7 @@ import { ref, computed } from 'vue'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
 import { type Patient } from 'src/models'
 import { useAuthStore } from '../authStore/authStore'
+import { useHistoryPatientStore } from './patientHistoryStore'
 
 export const usePatientStore = defineStore('patient', () => {
   // ========================================
@@ -19,6 +20,7 @@ export const usePatientStore = defineStore('patient', () => {
   // DEPENDENCIES
   // ========================================
   const authStore = useAuthStore()
+  const patientHistoryStore = useHistoryPatientStore()
 
   // ========================================
   // API CONFIGURATION
@@ -166,7 +168,23 @@ export const usePatientStore = defineStore('patient', () => {
       console.log('Updating patient:', id, updates)
       const response = await axios.put<Patient>(`${apiUrl}/${id}`, updates)
 
-      return response.data ? true : false
+      if (updates.status === 0) {
+        await patientHistoryStore.getActiveCase()
+        console.log(patientHistoryStore.activeCase)
+        // หา history ล่าสุดของ patient ที่ยังไม่ปิด (status = "0")
+        const activeHistory = patientHistoryStore.activeCase
+          .filter((history) => history.patient_id === id && history.status === '0')
+          .sort((a, b) => new Date(b.in_date).getTime() - new Date(a.in_date).getTime())[0]
+        console.log('Closed patient history:', activeHistory)
+        if (activeHistory) {
+          await patientHistoryStore.updatePatientHistory(activeHistory.id, {
+            status: '1', // ปิดการรักษา
+            update_user_id: updates.update_user_id!,
+            out_date: new Date(),
+          })
+        }
+      }
+      return !!response.data
     } catch {
       error.value = 'Failed to update patient'
       return false
@@ -362,6 +380,13 @@ export const usePatientStore = defineStore('patient', () => {
     error.value = null
   }
 
+  function dischargePatient(patientId: number): void {
+    const patient = getPatientById(patientId)
+    if (patient) {
+      patient.status = 0 // Set status to discharged
+    }
+  }
+
   // ========================================
   // BACKWARD COMPATIBILITY (Legacy methods)
   // ========================================
@@ -391,6 +416,7 @@ export const usePatientStore = defineStore('patient', () => {
     updatePatient,
     deletePatient,
     analyzePatient,
+    dischargePatient,
 
     // Utils
     getPatientById,

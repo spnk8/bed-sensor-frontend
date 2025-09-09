@@ -136,10 +136,11 @@
                             <q-card>
                               <q-card-section>
                                 <div><b>รหัสการรักษา:</b> {{ historyMed.id }}</div>
-                                <div><b>รหัสผู้ป่วย:</b> {{ historyMed.patient_id }}</div>
-                                <div><b>รหัสเซนเซอร์:</b> {{ historyMed.sensors_id }}</div>
                                 <div>
-                                  <b>วันที่เข้า:</b>
+                                  <b>ชื่อผู้ป่วย:</b> {{ getPatient(historyMed.patient_id) }}
+                                </div>
+                                <div>
+                                  <b>วันที่เข้ารักษา:</b>
                                   {{
                                     historyMed.in_date
                                       ? new Date(historyMed.in_date).toLocaleString('th-TH')
@@ -155,9 +156,9 @@
                                   }}
                                 </div>
                                 <div><b>หมายเหตุ:</b> {{ historyMed.remark || '-' }}</div>
-                                <div><b>สถานะ:</b> {{ historyMed.status }}</div>
-                                <div><b>ผู้สร้าง:</b> {{ historyMed.create_user_id }}</div>
-                                <div><b>แก้ไขล่าสุดโดย:</b> {{ historyMed.update_user_id }}</div>
+                                <div>
+                                  <b>ยืนยันการรักษาโดย:</b> {{ getUser(historyMed.update_user_id) }}
+                                </div>
                               </q-card-section>
                             </q-card>
                           </q-expansion-item>
@@ -199,14 +200,16 @@ import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
 import { useRouter } from 'vue-router'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
-import type { PatientHistory, Patient } from 'src/models'
+import type { PatientHistory, Patient, User } from 'src/models'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useHistoryPatientStore } from 'src/stores/patientStore/patientHistoryStore'
+import { useUserStore } from 'src/stores/userStore/userStore'
 // Import your patient store
 const patientStore = usePatientStore()
 const dialogStore = useDialogStore()
 const authStore = useAuthStore()
+const userStore = useUserStore()
 const historyPatientStore = useHistoryPatientStore()
 const router = useRouter()
 
@@ -215,6 +218,7 @@ const editData = (patient_id: number) => router.push(`/patientform-page/${patien
 const search = ref('') // ค้นหา Patient
 const historyMed = ref<PatientHistory[]>([])
 const patients = ref<Patient[]>([])
+const users = ref<User[]>([])
 
 const confirmDelete = async (patient_id: number) => {
   const isConfirmed = await dialogStore.openDialog(
@@ -246,6 +250,7 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 
 onMounted(async () => {
   // If role_id is 3, fetch all patients. Otherwise, fetch by floor.
+  users.value = await userStore.fetchAllUsers()
   await historyPatientStore.getAllPatientHistorys()
   historyMed.value = historyPatientStore.PatientHistorys
   if (authStore.currentUser?.role_id === 3) {
@@ -328,6 +333,16 @@ const columns: QTableProps['columns'] = [
     sortable: false,
   },
 ]
+
+function getPatient(patientId: number): string {
+  const p = patients.value.find((x) => x.patient_id === patientId)
+  return p ? p.name : '-'
+}
+
+function getUser(userId: number): string {
+  const p = users.value.find((x) => x.id === userId)
+  return p ? p.name + ' ' + p.last_name : '-'
+}
 
 // Use QTableProps and filter columns for status
 const filteredColumns = computed<QTableProps['columns']>(() => {

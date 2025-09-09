@@ -9,6 +9,7 @@ export const useHistoryPatientStore = defineStore('historyPatient', () => {
   const apiUrlPatientHistory = buildApiUrl(API_ENDPOINTS.PATIENT_HISTORYS)
 
   const PatientHistorys = ref<PatientHistory[]>([])
+  const activeCase = ref<PatientHistory[]>([])
 
   async function addPatientHistory(newPatientHistory: Partial<PatientHistory>) {
     try {
@@ -22,7 +23,7 @@ export const useHistoryPatientStore = defineStore('historyPatient', () => {
 
   async function updatePatientHistory(id: number, updatePatientHistory: Partial<PatientHistory>) {
     try {
-      const response = await axios.patch<PatientHistory>(
+      const response = await axios.put<PatientHistory>(
         `${apiUrlPatientHistory}/${id}`,
         updatePatientHistory,
       )
@@ -42,6 +43,15 @@ export const useHistoryPatientStore = defineStore('historyPatient', () => {
     }
   }
 
+  async function getActiveCase() {
+    try {
+      const response = await axios.get<PatientHistory[]>(`${apiUrlPatientHistory}/active-case`)
+      activeCase.value = response.data
+    } catch (err) {
+      console.error('Failed to Get AllPatientHistorys', err)
+    }
+  }
+
   async function getAllPatientHistorys() {
     try {
       const response = await axios.get<PatientHistory[]>(apiUrlPatientHistory)
@@ -53,9 +63,11 @@ export const useHistoryPatientStore = defineStore('historyPatient', () => {
 
   return {
     PatientHistorys,
+    activeCase,
     updatePatientHistory,
     getPatientHistorysById,
     getAllPatientHistorys,
+    getActiveCase,
     addPatientHistory,
   }
 })
