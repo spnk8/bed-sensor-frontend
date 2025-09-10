@@ -233,7 +233,7 @@ export interface DepartmentBuildingDTO {
 
 export interface DepartmentDTO {
   id: number
-  name: string
+  department_name: string
   departmentBuildings: DepartmentBuildingDTO[]
 }
 

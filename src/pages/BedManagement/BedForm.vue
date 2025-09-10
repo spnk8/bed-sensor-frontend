@@ -24,6 +24,8 @@
                 :options="departments"
                 option-label="name"
                 option-value="id"
+                emit-value
+                map-options
                 filled
                 dense
                 :disable="editingId !== null"
@@ -45,7 +47,9 @@
                 option-value="id"
                 filled
                 dense
-                :disable="editingId !== null"
+                emit-value
+                map-options
+                :disable="editingId !== null || !form.departmentId"
                 :rules="[(val) => !!val || 'กรุณาเลือกตึก']"
               />
             </div>
@@ -62,6 +66,9 @@
                 :options="filteredFloors"
                 option-label="name"
                 option-value="id"
+                emit-value
+                map-options
+                :disable="!form.buildingId"
                 filled
                 dense
                 :rules="[(val) => !!val || 'กรุณาเลือกชั้น']"
@@ -87,11 +94,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
-// import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
-// import { useFloorStore } from 'src/stores/locationStore/floorStore'
 import { useBedStore } from 'src/stores/bedStore/bedStore'
 
 const router = useRouter()
@@ -99,8 +104,6 @@ const route = useRoute()
 
 // Stores
 const departmentStore = useDepartmentStore()
-// const buildingStore = useBuildingStore()
-// const floorStore = useFloorStore()
 const bedStore = useBedStore()
 
 const editingId = ref<number | null>(null)
@@ -125,68 +128,95 @@ const floors = ref<{ id: number; name: string; buildingId: number }[]>([])
 const departmentBuildings = ref<
   Array<{
     id: number
-    department?: { id: number; department_name: string }
-    building?: { id: number; build_name: string }
-    floor?: { id: number; floor_name: string }
+    department: { id: number; department_name: string }
+    building: { id: number; build_name: string }
+    floor: { id: number; floor_name: string }
   }>
 >([])
 
 onMounted(async () => {
-  await departmentStore.fetchDepartments()
+  try {
+    // 1) load from backend
+    await departmentStore.fetchDepartments()
+    console.log('fetchDepartments done, count=', departmentStore.departments.length)
 
-  // Departments
-  departments.value = departmentStore.departments.map((d) => ({
-    id: d.id,
-    name: d.name,
-  }))
-
-  // สร้าง departmentBuildings array เดียวจากทุก department
-  departmentBuildings.value = departmentStore.departments.flatMap((d) =>
-    d.departmentBuildings.map((db) => ({
-      id: db.id, // ใช้ id ของ department_building
-      department: { id: d.id, department_name: d.name },
-      building: db.building,
-      floor: db.floor,
-    })),
-  )
-
-  // Buildings และ Floors สำหรับ dropdown
-  buildings.value = departmentBuildings.value
-    .map((db) => ({
-      id: db.building?.id || 0,
-      name: db.building?.build_name || '',
-      departmentId: db.department?.id || 0,
+    // 2) build departments array for select
+    departments.value = departmentStore.departments.map((d) => ({
+      id: d.id,
+      name: d.department_name, //
     }))
-    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i) // remove duplicate
+    console.log('departments mapped:', departments.value)
 
-  floors.value = departmentBuildings.value
-    .map((db) => ({
-      id: db.floor?.id || 0,
-      name: db.floor?.floor_name || '',
-      buildingId: db.building?.id || 0,
-    }))
-    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
+    // 3) build departmentBuildings safely
+    departmentBuildings.value = departmentStore.departments.flatMap((d) =>
+      (d.departmentBuildings || [])
+        .filter((db) => db.building && db.floor)
+        .map((db) => ({
+          id: db.id,
+          department: { id: d.id, department_name: d.department_name },
+          building: db.building,
+          floor: db.floor,
+        })),
+    )
+    console.log('departmentBuildings:', departmentBuildings.value)
 
-  // Edit mode
-  if (route.params.id) {
-    const bedId = Number(route.params.id)
-    const bed = await bedStore.fetchBedById(bedId)
-    if (bed) {
-      editingId.value = bedId
-      form.value.departmentId = bed.departmentBuilding?.department?.id || null
-      form.value.buildingId = bed.departmentBuilding?.building?.id || null
-      form.value.floorId = bed.departmentBuilding?.floor?.id || null
+    // 4) build unique buildings & floors
+    buildings.value = departmentBuildings.value
+      .map((db) => ({
+        id: db.building.id,
+        name: db.building.build_name,
+        departmentId: db.department.id,
+      }))
+      .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
+
+    floors.value = departmentBuildings.value
+      .map((db) => ({
+        id: db.floor.id,
+        name: db.floor.floor_name,
+        buildingId: db.building.id,
+      }))
+      .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
+
+    // edit mode: load bed
+    if (route.params.id) {
+      const bedId = Number(route.params.id)
+      const bed = await bedStore.fetchBedById(bedId)
+      if (bed) {
+        editingId.value = bedId
+        form.value.departmentId = bed.departmentBuilding?.department?.id ?? null
+        form.value.buildingId = bed.departmentBuilding?.building?.id ?? null
+        form.value.floorId = bed.departmentBuilding?.floor?.id ?? null
+      }
     }
+  } catch (err) {
+    console.error('onMounted error:', err)
   }
 })
 
-// Cascade dropdown
-const filteredBuildings = computed(() =>
-  buildings.value.filter((b) => b.departmentId === form.value.departmentId),
-)
+const filteredBuildings = computed(() => {
+  if (!form.value.departmentId) return []
+  return departmentBuildings.value
+    .filter((db) => db.department.id === form.value.departmentId)
+    .map((db) => ({ id: db.building.id, name: db.building.build_name }))
+    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
+})
 
-const filteredFloors = computed(() =>
-  floors.value.filter((f) => f.buildingId === form.value.buildingId),
+const filteredFloors = computed(() => {
+  if (!form.value.buildingId) return []
+  return departmentBuildings.value
+    .filter((db) => db.building.id === form.value.buildingId)
+    .map((db) => ({ id: db.floor.id, name: db.floor.floor_name }))
+    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
+})
+
+watch(
+  () => form.value.departmentId,
+  (val) =>
+    console.log('selected departmentId=', val, 'filteredBuildings=', filteredBuildings.value),
+)
+watch(
+  () => form.value.buildingId,
+  (val) => console.log('selected buildingId=', val, 'filteredFloors=', filteredFloors.value),
 )
 
 // Form submit
@@ -200,9 +230,9 @@ const submitForm = async () => {
     // หา department_building_id ที่ตรงกับ Department + Building + Floor
     const selectedDepartmentBuilding = departmentBuildings.value.find(
       (db) =>
-        db.department?.id === form.value.departmentId &&
-        db.building?.id === form.value.buildingId &&
-        db.floor?.id === form.value.floorId,
+        db.department.id === form.value.departmentId &&
+        db.building.id === form.value.buildingId &&
+        db.floor.id === form.value.floorId,
     )
 
     if (!selectedDepartmentBuilding) {
@@ -221,6 +251,7 @@ const submitForm = async () => {
       await bedStore.createBed(payload)
     }
 
+    // ✅ ใช้ await หรือ void เพื่อไม่ให้ eslint ฟ้อง
     await router.push('/bed-management')
   } catch (error) {
     console.error('Error submitting bed form:', error)

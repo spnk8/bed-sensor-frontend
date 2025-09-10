@@ -111,7 +111,7 @@ const rows = computed<DepartmentDTO[]>(() => {
   const list = departments.value || []
   if (!search.value) return list
   const q = search.value.toLowerCase()
-  return list.filter((d) => (d.name || '').toLowerCase().includes(q))
+  return list.filter((d) => (d.department_name || '').toLowerCase().includes(q))
 })
 
 const confirmDelete = async (id: number) => {
@@ -136,7 +136,7 @@ const columns = [
   {
     name: 'name',
     label: 'ชื่อแผนก',
-    field: (row: DepartmentDTO) => row.name,
+    field: (row: DepartmentDTO) => row.department_name,
     align: 'center' as const,
     sortable: true,
   },

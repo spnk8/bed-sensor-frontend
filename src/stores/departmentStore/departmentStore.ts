@@ -16,7 +16,7 @@ export const useDepartmentStore = defineStore('department', () => {
   function normalizeDepartment(item: DepartmentMappingResponse): DepartmentDTO {
     return {
       id: item.department?.id ?? item.department_id ?? 0,
-      name: item.department?.name ?? '',
+      department_name: item.department?.name ?? '', // ✅ ให้ตรง backend
       departmentBuildings: [
         {
           id: item.id,
@@ -46,7 +46,7 @@ export const useDepartmentStore = defineStore('department', () => {
         if (!deptMap.has(deptId)) {
           deptMap.set(deptId, {
             id: deptId,
-            name: item.department?.name ?? '',
+            department_name: item.department?.name ?? '',
             departmentBuildings: [],
           })
         }

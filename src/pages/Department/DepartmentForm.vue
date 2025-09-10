@@ -180,7 +180,7 @@ onMounted(async () => {
     const dept = await departmentStore.fetchDepartmentById(id)
     if (dept) {
       editingId.value = dept.id
-      form.department_name = dept.name
+      form.department_name = dept.department_name
 
       // clear ก่อน
       selectedBuildings.value = []
