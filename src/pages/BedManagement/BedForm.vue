@@ -2,7 +2,14 @@
   <q-page class="q-pa-md bg-page">
     <!-- Header -->
     <div class="row items-center q-mb-md">
-      <q-icon name="bed" class="text-h5 q-mr-sm" />
+      <q-icon
+        v-for="size in ['md']"
+        :key="size"
+        :size="size"
+        name="info"
+        class="text-h5 q-mr-sm"
+        style="display: inline-block; vertical-align: middle"
+      />
       <q-toolbar-title class="form-title">
         {{ editingId ? 'แก้ไขเตียง' : 'เพิ่มเตียง' }}
       </q-toolbar-title>
@@ -16,7 +23,7 @@
           <!-- Department -->
           <div class="row q-mb-md">
             <div class="col-3 flex items-center">
-              <label class="text-lg">แผนก</label>
+              <label style="font-size: large">แผนก</label>
             </div>
             <div class="col-9">
               <q-select
@@ -37,7 +44,7 @@
           <!-- Building -->
           <div class="row q-mb-md">
             <div class="col-3 flex items-center">
-              <label class="text-lg">ตึก</label>
+              <label style="font-size: large">ตึก</label>
             </div>
             <div class="col-9">
               <q-select
@@ -58,7 +65,7 @@
           <!-- Floor -->
           <div class="row q-mb-md">
             <div class="col-3 flex items-center">
-              <label class="text-lg">ชั้น</label>
+              <label style="font-size: large">ชั้น</label>
             </div>
             <div class="col-9">
               <q-select
@@ -266,8 +273,8 @@ const cancelForm = () => {
 
 <style scoped>
 .form-title {
-  font-size: 1.8rem;
-  font-weight: 600;
+  font-size: 2rem;
+  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 .black-border {
   border: 1px solid black;
