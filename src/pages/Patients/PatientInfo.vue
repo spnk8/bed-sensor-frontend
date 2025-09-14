@@ -1,11 +1,29 @@
 <template>
   <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif">
     <!-- Title -->
-    <div class="row items-center q-mb-md">
+    <div class="row items-center">
       <q-icon name="info" size="md" class="text-h5 q-mr-sm" />
       <q-toolbar-title class="form-title">ข้อมูลผู้ป่วย</q-toolbar-title>
-    </div>
 
+      <q-btn
+        class="q-px-md q-mr-md"
+        flat
+        style="border: 1px solid #ccc"
+        @click="dischargePatient(patientInfo?.patient_id!)"
+      >
+        <div class="row items-center no-wrap">
+          <span class="q-mr-sm">รักษาเสร็จสิ้น</span>
+          <q-btn
+            square
+            icon="add"
+            color="black"
+            text-color="white"
+            class="bold"
+            style="width: 2px; height: 2px; font-size: 10px; border-radius: 3px"
+          />
+        </div>
+      </q-btn>
+    </div>
     <!-- Patient Info + Heart Rate -->
     <div class="row q-col-gutter-md q-pa-md">
       <!-- Info -->
@@ -17,6 +35,7 @@
           >
             <strong>ข้อมูลผู้ป่วย</strong>
             <q-btn dense round flat icon="more_vert" class="absolute-right">
+              <q-tooltip anchor="bottom end">เพิ่มเติม</q-tooltip>
               <q-menu>
                 <q-list style="min-width: 150px">
                   <q-item clickable v-close-popup @click="editData(patientInfo?.patient_id!)">
@@ -24,13 +43,6 @@
                   </q-item>
                   <q-item clickable v-close-popup @click="confirmDelete(patientInfo?.patient_id!)">
                     <q-item-section>ลบข้อมูล</q-item-section>
-                  </q-item>
-                  <q-item
-                    clickable
-                    v-close-popup
-                    @click="dischargePatient(patientInfo?.patient_id!)"
-                  >
-                    <q-item-section>รักษาเสร็จสิ้น</q-item-section>
                   </q-item>
                 </q-list>
               </q-menu>
@@ -384,5 +396,9 @@ const patientImageUrl = computed(() => {
   word-wrap: break-word;
   white-space: normal;
   overflow-wrap: break-word;
+}
+
+.bold {
+  font-weight: bold;
 }
 </style>

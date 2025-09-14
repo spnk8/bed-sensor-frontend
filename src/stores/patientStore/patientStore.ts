@@ -135,6 +135,22 @@ export const usePatientStore = defineStore('patient', () => {
     }
   }
 
+  // READ - Fetch All Active Patients
+  async function fetchAllActivePatients(): Promise<void> {
+    try {
+      loading.value = true
+      error.value = null
+
+      const response = await axios.get<Patient[]>(apiUrl + '/active/case')
+      patients.value = response.data
+    } catch (err) {
+      console.error('Failed to fetch patients:', err)
+      error.value = 'Failed to fetch patients'
+    } finally {
+      loading.value = false
+    }
+  }
+
   // READ - Fetch By ID
   async function fetchPatientById(patientId: number): Promise<Patient | null> {
     try {
@@ -437,6 +453,7 @@ export const usePatientStore = defineStore('patient', () => {
     fetchAllPatientsByFloor,
     fetchAllPatientsByBuilding_Department,
     fetchAllPatientsBySite,
+    fetchAllActivePatients,
   }
 })
 
