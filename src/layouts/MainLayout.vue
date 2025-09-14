@@ -356,7 +356,8 @@ const linksList: EssentialLinkProps[] = [
     role: [2, 3],
     group: 'manage',
   },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 4, 3] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 3, 4] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [2, 3, 4] }, // เพิ่มสำหรับ Admin และ Super Admin
 ]
 
 const filteredLinks = computed(() => {
