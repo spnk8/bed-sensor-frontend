@@ -233,7 +233,7 @@ export interface DepartmentBuildingDTO {
 
 export interface DepartmentDTO {
   id: number
-  name: string
+  department_name: string
   departmentBuildings: DepartmentBuildingDTO[]
 }
 
@@ -264,7 +264,7 @@ export interface Bed {
   // relation join
   departmentBuilding?: {
     id: number
-    department?: { id: number; department_name: string }
+    department?: { id: number; name: string }
     building?: { id: number; build_name: string }
     floor?: { id: number; floor_name: string }
   }
@@ -272,11 +272,14 @@ export interface Bed {
 
 export interface BedRow {
   bed_id: number
+  department_name?: string
+  building_name?: string
+  floor_name?: string
   departmentBuilding?: {
-    department?: { department_name: string }
+    department?: { name: string }
     building?: { build_name: string }
     floor?: { floor_name: string }
   }
-  sensor?: Sensor
-  patient?: Patient
+  sensor?: { name?: string }
+  patient?: { name?: string }
 }

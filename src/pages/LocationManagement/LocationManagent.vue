@@ -21,7 +21,7 @@
           v-model="search"
           placeholder="ค้นหา"
           class="q-mr-sm"
-          style="width: 220px"
+          style="width: 330px"
           bg-color="white"
         >
           <template v-slot:append>

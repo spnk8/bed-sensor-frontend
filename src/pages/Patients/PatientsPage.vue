@@ -25,9 +25,9 @@
           outlined
           dense
           v-model="search"
-          placeholder="ค้นหารหัสผู้ป่วย"
+          placeholder="ค้นหา"
           class="q-mr-sm"
-          style="width: 280px"
+          style="width: 330px"
           bg-color="white"
         >
           <template v-slot:append>
@@ -265,20 +265,16 @@ const loadPatients = async (force = false) => {
     return
   }
 
-  // ถ้าไม่ force และมีข้อมูลแล้ว ไม่ต้องโหลดใหม่
-  if (!force && patientStore.patients.length > 0) {
-    return
-  }
-
   try {
     // Clear store เฉพาะเมื่อ force refresh
     if (force) {
       patientStore.resetStore()
     }
     if (authStore.currentUser?.role_id === 3) {
-      await patientStore.fetchAllPatients(force)
+      // ถ้าเป็น role 3 (Superadmin)
+      await patientStore.fetchAllActivePatients()
     } else if (authStore.currentUser?.role_id === 1) {
-      // ใช้ department_id และ site_id ของ user ถ้าเป็น role 2
+      // ใช้ department_id และ site_id ของ user ถ้าเป็น role 2 (Nurse)
       await patientStore.fetchAllPatientsByBuilding_Department(
         authStore.currentUser?.department_id ?? 0,
         authStore.currentUser?.build_id ?? 0,

@@ -85,8 +85,8 @@
             <q-btn
               round
               dense
-              color="negative"
-              icon="delete"
+              color="primary"
+              icon="person_off"
               @click="sensorStore.unPairPatient(props.row.id)"
               class="q-mr-xs"
             />

@@ -2,10 +2,17 @@
   <q-layout view="lHh Lpr lFf" :class="{ 'content-expanded': isContentExpanded }">
     <q-header elevated style="background-color: #00aed6; z-index: 3000">
       <q-toolbar>
+        <q-btn
+          dense
+          flat
+          round
+          icon="menu"
+          aria-label="Menu"
+          @click="leftDrawerOpen = !leftDrawerOpen"
+        >
+        </q-btn>
         <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
-
         <q-space />
-
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
           <q-badge v-if="activeNotificationsCount > 0" color="red" floating>{{
             activeNotificationsCount
@@ -117,7 +124,7 @@
 
           <div class="nav-menu">
             <q-item
-              v-for="link in filteredLinks"
+              v-for="link in nonmanageLinks"
               :key="link.title"
               clickable
               v-ripple
@@ -132,6 +139,31 @@
                 {{ getThaiMenuTitle(link.title) }}
               </q-item-section>
             </q-item>
+
+            <q-expansion-item
+              expand-separator
+              icon="settings"
+              label="จัดการ"
+              class="nav-item"
+              v-if="authStore.currentUser?.role_id !== 4"
+            >
+              <q-item
+                v-for="link in manageLinks"
+                :key="link.title"
+                clickable
+                v-ripple
+                class="nav-item"
+                :to="link.link"
+                active-class="nav-item-active"
+              >
+                <q-item-section avatar class="nav-icon">
+                  <q-icon :name="link.icon" size="22px" />
+                </q-item-section>
+                <q-item-section class="nav-text">
+                  {{ getThaiMenuTitle(link.title) }}
+                </q-item-section>
+              </q-item>
+            </q-expansion-item>
           </div>
 
           <!-- ✅ Spacer -->
@@ -191,6 +223,7 @@ import { onMounted } from 'vue'
 
 interface EssentialLinkProps extends BaseEssentialLinkProps {
   role: number[] | number
+  group?: string
 }
 const showDialog = ref(false)
 const selectedNotification = ref<Record<string, string | number>>({})
@@ -269,7 +302,13 @@ function getThaiMenuTitle(englishTitle: string): string {
 // ✅ รายการลิงก์ของ Sidebar พร้อมไอคอนที่เหมาะสม
 const linksList: EssentialLinkProps[] = [
   { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1, 3] },
-  { title: 'Sensor Management', icon: 'settings', link: '/sensorsmanagement-page', role: [1] },
+  {
+    title: 'Sensor Management',
+    icon: 'settings',
+    link: '/sensorsmanagement-page',
+    role: [1],
+    group: 'manage',
+  },
   {
     title: 'Sensor Management',
     icon: 'settings',
@@ -282,13 +321,20 @@ const linksList: EssentialLinkProps[] = [
     link: '/patient-management-recptionist',
     role: [3, 4],
   },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 4, 3] },
-  { title: 'User Management', icon: 'person', link: '/user-management', role: [2, 3, 5] },
+
+  {
+    title: 'User Management',
+    icon: 'person',
+    link: '/user-management',
+    role: [2, 3],
+    group: 'manage',
+  },
   {
     title: 'Location Management',
     icon: 'location_on',
     link: '/location-management',
-    role: [2, 3, 5],
+    role: [2, 3],
+    group: 'manage',
   },
   {
     title: 'Notification History',
@@ -298,16 +344,20 @@ const linksList: EssentialLinkProps[] = [
   },
   {
     title: 'จัดการเตียง',
-    icon: 'folder_open',
+    icon: 'king_bed',
     link: '/bed-management',
-    role: [2, 3, 5],
+    role: [1, 2, 3],
+    group: 'manage',
   },
   {
     title: 'จัดการแผนก',
-    icon: 'folder_open',
+    icon: 'workspaces',
     link: '/department-management',
-    role: [2, 3, 5],
+    role: [2, 3],
+    group: 'manage',
   },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 3, 4] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [2, 3, 4] }, // เพิ่มสำหรับ Admin และ Super Admin
 ]
 
 const filteredLinks = computed(() => {
@@ -376,6 +426,14 @@ const activeNotificationsCount = computed(() => {
   return notifications.value.filter((noti) => noti.isActive).length
 })
 
+const manageLinks = computed(() => {
+  return filteredLinks.value.filter((link) => link.group === 'manage')
+})
+
+const nonmanageLinks = computed(() => {
+  return filteredLinks.value.filter((link) => link.group !== 'manage')
+})
+
 // ✅ ฟังก์ชันออกจากระบบ
 async function btnLogout() {
   authStore.logout()
@@ -392,8 +450,6 @@ function NameRole(roleId: number) {
       return 'Super Admin'
     case 4:
       return 'Reception'
-    case 5:
-      return 'Staff'
     default:
       return '-'
   }
@@ -631,8 +687,8 @@ function formatFullDateTime(dateString: string | Date): string {
 .nav-menu {
   flex: 1;
   padding: 12px 24px;
-  overflow-y: auto;
-  overflow-x: hidden;
+  /* overflow-y: auto;
+  overflow-x: hidden; */
 }
 
 .nav-item {

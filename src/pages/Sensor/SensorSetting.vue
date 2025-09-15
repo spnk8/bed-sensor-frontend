@@ -4,7 +4,7 @@
       <div class="col-6 row items-center">
         <q-icon name="info" size="md" class="q-mr-sm" />
         <q-toolbar-title style="vertical-align: middle" class="form-title"
-          >ตั้งค่าเซนเซอร์</q-toolbar-title
+          >ตั้งค่าการแจ้งเตือน</q-toolbar-title
         >
       </div>
       <div class="col-5 row justify-end items-center">

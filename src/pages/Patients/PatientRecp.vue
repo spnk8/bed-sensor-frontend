@@ -67,16 +67,6 @@
         :pagination-label="getPaginationLabel"
         rows-per-page-label="จำนวนต่อหน้า:"
       >
-        <template v-slot:body-cell-status="props">
-          <q-td :props="props" class="text-center">
-            <q-icon
-              :name="props.row.status === 1 ? 'circle' : 'circle'"
-              :color="props.row.status === 1 ? 'green' : 'red'"
-              size="16px"
-            />
-          </q-td>
-        </template>
-
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
@@ -87,9 +77,27 @@
               label="ข้อมูลผู้ป่วย"
               class="q-mr-xs q-mb-xs"
               size="sm"
-              @click="showPatientDetail(props.row)"
               style="min-width: 120px; border-radius: 4px; background-color: #222d32"
-            />
+              ><q-menu>
+                <q-list style="min-width: 150px">
+                  <q-item clickable @click="showPatientDetail(props.row)" v-close-popup>
+                    <q-item-section>ข้อมูลเพิ่มเติม</q-item-section>
+                  </q-item>
+                  <q-item clickable @click="editData(props.row.patient_id)" v-close-popup>
+                    <q-item-section>แก้ไขข้อมูล</q-item-section>
+                  </q-item>
+
+                  <q-item
+                    v-if="authStore.currentUser?.role_id !== 1"
+                    clickable
+                    v-close-popup
+                    @click="confirmDelete(props.row.patient_id)"
+                  >
+                    <q-item-section>ลบข้อมูล</q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu></q-btn
+            >
             <q-btn
               dense
               text-color="white"
@@ -170,24 +178,6 @@
                   </q-list>
                 </q-list> </q-menu
             ></q-btn>
-            <q-btn dense round flat icon="menu" style="font-size: 24px; color: #222d32">
-              <q-menu>
-                <q-list style="min-width: 150px">
-                  <q-item clickable @click="editData(props.row.patient_id)" v-close-popup>
-                    <q-item-section>แก้ไขข้อมูล</q-item-section>
-                  </q-item>
-
-                  <q-item
-                    v-if="authStore.currentUser?.role_id !== 1"
-                    clickable
-                    v-close-popup
-                    @click="confirmDelete(props.row.patient_id)"
-                  >
-                    <q-item-section>ลบข้อมูล</q-item-section>
-                  </q-item>
-                </q-list>
-              </q-menu>
-            </q-btn>
           </q-td>
         </template>
       </q-table>
@@ -324,6 +314,14 @@ const columns: QTableProps['columns'] = [
     align: 'left',
     sortable: true,
     format: (val: string) => val || '-',
+  },
+  {
+    name: 'active_case',
+    label: 'สถานะ',
+    field: 'status',
+    align: 'left',
+    sortable: true,
+    format: (val: number) => (val === 1 ? 'รักษาอยู่' : 'ออกแล้ว'),
   },
   {
     name: 'manage',
