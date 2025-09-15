@@ -136,9 +136,9 @@ const filteredBeds = computed(() => {
   return beds.value.filter((row) => {
     const searchableFields = [
       row.bed_id?.toString(),
-      row.departmentBuilding?.department?.name,
-      row.departmentBuilding?.building?.build_name,
-      row.departmentBuilding?.floor?.floor_name,
+      row.department_name,
+      row.building_name,
+      row.floor_name,
     ].filter(Boolean)
     return searchableFields.join(' ').toLowerCase().includes(keyword)
   })
