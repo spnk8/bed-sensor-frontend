@@ -18,7 +18,7 @@
           outlined
           dense
           v-model="search"
-          placeholder="Sensor ID"
+          placeholder="ค้นหาเตียง / แผนก / ตึก"
           class="q-mx-md"
           style="width: 330px"
         >
@@ -52,9 +52,9 @@
     <!-- Table -->
     <div>
       <q-table
-        :rows="rows"
+        :rows="filteredBeds"
         :columns="columns"
-        row-key="id"
+        row-key="bed_id"
         separator="cell"
         class="bed-table"
         flat
@@ -117,34 +117,30 @@ import type { BedRow, Sensor } from 'src/models'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import { useBedStore } from 'src/stores/bedStore/bedStore'
 // import { useDepartmentStore } from '@/stores/departmentStore/departmentStore'
 
 const router = useRouter()
 const sensorStore = useSensorStore()
 const dialogStore = useDialogStore()
 const sensors = ref<Sensor[]>([])
+const bedStore = useBedStore()
+const beds = ref<BedRow[]>([])
 // const departmentStore = useDepartmentStore()
 
-// ค้นหา Sensor
+// ค้นหา
 const search = ref('')
-const rows = computed(() => {
-  if (!search.value) return sensors.value
-  const keyword = search.value.toString().toLowerCase()
-  return sensors.value.filter((row) => {
-    // สร้าง searchable string จาก fields ที่เป็น primitive values
+const filteredBeds = computed(() => {
+  if (!search.value) return beds.value
+  const keyword = search.value.toLowerCase()
+  return beds.value.filter((row) => {
     const searchableFields = [
-      row.id?.toString(),
-      row.name,
-      row.mac,
-      row.desc,
-      row.sensorStatus,
-      row.patientId?.toString(),
-      row.patient?.name,
-      row.patient?.patient_id?.toString(),
-    ].filter(Boolean) // กรองค่า null/undefined ออก
-
-    const rowString = searchableFields.join(' ').toLowerCase()
-    return rowString.includes(keyword)
+      row.bed_id?.toString(),
+      row.departmentBuilding?.department?.name,
+      row.departmentBuilding?.building?.build_name,
+      row.departmentBuilding?.floor?.floor_name,
+    ].filter(Boolean)
+    return searchableFields.join(' ').toLowerCase().includes(keyword)
   })
 })
 
@@ -166,11 +162,17 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 }
 
 onMounted(async () => {
-  await sensorStore.getSensors()
-  await sensorStore.getSensorType()
-  sensors.value = sensorStore.sensors
-  console.log('Sensors data:', sensors.value)
-  console.log('First sensor:', sensors.value[0])
+  await bedStore.fetchBeds()
+  console.log('Beds from store:', bedStore.beds)
+
+  beds.value = bedStore.beds.map((b) => ({
+    bed_id: b.bed_id,
+    department_name: b.departmentBuilding?.department?.name ?? '-',
+    building_name: b.departmentBuilding?.building?.build_name ?? '-',
+    floor_name: b.departmentBuilding?.floor?.floor_name ?? '-',
+    sensor: b.sensor_id ? { name: 'Sensor ' + b.sensor_id } : {},
+    patient: b.patient_id ? { name: 'Patient ' + b.patient_id } : {},
+  }))
 })
 
 // columns Table
@@ -185,21 +187,21 @@ const columns: QTableProps['columns'] = [
   {
     name: 'department',
     label: 'แผนก',
-    field: (row: BedRow) => row.departmentBuilding?.department?.department_name || '-',
+    field: (row: BedRow) => row.department_name || '-',
     align: 'center',
     sortable: true,
   },
   {
     name: 'building',
     label: 'ตึก',
-    field: (row: BedRow) => row.departmentBuilding?.building?.build_name || '-',
+    field: (row: BedRow) => row.building_name || '-',
     align: 'center',
     sortable: true,
   },
   {
     name: 'floor',
     label: 'ชั้น',
-    field: (row: BedRow) => row.departmentBuilding?.floor?.floor_name || '-',
+    field: (row: BedRow) => row.floor_name || '-',
     align: 'center',
     sortable: true,
   },
