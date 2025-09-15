@@ -286,7 +286,8 @@ const submitForm = async () => {
     if (file.value) {
       const finalImageUrl = await imageSiteStore.uploadImage(file.value, editingId.value!)
       if (finalImageUrl) {
-        site.value!.name_img = finalImageUrl
+        form.value.name_img = finalImageUrl
+        site.value = { ...site.value, name_img: finalImageUrl } as Site
       }
     }
     const payload = {
@@ -321,7 +322,6 @@ const triggerUpload = () => {
 
 const ImageUrl = computed(() => {
   const imagePath = form.value?.name_img
-  console.log('Image Path:', form.value)
   return getLocationImageUrl(imagePath)
 })
 

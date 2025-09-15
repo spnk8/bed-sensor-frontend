@@ -2,25 +2,25 @@
   <q-dialog v-model="isDialogVisible" persistent>
     <q-card style="width: 550px; height: 350px" class="card_template">
       <div class="image_adjust">
-        <img src="bedicon/mark.png" style="width: 100px; height: 100px" />
+        <q-icon name="emoji_objects" size="50px" color="yellow-8" />
       </div>
 
       <q-card-section align="center">
-        <div class="text-h6">ผลวิเคราะห์ผู้ป่วย {{ patient.name }}</div>
+        <div class="text-h5">ผลวิเคราะห์ผู้ป่วย {{ patient.name }}</div>
 
         <div v-if="isLoading" class="q-my-md">
           <q-spinner color="primary" size="40px" />
           <div class="q-mt-sm">กำลังวิเคราะห์...</div>
         </div>
 
-        <div v-else class="text-h6">
+        <div v-else class="text-h6 q-mt-md">
           {{ patientStore.analyseMessage }}
         </div>
       </q-card-section>
 
       <q-card-actions align="around" style="margin-top: 5%">
         <q-btn
-          label="ตกลง"
+          label="ยืนยัน"
           @click="closeDialog"
           style="background-color: #222d32; color: white; width: 120px"
         />

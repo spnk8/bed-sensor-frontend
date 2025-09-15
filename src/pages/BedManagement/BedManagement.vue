@@ -18,7 +18,7 @@
           outlined
           dense
           v-model="search"
-          placeholder="ค้นหาเตียง / แผนก / ตึก"
+          placeholder="ค้นหา"
           class="q-mx-md"
           style="width: 330px"
         >

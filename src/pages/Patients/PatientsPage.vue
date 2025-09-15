@@ -25,9 +25,9 @@
           outlined
           dense
           v-model="search"
-          placeholder="ค้นหาผู้ป่วย"
+          placeholder="ค้นหา"
           class="q-mr-sm"
-          style="width: 280px"
+          style="width: 330px"
           bg-color="white"
         >
           <template v-slot:append>

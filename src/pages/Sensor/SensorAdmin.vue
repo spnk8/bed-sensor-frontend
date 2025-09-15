@@ -18,7 +18,7 @@
           outlined
           dense
           v-model="search"
-          placeholder="Sensor ID"
+          placeholder="ค้นหา"
           class="q-mx-md"
           style="width: 330px"
         >
