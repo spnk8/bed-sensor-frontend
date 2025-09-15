@@ -12,7 +12,9 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-      <q-toolbar-title class="form-title">เพิ่มแผนก</q-toolbar-title>
+      <q-toolbar-title class="form-title">{{
+        editingId ? 'แก้ไขแผนก' : 'เพิ่มแผนก'
+      }}</q-toolbar-title>
     </div>
     <q-separator />
     <br /><br />
@@ -180,6 +182,7 @@ onMounted(async () => {
     const dept = await departmentStore.fetchDepartmentById(id)
     if (dept) {
       editingId.value = dept.id
+
       form.department_name = dept.department_name
 
       // clear ก่อน

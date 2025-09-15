@@ -57,7 +57,7 @@ export const API_ENDPOINTS = {
   DEPARTMENT_BUILDINGS: '/department-buildings',
 
   // Beds
-  BEDS: 'beds',
+  BEDS: '/beds',
 }
 
 // Helper function to build full URL
