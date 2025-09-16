@@ -81,6 +81,7 @@ export interface Patient {
   floor_id: number | null
   site_id: number | null
   name: string
+  thaiId: string
   birthDate: Date | null
   admitDate: Date | null
   status: 0 | 1
@@ -194,9 +195,9 @@ export interface SensorStatus {
 export interface PatientHistory {
   id: number
   patient_id: number
-  sensors_id: number
+  sensors_id: number | null
   in_date: Date
-  out_date: Date
+  out_date: Date | null
   remark: string
   status: string
   create_user_id: number

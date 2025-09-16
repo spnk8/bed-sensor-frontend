@@ -139,12 +139,11 @@
                 {{ getThaiMenuTitle(link.title) }}
               </q-item-section>
             </q-item>
-
             <q-expansion-item
               expand-separator
               icon="settings"
               label="จัดการ"
-              class="nav-item"
+              class="nav-item nav-text"
               v-if="authStore.currentUser?.role_id !== 4"
             >
               <q-item
@@ -152,7 +151,7 @@
                 :key="link.title"
                 clickable
                 v-ripple
-                class="nav-item"
+                class="nav-item nav-text"
                 :to="link.link"
                 active-class="nav-item-active"
               >
@@ -357,7 +356,7 @@ const linksList: EssentialLinkProps[] = [
     group: 'manage',
   },
   { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 3, 4] },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [2, 3, 4] }, // เพิ่มสำหรับ Admin และ Super Admin
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [2, 3] }, // เพิ่มสำหรับ Admin และ Super Admin
 ]
 
 const filteredLinks = computed(() => {

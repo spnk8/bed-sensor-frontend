@@ -549,7 +549,7 @@ const submitForm = async () => {
           ProfileId = newProfile.id
         }
       } else {
-        console.error('❌ Error: createPatient() ไม่คืนค่า')
+        console.error('❌ Error: createUser() ไม่คืนค่า')
       }
     }
 

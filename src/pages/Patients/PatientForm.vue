@@ -106,47 +106,21 @@
 
           <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="align-items: center">
-              <label style="font-size: large">เลขห้อง</label>
+              <label style="font-size: large">เลขบัตรประชาชน</label>
             </div>
             <div class="col-6">
-              <q-select
-                :disable="isRemarkOnly"
+              <q-input
                 filled
-                v-model="roomModel"
-                label="เลือกเลขห้อง"
-                :options="roomOptions"
-                option-value="id"
-                option-label="name"
-                emit-value
-                map-options
+                v-if="patientFormData"
+                v-model="patientFormData.thaiId"
+                lazy-rules
+                :rules="[(val) => (val && val.length === 13) || 'กรุณาใส่เลขบัตรประชาชนให้ถูกต้อง']"
                 dense
-                :error="!!roomError"
-                :error-message="roomError"
+                :disable="isRemarkOnly"
               />
             </div>
           </div>
 
-          <div class="row q-mb-md">
-            <div class="col-2 text-left q-pr-md" style="align-items: center">
-              <label style="font-size: large">เลขเตียง</label>
-            </div>
-            <div class="col-6">
-              <q-select
-                :disable="isRemarkOnly"
-                filled
-                v-model="bedModel"
-                label="เลือกเลขเตียง"
-                :options="bedOptions"
-                option-value="id"
-                option-label="name"
-                emit-value
-                map-options
-                dense
-                :error="!!bedError"
-                :error-message="bedError"
-              />
-            </div>
-          </div>
           <div class="row q-mb-md">
             <div
               class="col-2 text-left q-pr-md"
@@ -258,7 +232,8 @@ const imagePatientStore = useImagePatientStore()
 const dialogStore = useDialogStore()
 const router = useRouter()
 const route = useRoute()
-const isEditMode = computed(() => !!route.params.id)
+const isEdit = computed(() => !!route.params.id)
+const isAdmit = computed(() => route.query.mode === 'admit')
 const sexError = ref('')
 const departmentError = ref('')
 const roomError = ref('')
@@ -288,23 +263,23 @@ const sexModel = computed({
 const roomOptions = ref<{ id: number; name: string }[]>([])
 const bedOptions = ref<{ id: number; name: string }[]>([])
 
-const roomModel = computed({
-  get: () => (patientFormData.value ? patientFormData.value.room_id : null),
-  set: (value) => {
-    if (patientFormData.value) {
-      patientFormData.value.room_id = value
-    }
-  },
-})
+// const roomModel = computed({
+//   get: () => (patientFormData.value ? patientFormData.value.room_id : null),
+//   set: (value) => {
+//     if (patientFormData.value) {
+//       patientFormData.value.room_id = value
+//     }
+//   },
+// })
 
-const bedModel = computed({
-  get: () => (patientFormData.value ? patientFormData.value.bed_id : null),
-  set: (value) => {
-    if (patientFormData.value) {
-      patientFormData.value.bed_id = value
-    }
-  },
-})
+// const bedModel = computed({
+//   get: () => (patientFormData.value ? patientFormData.value.bed_id : null),
+//   set: (value) => {
+//     if (patientFormData.value) {
+//       patientFormData.value.bed_id = value
+//     }
+//   },
+// })
 
 // โหลดข้อมูลห้องและเตียง
 onMounted(() => {
@@ -337,7 +312,7 @@ const patientFormData = ref<Patient | null>(null)
 // ฟังก์ชันสำหรับโหลดข้อมูล
 const loadFormData = async () => {
   console.log('🚀 Loading form data...')
-  if (isEditMode.value) {
+  if (isEdit.value) {
     patientId.value = Number(route.params.id)
     console.log('📝 Edit mode - Loading patient ID:', patientId.value)
     await patientStore.fetchPatientById(patientId.value)
@@ -437,13 +412,22 @@ const submitForm = async () => {
 
   try {
     let patientId: number | null = null
-    if (isEditMode.value) {
+    if (isEdit.value) {
       if (ref(patientFormData)) {
         patientFormData.value.update_user_id = authStore.currentUser?.id || 1
       }
       await patientStore.updatePatient(patientFormData.value.patient_id, patientFormData.value)
       patientId = patientFormData.value.patient_id
-    } else {
+    }
+    if (isAdmit.value) {
+      console.log('Admiting patient...')
+      if (ref(patientFormData)) {
+        patientFormData.value.update_user_id = authStore.currentUser?.id || 1
+      }
+      await patientStore.admitPatientUpdate(patientFormData.value.patient_id, patientFormData.value)
+      patientId = patientFormData.value.patient_id
+    }
+    if (!isEdit.value && !isAdmit.value) {
       console.log(patientFormData.value)
       patientFormData.value.site_id = authStore.currentUser?.sites_id || 1
       const newPatient = patientFormData.value
