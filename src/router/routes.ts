@@ -318,7 +318,7 @@ const routes: RouteRecordRaw[] = [
     meta: { requireAuth: true },
   },
   {
-    path: '/bed-form',
+    path: '/bed-form/:id?',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {

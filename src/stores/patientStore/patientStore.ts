@@ -183,24 +183,12 @@ export const usePatientStore = defineStore('patient', () => {
       error.value = null
       console.log('Updating patient:', id, updates)
       const response = await axios.put<Patient>(`${apiUrl}/${id}`, updates)
-
-      if (updates.status === 0) {
-        await patientHistoryStore.getActiveCase()
-        console.log(patientHistoryStore.activeCase)
-        // หา history ล่าสุดของ patient ที่ยังไม่ปิด (status = "0")
-        const activeHistory = patientHistoryStore.activeCase
-          .filter((history) => history.patient_id === id && history.status === '0')
-          .sort((a, b) => new Date(b.in_date).getTime() - new Date(a.in_date).getTime())[0]
-        console.log('Closed patient history:', activeHistory)
-        if (activeHistory) {
-          await patientHistoryStore.updatePatientHistory(activeHistory.id, {
-            status: '1', // ปิดการรักษา
-            update_user_id: updates.update_user_id!,
-            out_date: new Date(),
-          })
-        }
+      // Update local state
+      const index = patients.value.findIndex((patient) => patient.patient_id === id)
+      if (index !== -1) {
+        patients.value[index] = response.data
       }
-      return !!response.data
+      return response.data ? true : false
     } catch {
       error.value = 'Failed to update patient'
       return false
@@ -227,6 +215,45 @@ export const usePatientStore = defineStore('patient', () => {
     } finally {
       loading.value = false
     }
+  }
+
+  //admit patient and discharge patient
+  async function admitPatientUpdate(id: number, updates: Partial<Patient>) {
+    await patientHistoryStore.addPatientHistory({
+      patient_id: id,
+      sensors_id: null,
+      in_date: new Date(),
+      out_date: null,
+      remark: '',
+      status: '0',
+      create_user_id: updates.create_user_id!,
+      update_user_id: updates.update_user_id!,
+    })
+
+    await axios.put<Patient>(`${apiUrl}/${id}`, {
+      status: 1,
+      update_user_id: updates.update_user_id!,
+    })
+  }
+
+  async function dischargePatientUpdate(id: number, updates: Partial<Patient>) {
+    await patientHistoryStore.getActiveCase()
+    const activeHistory = patientHistoryStore.activeCase
+      .filter((history) => history.patient_id === id && history.status === '0')
+      .sort((a, b) => new Date(b.in_date).getTime() - new Date(a.in_date).getTime())[0]
+
+    if (activeHistory) {
+      await patientHistoryStore.updatePatientHistory(activeHistory.id, {
+        status: '1',
+        update_user_id: updates.update_user_id!,
+        out_date: new Date(),
+      })
+    }
+
+    await axios.put<Patient>(`${apiUrl}/${id}`, {
+      status: 0,
+      update_user_id: updates.update_user_id!,
+    })
   }
 
   // ========================================
@@ -292,6 +319,7 @@ export const usePatientStore = defineStore('patient', () => {
       sensor_id: null,
       site_id: null,
       department_id: null,
+      thaiId: '',
     }
   }
 
@@ -433,6 +461,8 @@ export const usePatientStore = defineStore('patient', () => {
     deletePatient,
     analyzePatient,
     dischargePatient,
+    admitPatientUpdate,
+    dischargePatientUpdate,
 
     // Utils
     getPatientById,

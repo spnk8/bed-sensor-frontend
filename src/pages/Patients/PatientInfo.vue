@@ -10,6 +10,7 @@
         flat
         style="border: 1px solid #ccc"
         @click="dischargePatient(patientInfo?.patient_id!)"
+        :disable="patientInfo?.status === 0"
       >
         <div class="row items-center no-wrap">
           <span class="q-mr-sm">รักษาเสร็จสิ้น</span>
@@ -20,6 +21,7 @@
             text-color="white"
             class="bold"
             style="width: 2px; height: 2px; font-size: 10px; border-radius: 3px"
+            :disable="patientInfo?.status === 0"
           />
         </div>
       </q-btn>
@@ -326,9 +328,11 @@ const dischargePatient = async (id: number) => {
     'ทำการรักษาเสร็จสิ้นใช่หรือไม่?',
     'confirm-cancel',
   )
-
   if (isConfirmed) {
-    await patientStore.updatePatient(id, { status: 0, update_user_id: authStore.currentUser!.id })
+    await patientStore.dischargePatientUpdate(id, {
+      status: 1,
+      update_user_id: authStore.currentUser!.id,
+    })
     router.go(-1)
   }
 }

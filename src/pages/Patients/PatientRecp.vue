@@ -14,16 +14,17 @@
       <q-toolbar-title style="vertical-align: middle" class="form-title">
         จัดการข้อมูลผู้ป่วย
       </q-toolbar-title>
-
+      <!-- //enter key event -->
       <div class="row items-center">
         <q-input
           outlined
           dense
           v-model="search"
           type="text"
-          placeholder="ค้นหา"
+          placeholder="ค้นหาเลขบัตรประชาชน"
           class="q-mx-md"
           style="width: 330px"
+          @keyup.enter="searchPatient(search)"
         >
           <template v-slot:append>
             <q-icon name="search" />
@@ -204,7 +205,8 @@ const historyPatientStore = useHistoryPatientStore()
 const router = useRouter()
 
 const goToPatientForm = () => router.push('/patientform-page') // Update redirect
-const editData = (patient_id: number) => router.push(`/patientform-page/${patient_id}`) // Update edit
+const editData = (patient_id: number) => router.push(`/patientform-page/${patient_id}`) // edit
+const admitData = (patient_id: number) => router.push(`/patientform-page/${patient_id}?mode=admit`) // admit
 const search = ref('') // ค้นหา Patient
 const historyMed = ref<PatientHistory[]>([])
 const patients = ref<Patient[]>([])
@@ -225,17 +227,25 @@ const confirmDelete = async (patient_id: number) => {
 
 const rows = computed(() => {
   if (!search.value) return patients.value
-  const keyword = String(search.value).toLowerCase()
+  const keyword = search.value.toLowerCase()
   return patients.value.filter((row) => {
-    return (
-      String(row.patient_id).includes(keyword) ||
-      (row.name && row.name.toLowerCase().includes(keyword))
-    )
+    const searchableFields = [row.patient_id?.toString(), row.name, row.thaiId].filter(Boolean)
+    return searchableFields.join(' ').toLowerCase().includes(keyword)
   })
 })
 
 function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
   return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
+}
+
+async function searchPatient(thaiId: string) {
+  const patient = patients.value.find((patient) => patient.thaiId === thaiId) //ต้องถูกต้องทุกตัวอักษร
+  search.value = ''
+  if (patient) {
+    await admitData(patient.patient_id)
+  } else {
+    await dialogStore.openDialog('ไม่พบผู้ป่วยในระบบ', 'confirm-cancel')
+  }
 }
 
 onMounted(async () => {
@@ -244,6 +254,7 @@ onMounted(async () => {
   await historyPatientStore.getAllPatientHistorys()
   historyMed.value = historyPatientStore.PatientHistorys
   if (authStore.currentUser?.role_id === 3) {
+    patientStore.patients = []
     await patientStore.fetchAllPatients()
     patients.value = patientStore.patients
   }

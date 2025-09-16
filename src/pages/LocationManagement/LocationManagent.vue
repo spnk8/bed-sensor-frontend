@@ -12,7 +12,7 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-      <q-toolbar-title class="form-title">จัดการโลเคชั่น</q-toolbar-title>
+      <q-toolbar-title class="form-title">จัดการสถานที่</q-toolbar-title>
 
       <div class="row items-center">
         <q-input

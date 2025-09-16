@@ -94,14 +94,14 @@
               color="primary"
               icon="edit"
               style="margin-right: 4px"
-              @click="router.push({ name: 'Bed Form', query: { id: props.row.id } })"
+              @click="router.push({ name: 'Bed Form', params: { id: props.row.bed_id } })"
             />
             <q-btn
               round
               dense
               color="negative"
               icon="delete"
-              @click="confirmDelete(props.row.id)"
+              @click="confirmDelete(props.row.bed_id)"
             />
           </q-td>
         </template>
@@ -113,17 +113,17 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
-import type { BedRow, Sensor } from 'src/models'
+import type { BedRow } from 'src/models'
 import { useRouter } from 'vue-router'
-import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
+// import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
 import { useBedStore } from 'src/stores/bedStore/bedStore'
 // import { useDepartmentStore } from '@/stores/departmentStore/departmentStore'
 
 const router = useRouter()
-const sensorStore = useSensorStore()
+// const sensorStore = useSensorStore()
+// const sensors = ref<Sensor[]>([])
 const dialogStore = useDialogStore()
-const sensors = ref<Sensor[]>([])
 const bedStore = useBedStore()
 const beds = ref<BedRow[]>([])
 // const departmentStore = useDepartmentStore()
@@ -150,9 +150,9 @@ const confirmDelete = async (id: number) => {
     'confirm-cancel',
   )
   if (isConfirmed) {
-    await sensorStore.deleteSensor(id)
-    await sensorStore.getSensors()
-    sensors.value = sensorStore.sensors
+    await bedStore.deleteBed(id)
+    await bedStore.fetchBeds()
+    beds.value = bedStore.beds
   }
 }
 
