@@ -34,7 +34,7 @@
         class="q-px-md bg-white text-black"
         flat
         style="border: 1px solid #ccc"
-        @click="$router.push('/department-form')"
+        @click="$router.push({ name: 'DepartmentForm' })"
       >
         <div class="row items-center no-wrap">
           <span class="q-mr-sm">เพิ่ม</span>

@@ -66,7 +66,7 @@
             <div class="col-9">
               <q-select
                 v-model="buildingFloorMap[bId]"
-                :options="floorStore.floors.filter((f) => f.building?.id === bId)"
+                :options="floorStore.floors"
                 option-label="floor_name"
                 option-value="id"
                 filled
@@ -181,17 +181,17 @@ onMounted(async () => {
     editingId.value = id
     const dept = await departmentStore.fetchDepartmentById(id)
     if (dept) {
-      editingId.value = dept.id
-
       form.department_name = dept.department_name
 
       // clear ก่อน
       selectedBuildings.value = []
       Object.keys(buildingFloorMap).forEach((k) => delete buildingFloorMap[Number(k)])
 
+      // ✅ preload ทุก mapping
       dept.departmentBuildings.forEach((db) => {
         const bId = db.building.id
         const fId = db.floor.id
+
         if (!selectedBuildings.value.includes(bId)) selectedBuildings.value.push(bId)
         if (!buildingFloorMap[bId]) buildingFloorMap[bId] = []
         if (!buildingFloorMap[bId].includes(fId)) buildingFloorMap[bId].push(fId)
