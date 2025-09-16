@@ -160,19 +160,19 @@ const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'DashboardNurse',
-        component: () => import('pages/Dashboard/DashboardNurse.vue'),
+        component: () => import('pages/Dashboard/DashboardOverviewNurse.vue'),
       },
     ],
     meta: { requireAuth: true },
   },
   {
-    path: '/sleep-dashboard',
+    path: '/dashboard-admin',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '',
-        name: 'SleepDashboard',
-        component: () => import('pages/Dashboard/SleepDashboard.vue'),
+        name: 'DashboardAdmin',
+        component: () => import('pages/Dashboard/DashboardOverviewAdmin.vue'),
       },
     ],
     meta: { requireAuth: true },
