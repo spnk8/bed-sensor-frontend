@@ -12,7 +12,7 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-      <q-toolbar-title class="form-title">เพิ่มสถานที่ (Site)</q-toolbar-title>
+      <q-toolbar-title class="form-title">เพิ่มสถานที่</q-toolbar-title>
     </div>
     <q-separator />
     <br /><br />
