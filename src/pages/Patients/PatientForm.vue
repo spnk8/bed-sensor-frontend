@@ -85,14 +85,9 @@
                 filled
                 v-model="departmentModel"
                 label="แผนก"
-                :options="[
-                  { label: 'อายุรกรรม', value: 1 },
-                  { label: 'ศัลยกรรม', value: 2 },
-                  { label: 'กุมารเวชศาสตร์', value: 3 },
-                  { label: 'สูตินรีเวช', value: 4 },
-                ]"
-                option-value="value"
-                option-label="label"
+                :options="departmentStore.departments"
+                option-value="id"
+                option-label="department_name"
                 style="margin-top: 20px"
                 emit-value
                 map-options
@@ -226,6 +221,8 @@ import { computed, onMounted, onActivated, ref, onUnmounted, watch } from 'vue'
 import { type Patient } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { getPatientImageUrl } from 'src/utils/imageUtils'
+import { useAuthStore } from 'src/stores/authStore/authStore'
+import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
 
 const patientStore = usePatientStore()
 const imagePatientStore = useImagePatientStore()
@@ -242,8 +239,8 @@ const fileInput = ref<InstanceType<typeof QFile> | null>(null)
 const previewUrl = ref<string | null>(null)
 const file = ref<File | null>(null)
 const patientId = ref<number | null>(null)
-import { useAuthStore } from 'src/stores/authStore/authStore'
 const authStore = useAuthStore()
+const departmentStore = useDepartmentStore()
 const isRemarkOnly = computed(() => authStore.currentUser?.role_id === 2)
 const triggerUpload = () => {
   if (!fileInput.value || !fileInput.value.$el) return
@@ -344,13 +341,14 @@ watch(
 
 onUnmounted(async () => {
   await imagePatientStore.deleteTempImage()
+  await departmentStore.fetchDepartments()
 })
 
 const departmentModel = computed({
-  get: () => patientFormData.value?.floor_id ?? null,
-  set: (value: number | null) => {
+  get: () => patientFormData.value?.department_id || null,
+  set: (value) => {
     if (patientFormData.value) {
-      patientFormData.value.floor_id = value
+      patientFormData.value.department_id = value
     }
   },
 })

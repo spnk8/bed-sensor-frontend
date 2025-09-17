@@ -192,6 +192,7 @@
     @update:show="showDialog = $event"
     @confirm-noti="confirmNoti"
   />
+  <Chatbot></Chatbot>
 </template>
 
 <script setup lang="ts">
@@ -209,16 +210,8 @@ import NotidetailDialog from 'src/components/dialog/NotidetailDialog.vue'
 import { useProfileStore } from 'src/stores/profileStore/profileStore'
 import { getProfileImageUrl } from 'src/utils/imageUtils'
 import { logger } from 'src/config/env'
-// import { watch } from 'vue'
 import { onMounted } from 'vue'
-
-// watch(
-//   () => authStore.currentUser,
-//   async () => {
-//     // Refetch user image when currentUser changes
-//     await fetchUserImageUrl()
-//   }
-// )
+import Chatbot from './ChatbotComponent.vue'
 
 interface EssentialLinkProps extends BaseEssentialLinkProps {
   role: number[] | number
@@ -356,7 +349,7 @@ const linksList: EssentialLinkProps[] = [
     group: 'manage',
   },
   { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 3, 4] },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [2, 3] }, // เพิ่มสำหรับ Admin และ Super Admin
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-admin', role: [2, 3] }, // เพิ่มสำหรับ Admin และ Super Admin
 ]
 
 const filteredLinks = computed(() => {
