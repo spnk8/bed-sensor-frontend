@@ -1,0 +1,101 @@
+<template>
+  <div>
+    <!-- ปุ่ม -->
+    <q-btn
+      round
+      color="primary"
+      icon="chat"
+      class="fixed-bottom-right q-mr-md q-mb-md"
+      @click="toggleChat"
+    />
+
+    <!-- กล่องแชท -->
+    <transition name="slide-up">
+      <div v-if="open" class="chatbox">
+        <q-card
+          style="
+            width: 350px;
+            height: 500px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+          "
+        >
+          <q-card-section class="row items-center q-pb-none" style="background-color: #00aed6">
+            <div class="text-h6 q-mb-md" style="color: white">HealthMate</div>
+            <q-space />
+            <!-- ปิดได้จากปุ่มเดิม ไม่ต้องมีปุ่ม close ตรงนี้ -->
+          </q-card-section>
+          <q-separator />
+          <q-card-section style="height: 380px; overflow-y: auto">
+            <div v-for="(msg, i) in messages" :key="i">
+              <b>{{ msg.role }}</b
+              >: {{ msg.text }}
+            </div>
+          </q-card-section>
+          <q-separator />
+          <q-card-actions align="right" class="q-pa-sm" style="background-color: #f5f5f5">
+            <q-input
+              dense
+              outlined
+              v-model="input"
+              placeholder="พิมพ์ข้อความ..."
+              @keyup.enter="send"
+              style="flex: 1"
+            />
+            <!-- กรอบ input มนๆ -->
+            <q-btn class="q-ml-xs" icon="arrow_forward_ios" color="primary" round @click="send" />
+          </q-card-actions>
+        </q-card>
+      </div>
+    </transition>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useAuthStore } from 'src/stores/authStore/authStore'
+import { ref } from 'vue'
+
+const authStore = useAuthStore()
+const open = ref(false)
+const user = authStore.currentUser
+const input = ref('')
+
+const messages = ref([{ role: 'bot', text: 'สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ?' }])
+
+function toggleChat() {
+  open.value = !open.value
+}
+
+function send() {
+  if (!input.value) return
+  messages.value.push({ role: user?.name ?? 'user', text: input.value })
+  input.value = ''
+}
+</script>
+
+<style scoped>
+.fixed-bottom-right {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 5000;
+}
+
+.chatbox {
+  position: fixed;
+  bottom: 80px; /* ให้ลอยขึ้นจากปุ่ม */
+  right: 30px;
+  z-index: 4999; /* น้อยกว่าปุ่ม */
+}
+
+/* Animation slide */
+.slide-chat-enter-active,
+.slide-chat-leave-active {
+  transition: all 0.3s ease;
+}
+.slide-chat-enter-from,
+.slide-chat-leave-to {
+  transform: translateX(100%);
+  opacity: 0;
+}
+</style>

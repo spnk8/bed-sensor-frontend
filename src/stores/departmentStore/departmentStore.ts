@@ -71,11 +71,33 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      const res = await axios.get(`${apiUrl}/${id}`)
-      const normalized = normalizeDepartment(res.data as DepartmentMappingResponse)
+      // ✅ ใช้ /departments/:id แทน /department-buildings/:id
+      const res = await axios.get<
+        DepartmentMappingResponse & {
+          departmentBuildings?: {
+            id: number
+            building: { id: number; build_name: string }
+            floor: { id: number; floor_name: string }
+          }[]
+        }
+      >(`${buildApiUrl(API_ENDPOINTS.DEPARTMENTS)}/${id}`)
+
+      const dept = res.data
+
+      const normalized: DepartmentDTO = {
+        id: dept.department?.id ?? dept.department_id,
+        department_name: dept.department?.name ?? '',
+        departmentBuildings: (dept.departmentBuildings ?? []).map((db) => ({
+          id: db.id,
+          building: { id: db.building.id, build_name: db.building.build_name },
+          floor: { id: db.floor.id, floor_name: db.floor.floor_name },
+        })),
+      }
+
       currentDepartment.value = normalized
       return normalized
-    } catch {
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : String(err)
       return null
     } finally {
       loading.value = false
