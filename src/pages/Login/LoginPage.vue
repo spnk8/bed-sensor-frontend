@@ -55,7 +55,7 @@
           </q-card-section>
         </q-form>
       </q-card-section>
-      <LoginFailedDialog v-if="showDialog" @close="showDialog = false" />
+      <LoginFailedDialog v-if="showDialog" :error-type="errorType" @close="showDialog = false" />
     </q-card>
   </q-page>
 </template>
@@ -65,6 +65,7 @@ import { useAuthStore } from 'src/stores/authStore/authStore'
 import LoginFailedDialog from 'src/components/dialog/LoginFailedDialog.vue'
 import { ref, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
+const errorType = ref<'401' | '403' | 'other'>('other')
 
 const router = useRouter()
 const email = ref('')
@@ -72,7 +73,6 @@ const password = ref('')
 const authStore = useAuthStore()
 const hidePass = ref(true)
 const showDialog = ref(false)
-
 async function btnLogin() {
   if (email.value && password.value) {
     try {
@@ -98,9 +98,31 @@ async function btnLogin() {
           await router.push('/sensorsmanagementadmin-page')
         }
       } else {
+        // Check error from authStore or response
+        if (authStore.errorType === '403') {
+          errorType.value = '403'
+        } else if (authStore.errorType === '401') {
+          errorType.value = '401'
+        } else {
+          errorType.value = 'other'
+        }
         showDialog.value = true
       }
-    } catch (e) {
+    } catch (e: unknown) {
+      // Type narrowing for error object
+      if (typeof e === 'object' && e !== null && 'response' in e) {
+        const err = e as { response?: { status?: number } }
+        if (err.response?.status === 403) {
+          errorType.value = '403'
+        } else if (err.response?.status === 401) {
+          errorType.value = '401'
+        } else {
+          errorType.value = 'other'
+        }
+      } else {
+        errorType.value = 'other'
+      }
+      showDialog.value = true
       console.error('Error to login:', e)
     }
   }

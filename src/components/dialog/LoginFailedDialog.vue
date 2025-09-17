@@ -5,8 +5,15 @@
         <img src="bedicon\mark.png" style="width: 100px; height: 100px" />
       </div>
       <q-card-section align="center">
-        <div class="text-h6">กรุณากรอก</div>
-        <div class="text-h6">บัญชีผู้ใช้ หรือ รหัสผ่าน ให้ถูกต้อง</div>
+        <div v-if="errorType === '403'" class="text-h6">
+          บัญชีผู้ใช้นี้ถูกปิดใช้งาน<br>กรุณาติดต่อผู้ดูแลระบบ
+        </div>
+        <div v-else-if="errorType === '401'" class="text-h6">
+          รหัสผ่านไม่ถูกต้อง<br>กรุณาตรวจสอบและลองใหม่อีกครั้ง
+        </div>
+        <div v-else class="text-h6">
+          กรุณากรอกบัญชีผู้ใช้ หรือ รหัสผ่าน ให้ถูกต้อง
+        </div>
       </q-card-section>
       <q-card-actions align="center" style="margin-top: 5%">
         <q-btn
@@ -24,6 +31,10 @@ import { ref } from 'vue'
 
 const emit = defineEmits(['close'])
 const isDialogVisible = ref(true)
+
+const props = defineProps<{ errorType: string }>()
+
+const errorType = props.errorType
 
 function closeDialog() {
   isDialogVisible.value = false

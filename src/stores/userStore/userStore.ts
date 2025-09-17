@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, {type AxiosError } from 'axios'
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
@@ -34,12 +34,20 @@ export const useUserStore = defineStore('user', () => {
       error.value = null
       
       return await axios.post(`${apiUrl}/login`, { username, password })
-    } catch {
+    } catch (e: unknown) {
+    // Handle error with proper type
+    if (typeof e === 'object' && e !== null && 'isAxiosError' in e) {
+      const err = e as AxiosError<{ errorType?: string; message?: string }>
+      error.value = err.response?.data?.message || 'Login failed'
+      // Optionally, you can return the error response for further handling
+      return err.response ?? null
+    } else {
       error.value = 'Login failed'
-      return false
-    } finally {
-      loading.value = false
+      return null
     }
+  } finally {
+    loading.value = false
+  }
   }
 
   // ========================================

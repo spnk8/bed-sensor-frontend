@@ -223,7 +223,7 @@ const rows = computed(() => {
 })
 const updateStatus = async (row: User, newStatus: number) => {
   // Update status in backend
-  await userStore.updateUser(row.id, { ...row, status: newStatus })
+  await userStore.updateUser(row.id, {status: newStatus })
   if (authStore.currentUser?.role_id === 3) {
     // If user is Super Admin, fetch all users
     users.value = await userStore.getUsers()
