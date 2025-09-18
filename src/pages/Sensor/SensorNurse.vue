@@ -7,10 +7,10 @@
         ฟีเจอร์ตั้งค่าเซนเซอร์สำหรับพยาบาลถูกย้ายไปหน้าอื่นแล้ว
       </div>
       <div class="q-mt-lg">
-        <q-btn 
-          color="primary" 
-          label="กลับหน้าแรก" 
-          @click="router.push('/dashboard-nurse')" 
+        <q-btn
+          color="primary"
+          label="กลับหน้าแรก"
+          @click="router.push('/dashboard-nurse')"
           class="q-px-lg"
         />
       </div>

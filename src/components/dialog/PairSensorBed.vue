@@ -105,15 +105,15 @@ onMounted(async () => {
 // Available beds for pairing (ตรวจสอบไม่ให้ซ้ำ sensor type)
 const bedOptions = computed(() => {
   if (!selectedSensor.value) return []
-  
+
   return bedStore.beds
     .filter(bed => {
       // ตรวจสอบว่าเตียงนั้นมี sensor type เดียวกันแล้วหรือไม่
-      const existingSensorsOfSameType = sensorStore.sensors.filter(sensor => 
-        sensor.bed?.bed_id === bed.bed_id && 
+      const existingSensorsOfSameType = sensorStore.sensors.filter(sensor =>
+        sensor.bed?.bed_id === bed.bed_id &&
         sensor.sensorType_Id === selectedSensor.value?.sensorType_Id
       )
-      
+
       return existingSensorsOfSameType.length === 0
     })
     .map((bed) => ({
@@ -128,9 +128,9 @@ const onBedSelect = (bedId: number) => {
 
 const bindSensorToBed = async () => {
   if (!selectedSensor.value || !selectedBedId.value) {
-    Notify.create({ 
-      type: 'warning', 
-      message: 'กรุณาเลือกเตียง' 
+    Notify.create({
+      type: 'warning',
+      message: 'กรุณาเลือกเตียง'
     })
     return
   }
@@ -139,20 +139,20 @@ const bindSensorToBed = async () => {
     // ใช้ API assignToBed จาก sensorStore
     await sensorStore.assignToBed(selectedSensor.value.id, selectedBedId.value)
 
-    Notify.create({ 
-      type: 'positive', 
-      message: '✅ เชื่อมต่อเซนเซอร์กับเตียงเรียบร้อยแล้ว' 
+    Notify.create({
+      type: 'positive',
+      message: '✅ เชื่อมต่อเซนเซอร์กับเตียงเรียบร้อยแล้ว'
     })
-    
+
     // Refresh data
     await sensorStore.getSensors()
-    
+
     closeDialog()
   } catch (error) {
     console.error('❌ เชื่อมต่อเซนเซอร์กับเตียงไม่สำเร็จ:', error)
-    Notify.create({ 
-      type: 'negative', 
-      message: '❌ เชื่อมต่อเซนเซอร์กับเตียงไม่สำเร็จ' 
+    Notify.create({
+      type: 'negative',
+      message: '❌ เชื่อมต่อเซนเซอร์กับเตียงไม่สำเร็จ'
     })
   }
 }

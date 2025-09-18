@@ -69,7 +69,7 @@
         <q-card>
           <q-card-section>
             <div class="text-h6 q-mb-md">แผนผังเตียงผู้ป่วย</div>
-            
+
             <!-- Filter -->
             <div class="row q-gutter-md q-mb-md">
               <q-select
@@ -93,12 +93,12 @@
 
             <!-- Beds Grid -->
             <div class="row q-gutter-md">
-              <div 
+              <div
                 v-for="bed in filteredBeds"
                 :key="bed.bed_id"
                 class="col-xs-12 col-sm-6 col-md-4 col-lg-3"
               >
-                <q-card 
+                <q-card
                   :class="{
                     'bg-green-1': !bed.isOccupied,
                     'bg-red-1': bed.isOccupied,
@@ -119,7 +119,7 @@
                         </div>
                       </div>
                       <div>
-                        <q-badge 
+                        <q-badge
                           :color="bed.isOccupied ? 'red' : 'green'"
                           :label="bed.isOccupied ? 'ไม่ว่าง' : 'ว่าง'"
                         />
@@ -182,7 +182,7 @@
       v-model:show="showAssignmentDialog"
       @saved="handleAssignmentSaved"
     />
-    
+
     <TransferPatientDialog
       v-model:show="showTransferDialog_"
       :assignment="selectedAssignmentForTransfer"
@@ -255,7 +255,7 @@ interface AssignmentWithRelations {
   assigned_by: number
   created_at: string
   updated_at: string
-  
+
   // Extended relations
   patient?: {
     patient_name: string
@@ -298,7 +298,7 @@ const filteredBeds = computed(() => {
 
   // Filter by department
   if (selectedDepartment.value) {
-    beds = beds.filter(bed => 
+    beds = beds.filter(bed =>
       bed.departmentBuilding?.department?.department_name === selectedDepartment.value
     )
   }
@@ -328,9 +328,9 @@ const loadDepartmentOptions = () => {
       departments.add(deptName)
     }
   })
-  departmentOptions.value = Array.from(departments).map(name => ({ 
-    label: name, 
-    value: name 
+  departmentOptions.value = Array.from(departments).map(name => ({
+    label: name,
+    value: name
   }))
 }
 
@@ -372,7 +372,7 @@ const showBedHistory = async (bedId: number) => {
   selectedBedId.value = bedId
   showBedHistoryDialog.value = true
   bedHistoryLoading.value = true
-  
+
   try {
     bedHistory.value = await bedAssignmentStore.fetchAssignmentsByBed(bedId)
   } catch (error) {

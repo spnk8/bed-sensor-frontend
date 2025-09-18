@@ -82,10 +82,10 @@ export const useSensorStore = defineStore('sensor', () => {
     try {
       loading.value = true
       error.value = null
-      
+
       // เรียก API endpoint ใหม่ที่สร้างขึ้น
       const response = await axios.post(`${apiUrlSensor}/${sensorId}/unpair`)
-      
+
       if (response.data) {
         // อัพเดต local state
         const sensor = sensors.value.find((s) => s.id === sensorId)
@@ -105,38 +105,42 @@ export const useSensorStore = defineStore('sensor', () => {
   }
 
   // ลบการผูกผู้ป่วยกับ sensor ทั้งหมด
-  async function unpairAllPatients(): Promise<{ success: boolean; message: string; unpaired: number }> {
+  async function unpairAllPatients(): Promise<{
+    success: boolean
+    message: string
+    unpaired: number
+  }> {
     try {
       loading.value = true
       error.value = null
-      
+
       const response = await axios.post(`${apiUrlSensor}/unpair-all`)
-      
+
       if (response.data) {
         // อัพเดต local state - ลบการผูกทั้งหมด
         sensors.value.forEach((sensor) => {
           sensor.patientId = null
           sensor.patient = null
         })
-        
+
         return {
           success: true,
           message: response.data.message,
-          unpaired: response.data.unpaired
+          unpaired: response.data.unpaired,
         }
       }
-      
+
       return {
         success: false,
         message: 'Failed to unpair patients',
-        unpaired: 0
+        unpaired: 0,
       }
     } catch {
       error.value = 'Failed to unpair all patients'
       return {
         success: false,
         message: 'Failed to unpair all patients',
-        unpaired: 0
+        unpaired: 0,
       }
     } finally {
       loading.value = false
@@ -238,7 +242,7 @@ export const useSensorStore = defineStore('sensor', () => {
       const response = await axios.get<Sensor[]>(apiUrlSensor)
       console.log('🔍 Raw sensors API response:', response.data)
       console.log('🔍 First sensor from API:', response.data[0])
-      
+
       sensors.value = response.data
     } catch {
       error.value = 'Failed to fetch sensors'

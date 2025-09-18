@@ -43,7 +43,7 @@
           </q-card-section>
         </q-card>
       </div>
-      
+
       <div class="col-md-3 col-sm-6 col-xs-12">
         <q-card class="stats-card bg-green-1">
           <q-card-section>
@@ -197,8 +197,8 @@
                   <div class="q-gutter-md">
                     <div><strong>หมายเลขเตียง:</strong> {{ selectedBed.bed_id }}</div>
                     <div><strong>แผนก:</strong> {{ getBedLocation(selectedBed) }}</div>
-                    <div><strong>สถานะ:</strong> 
-                      <q-badge 
+                    <div><strong>สถานะ:</strong>
+                      <q-badge
                         :color="selectedBed.patient_id ? 'positive' : 'grey'"
                         :label="selectedBed.patient_id ? 'มีผู้ป่วย' : 'ว่าง'"
                       />
@@ -252,9 +252,9 @@
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="ยกเลิก" @click="closeAssignDialog" />
-          <q-btn 
-            color="primary" 
-            label="ยืนยัน" 
+          <q-btn
+            color="primary"
+            label="ยืนยัน"
             @click="confirmAssignPatient"
             :disable="!patientId"
           />
@@ -286,9 +286,9 @@
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="ยกเลิก" @click="closeTransferDialog" />
-          <q-btn 
-            color="warning" 
-            label="โอนย้าย" 
+          <q-btn
+            color="warning"
+            label="โอนย้าย"
             @click="confirmTransferPatient"
             :disable="!targetBedId"
           />
@@ -343,7 +343,7 @@ const filteredBeds = computed(() => {
       bed.sensor_id?.toString(),
       getBedLocation(bed)
     ].filter(Boolean)
-    
+
     const rowString = searchableFields.join(' ').toLowerCase()
     return rowString.includes(keyword)
   })

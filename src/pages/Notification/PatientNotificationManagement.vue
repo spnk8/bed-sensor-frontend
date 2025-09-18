@@ -259,22 +259,22 @@ interface SensorConfig {
   // Common properties
   enabled?: boolean
   delay?: number
-  
+
   // Threshold can be either number or object with min/max
   threshold?: number | { min?: number; max?: number }
-  
+
   // Bed position sensor specific
   alert_positions?: number[]
   positions?: number[]
   sensitivity?: number
-  
+
   // Heart rate sensor specific
   threshold_low?: number
   threshold_high?: number
   min_rate?: number
   max_rate?: number
   alert_duration?: number
-  
+
   // SpO2 sensor specific
   min_saturation?: number
 }
@@ -345,9 +345,9 @@ const filteredPatients = computed(() => {
   if (!search.value) {
     return patients.value
   }
-  
+
   const needle = search.value.toLowerCase()
-  return patients.value.filter(patient => 
+  return patients.value.filter(patient =>
     patient.name.toLowerCase().includes(needle) ||
     patient.patient_id.toString().includes(needle)
   )
@@ -424,7 +424,7 @@ const updateNotificationSetting = async (notification: NotificationSetting) => {
     await api.patch(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/${notification.id}`, {
       enabled: notification.enabled
     })
-    
+
     Notify.create({
       type: 'positive',
       message: `${notification.enabled ? 'เปิด' : 'ปิด'}การแจ้งเตือนแล้ว`
@@ -443,18 +443,18 @@ const updateNotificationSetting = async (notification: NotificationSetting) => {
 // Save configuration
 const saveConfiguration = async () => {
   if (!selectedNotification.value) return
-  
+
   try {
     await api.patch(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/${selectedNotification.value.id}`, {
       config: configData.value
     })
-    
+
     // Update local data
     const index = notificationSettings.value.findIndex(n => n.id === selectedNotification.value?.id)
     if (index >= 0 && notificationSettings.value[index]) {
       notificationSettings.value[index].config = { ...configData.value }
     }
-    
+
     showDetailConfigDialog.value = false
     Notify.create({
       type: 'positive',

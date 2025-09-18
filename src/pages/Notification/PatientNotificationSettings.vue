@@ -57,7 +57,7 @@
             </q-item-section>
           </q-item>
         </template>
-        
+
         <template v-slot:option="scope">
           <q-item v-bind="scope.itemProps">
             <q-item-section>
@@ -210,9 +210,9 @@
 
         <q-card-actions align="right">
           <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
-          <q-btn 
-            label="บันทึก" 
-            color="primary" 
+          <q-btn
+            label="บันทึก"
+            color="primary"
             @click="saveConfiguration"
           />
         </q-card-actions>
@@ -253,22 +253,22 @@ interface SensorConfig {
   // Common properties
   enabled?: boolean
   delay?: number
-  
+
   // Threshold can be either number or object with min/max
   threshold?: number | { min?: number; max?: number }
-  
+
   // Bed position sensor specific
   alert_positions?: number[]
   positions?: number[]
   sensitivity?: number
-  
+
   // Heart rate sensor specific
   threshold_low?: number
   threshold_high?: number
   min_rate?: number
   max_rate?: number
   alert_duration?: number
-  
+
   // SpO2 sensor specific
   min_saturation?: number
 }
@@ -354,7 +354,7 @@ const filterPatients = (val: string, update: UpdateFunction) => {
 
   update(() => {
     const needle = val.toLowerCase()
-    filteredPatients.value = patients.value.filter(patient => 
+    filteredPatients.value = patients.value.filter(patient =>
       patient.name.toLowerCase().includes(needle) ||
       patient.patient_id.toString().includes(needle)
     )
@@ -421,7 +421,7 @@ const updateNotificationSetting = async (notification: NotificationSetting) => {
     await api.patch(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/${notification.id}`, {
       enabled: notification.enabled
     })
-    
+
     Notify.create({
       type: 'positive',
       message: `${notification.enabled ? 'เปิด' : 'ปิด'}การแจ้งเตือนแล้ว`
@@ -447,18 +447,18 @@ const openConfigDialog = (notification: NotificationSetting) => {
 // Save configuration
 const saveConfiguration = async () => {
   if (!selectedNotification.value) return
-  
+
   try {
     await api.patch(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/${selectedNotification.value.id}`, {
       config: configData.value
     })
-    
+
     // Update local data
     const index = notificationSettings.value.findIndex(n => n.id === selectedNotification.value?.id)
     if (index >= 0 && notificationSettings.value[index]) {
       notificationSettings.value[index].config = { ...configData.value }
     }
-    
+
     showConfigDialog.value = false
     Notify.create({
       type: 'positive',

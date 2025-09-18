@@ -191,7 +191,7 @@ const isEditMode = computed(() => !!props.assignment?.assignment_id)
 
 const availableBedOptions = computed(() => {
   if (isEditMode.value) {
-    return beds.value.filter(bed => 
+    return beds.value.filter(bed =>
       bed.bed_id === formData.value.bed_id || !bed.is_occupied
     )
   }
@@ -216,13 +216,13 @@ const loadPatients = async () => {
 const loadBeds = async () => {
   try {
     const response = await api.get(`${API_ENDPOINTS.BEDS}?with_occupancy=true`)
-    
+
     interface BedResponse {
       bed_id: number
       current_patient_id?: number
       [key: string]: unknown
     }
-    
+
     beds.value = response.data.map((bed: BedResponse) => ({
       ...bed,
       bed_display: `เตียง ${bed.bed_id}`,
@@ -244,7 +244,7 @@ const filterPatients = (val: string, update: (fn: () => void) => void) => {
     } else {
       const needle = val.toLowerCase()
       patientOptions.value = patients.value.filter(
-        patient => 
+        patient =>
           patient.patient_name.toLowerCase().includes(needle) ||
           patient.patient_code?.toLowerCase().includes(needle)
       )
@@ -290,12 +290,12 @@ const onSubmit = async () => {
         message: 'จัดเตียงผู้ป่วยเรียบร้อยแล้ว'
       })
     }
-    
+
     emit('saved')
     closeDialog()
   } catch (error: unknown) {
     console.error('Error saving bed assignment:', error)
-    
+
     interface ErrorResponse {
       response?: {
         data?: {
@@ -303,7 +303,7 @@ const onSubmit = async () => {
         }
       }
     }
-    
+
     const apiError = error as ErrorResponse
     $q.notify({
       type: 'negative',
@@ -319,7 +319,7 @@ watch(() => props.show, (newVal) => {
   if (newVal) {
     void loadPatients()
     void loadBeds()
-    
+
     if (props.assignment) {
       Object.assign(formData.value, {
         ...props.assignment,

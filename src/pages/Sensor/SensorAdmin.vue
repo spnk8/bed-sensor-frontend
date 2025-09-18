@@ -30,9 +30,9 @@
 
       <!-- Add Sensor -->
       <div class="rowcol-2">
-        <q-btn 
-          class="q-px-md bg-white text-black" 
-          flat 
+        <q-btn
+          class="q-px-md bg-white text-black"
+          flat
           style="border: 1px solid #ccc"
           @click="router.push('/sensorsform-page')"
         >
@@ -155,9 +155,9 @@
 
           <q-card-actions align="right">
             <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
-            <q-btn 
-              label="เชื่อม" 
-              color="primary" 
+            <q-btn
+              label="เชื่อม"
+              color="primary"
               @click="confirmPair"
               :disable="!pairTargetBedId"
             />
@@ -193,9 +193,9 @@
 
           <q-card-actions align="right">
             <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
-            <q-btn 
-              label="ย้าย" 
-              color="orange" 
+            <q-btn
+              label="ย้าย"
+              color="orange"
               @click="confirmTransfer"
               :disable="!transferTargetBedId"
             />
@@ -234,18 +234,18 @@ const pairTargetBedId = ref<number | null>(null)
 // Computed for available beds for transfer
 const availableBedsForTransfer = computed(() => {
   if (!selectedSensorForTransfer.value) return []
-  
+
   return bedStore.beds
     .filter(bed => {
       // ไม่แสดงเตียงปัจจุบันที่เซนเซอร์เชื่อมอยู่
       if (bed.bed_id === selectedSensorForTransfer.value?.bed?.bed_id) return false
-      
+
       // ตรวจสอบว่าเตียงนั้นมี sensor type เดียวกันแล้วหรือไม่
-      const existingSensorsOfSameType = sensors.value.filter(sensor => 
-        sensor.bed?.bed_id === bed.bed_id && 
+      const existingSensorsOfSameType = sensors.value.filter(sensor =>
+        sensor.bed?.bed_id === bed.bed_id &&
         sensor.sensorType_Id === selectedSensorForTransfer.value?.sensorType_Id
       )
-      
+
       return existingSensorsOfSameType.length === 0
     })
     .map(bed => ({
@@ -257,15 +257,15 @@ const availableBedsForTransfer = computed(() => {
 // Computed for available beds for pairing
 const availableBedsForPair = computed(() => {
   if (!selectedSensorForPair.value) return []
-  
+
   return bedStore.beds
     .filter(bed => {
       // ตรวจสอบว่าเตียงนั้นมี sensor type เดียวกันแล้วหรือไม่
-      const existingSensorsOfSameType = sensors.value.filter(sensor => 
-        sensor.bed?.bed_id === bed.bed_id && 
+      const existingSensorsOfSameType = sensors.value.filter(sensor =>
+        sensor.bed?.bed_id === bed.bed_id &&
         sensor.sensorType_Id === selectedSensorForPair.value?.sensorType_Id
       )
-      
+
       return existingSensorsOfSameType.length === 0
     })
     .map(bed => ({
@@ -317,10 +317,10 @@ const openPairDialog = (sensor: Sensor) => {
 
 const confirmPair = async () => {
   if (!selectedSensorForPair.value || !pairTargetBedId.value) return
-  
+
   try {
     const success = await sensorStore.assignToBed(selectedSensorForPair.value.id, pairTargetBedId.value)
-    
+
     if (success) {
       await sensorStore.getSensors()
       sensors.value = sensorStore.sensors
@@ -359,11 +359,11 @@ const closeTransferDialog = () => {
 
 const confirmTransfer = async () => {
   if (!selectedSensorForTransfer.value || !transferTargetBedId.value) return
-  
+
   try {
     // ใช้ API assignToBed เพื่อย้ายไปเตียงใหม่
     const success = await sensorStore.assignToBed(selectedSensorForTransfer.value.id, transferTargetBedId.value)
-    
+
     if (success) {
       await sensorStore.getSensors()
       sensors.value = sensorStore.sensors
@@ -384,10 +384,10 @@ onMounted(async () => {
   await sensorStore.getSensorType()
   await bedStore.fetchBeds() // เพิ่มการโหลดข้อมูลเตียง
   sensors.value = sensorStore.sensors
-  
+
   console.log('📊 Sensors data:', sensors.value)
   console.log('🔍 First sensor:', sensors.value[0])
-  
+
   // Check if sensors have bed relationships
   const sensorsWithBeds = sensors.value.filter(s => s.bed)
   console.log('🏥 Sensors with beds:', sensorsWithBeds.length)

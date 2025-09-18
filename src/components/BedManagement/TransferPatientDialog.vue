@@ -144,7 +144,7 @@ const showDialog = computed({
 const currentAssignment = computed(() => props.assignment)
 
 const availableBedOptions = computed(() => {
-  return beds.value.filter(bed => 
+  return beds.value.filter(bed =>
     !bed.is_occupied && bed.bed_id !== currentAssignment.value?.bed_id
   )
 })
@@ -153,13 +153,13 @@ const availableBedOptions = computed(() => {
 const loadBeds = async () => {
   try {
     const response = await api.get(`${API_ENDPOINTS.BEDS}?with_occupancy=true`)
-    
+
     interface BedResponse {
       bed_id: number
       current_patient_id?: number
       [key: string]: unknown
     }
-    
+
     beds.value = response.data.map((bed: BedResponse) => ({
       ...bed,
       bed_display: `เตียง ${bed.bed_id}`,
@@ -201,17 +201,17 @@ const onTransfer = async () => {
   try {
     const endpoint = API_ENDPOINTS.BED_TRANSFER_PATIENT(currentAssignment.value.assignment_id)
     await api.post(endpoint, transferData.value)
-    
+
     $q.notify({
       type: 'positive',
       message: 'ย้ายผู้ป่วยเรียบร้อยแล้ว'
     })
-    
+
     emit('transferred')
     closeDialog()
   } catch (error: unknown) {
     console.error('Error transferring patient:', error)
-    
+
     interface ErrorResponse {
       response?: {
         data?: {
@@ -219,7 +219,7 @@ const onTransfer = async () => {
         }
       }
     }
-    
+
     const apiError = error as ErrorResponse
     $q.notify({
       type: 'negative',

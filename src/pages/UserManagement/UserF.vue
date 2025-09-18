@@ -246,7 +246,7 @@
               />
             </div>
           </div> -->
-          <!-- 
+          <!--
           <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
               <label style="font-size: large">เลขเตียง</label>

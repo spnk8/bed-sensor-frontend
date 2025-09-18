@@ -34,7 +34,7 @@
           <q-icon name="add" class="q-mr-sm" />
           เพิ่มเตียง
         </q-btn>
-        
+
         <q-btn class="q-px-md bg-white text-black" flat style="border: 1px solid #ccc">
           <q-menu>
             <q-list style="min-width: 150px">
@@ -80,7 +80,7 @@
           </q-card-section>
         </q-card>
       </div>
-      
+
       <div class="col-md-3 col-sm-6 col-xs-12">
         <q-card class="stats-card bg-green-1">
           <q-card-section>
@@ -251,8 +251,8 @@
                   <div class="q-gutter-md">
                     <div><strong>หมายเลขเตียง:</strong> {{ selectedBed.bed_id }}</div>
                     <div><strong>แผนก:</strong> {{ getBedLocation(selectedBed) }}</div>
-                    <div><strong>สถานะ:</strong> 
-                      <q-badge 
+                    <div><strong>สถานะ:</strong>
+                      <q-badge
                         :color="selectedBed.patient_id ? 'positive' : 'grey'"
                         :label="selectedBed.patient_id ? 'มีผู้ป่วย' : 'ว่าง'"
                       />
@@ -328,7 +328,7 @@ const filteredBeds = computed(() => {
       bed.sensor_id?.toString(),
       getBedLocation(bed)
     ].filter(Boolean)
-    
+
     const rowString = searchableFields.join(' ').toLowerCase()
     return rowString.includes(keyword)
   })
@@ -418,7 +418,7 @@ const deleteBed = async (bed: Bed) => {
     `คุณต้องการลบเตียง ${bed.bed_id} ใช่หรือไม่?`,
     'confirm-cancel'
   )
-  
+
   if (isConfirmed) {
     try {
       await bedStore.deleteBed(bed.bed_id)
@@ -441,7 +441,7 @@ const deleteBulk = async () => {
     `คุณต้องการลบเตียงที่เลือก ${selected.value.length} รายการใช่หรือไม่?`,
     'confirm-cancel'
   )
-  
+
   if (isConfirmed) {
     try {
       for (const bed of selected.value) {
