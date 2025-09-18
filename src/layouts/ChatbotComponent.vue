@@ -28,8 +28,8 @@
           <q-separator />
           <q-card-section style="height: 380px; overflow-y: auto">
             <div v-for="(msg, i) in messages" :key="i">
-              <b>{{ msg.role }}</b
-              >: {{ msg.text }}
+              <b>{{ msg.role }}</b>
+              <template v-if="msg.text">: {{ msg.text }}</template>
             </div>
           </q-card-section>
           <q-separator />
@@ -52,24 +52,33 @@
 </template>
 
 <script setup lang="ts">
+import { usellmStore } from 'src/stores/llmStore/llmStore'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { ref } from 'vue'
 
 const authStore = useAuthStore()
+const llmStore = usellmStore()
 const open = ref(false)
 const user = authStore.currentUser
 const input = ref('')
+const userMessage = ref('')
 
-const messages = ref([{ role: 'bot', text: 'สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ?' }])
+const messages = ref([{ role: '', text: '' }])
 
 function toggleChat() {
   open.value = !open.value
 }
 
-function send() {
+async function send() {
   if (!input.value) return
-  messages.value.push({ role: user?.name ?? 'user', text: input.value })
+  userMessage.value = input.value
   input.value = ''
+  messages.value.push({ role: user?.name ?? 'user', text: userMessage.value })
+  await llmStore.sendChatToLLM(userMessage.value).then(() => {
+    if (llmStore.Message) {
+      messages.value.push({ role: 'HealthMate', text: llmStore.Message })
+    }
+  })
 }
 </script>
 
