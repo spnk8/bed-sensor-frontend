@@ -131,7 +131,7 @@ onMounted(async () => {
       name.value = building.build_name
       lat.value = String(building.lat)
       lng.value = String(building.lng)
-      selectedSite.value = building.sites_id
+      selectedSite.value = building.site_id
       globalId.value = building.global_id
     }
   }
@@ -159,7 +159,7 @@ const submitForm = async () => {
     build_name: name.value.trim(),
     lat: parseFloat(lat.value),
     lng: parseFloat(lng.value),
-    sites_id: selectedSite.value,
+    site_id: selectedSite.value,
     global_id: globalId.value,
   }
 

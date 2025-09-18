@@ -17,6 +17,7 @@ export const API_ENDPOINTS = {
 
   // Notifications
   NOTIFICATIONS: '/notification',
+  NOTIFICATION_SETTINGS: '/notification-setting',
   HISTORY_NOTIFICATIONS: '/history-notification',
 
   // Sensors
@@ -56,8 +57,22 @@ export const API_ENDPOINTS = {
   DEPARTMENTS: '/departments',
   DEPARTMENT_BUILDINGS: '/department-buildings',
 
-  // Beds
+  // Beds & Bed Management
   BEDS: '/beds',
+  BED_ASSIGNMENTS: '/bed-assignments',
+  BED_SENSORS: '/bed-sensors',
+  
+  // Advanced Bed Operations
+  BED_ASSIGN_PATIENT: '/bed-assignments',
+  BED_TRANSFER_PATIENT: (assignmentId: number) => `/bed-assignments/${assignmentId}/transfer`,
+  BED_DISCHARGE_PATIENT: (assignmentId: number) => `/bed-assignments/${assignmentId}/discharge`,
+  BED_ASSIGNMENTS_BY_PATIENT: (patientId: number) => `/bed-assignments/patient/${patientId}`,
+  BED_ASSIGNMENTS_BY_BED: (bedId: number) => `/bed-assignments/bed/${bedId}`,
+  
+  // Notification History
+  NOTIFICATION_HISTORY: '/notification-history',
+  NOTIFICATION_RESOLVE: (historyId: number) => `/notification-history/${historyId}/resolve`,
+  NOTIFICATION_ACKNOWLEDGE: (historyId: number) => `/notification-history/${historyId}/acknowledge`,
 }
 
 // Helper function to build full URL

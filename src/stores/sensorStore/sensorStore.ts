@@ -82,19 +82,62 @@ export const useSensorStore = defineStore('sensor', () => {
     try {
       loading.value = true
       error.value = null
-      const sensor = sensors.value.find((s) => s.id === sensorId)
-      if (!sensor) {
-        error.value = 'Sensor not found'
-        return false
+      
+      // เรียก API endpoint ใหม่ที่สร้างขึ้น
+      const response = await axios.post(`${apiUrlSensor}/${sensorId}/unpair`)
+      
+      if (response.data) {
+        // อัพเดต local state
+        const sensor = sensors.value.find((s) => s.id === sensorId)
+        if (sensor) {
+          sensor.patientId = null
+          sensor.patient = null
+        }
+        return true
       }
-      // Update sensor to unpair
-      sensor.patientId = null
-      sensor.patient = null
-      const response = await axios.put<Sensor>(`${apiUrlSensor}/${sensorId}`, sensor)
-      return response.data ? true : false
-    } catch {
-      error.value = 'Failed to delete sensor'
       return false
+    } catch {
+      error.value = 'Failed to unpair patient from sensor'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // ลบการผูกผู้ป่วยกับ sensor ทั้งหมด
+  async function unpairAllPatients(): Promise<{ success: boolean; message: string; unpaired: number }> {
+    try {
+      loading.value = true
+      error.value = null
+      
+      const response = await axios.post(`${apiUrlSensor}/unpair-all`)
+      
+      if (response.data) {
+        // อัพเดต local state - ลบการผูกทั้งหมด
+        sensors.value.forEach((sensor) => {
+          sensor.patientId = null
+          sensor.patient = null
+        })
+        
+        return {
+          success: true,
+          message: response.data.message,
+          unpaired: response.data.unpaired
+        }
+      }
+      
+      return {
+        success: false,
+        message: 'Failed to unpair patients',
+        unpaired: 0
+      }
+    } catch {
+      error.value = 'Failed to unpair all patients'
+      return {
+        success: false,
+        message: 'Failed to unpair all patients',
+        unpaired: 0
+      }
     } finally {
       loading.value = false
     }
@@ -114,6 +157,57 @@ export const useSensorStore = defineStore('sensor', () => {
       return true
     } catch {
       error.value = 'Failed to delete sensor'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // Remove sensor from bed
+  async function removeFromBed(sensorId: number): Promise<boolean> {
+    try {
+      loading.value = true
+      error.value = null
+
+      await axios.post(`${apiUrlSensor}/${sensorId}/remove-from-bed`)
+
+      // Update local state
+      const sensor = sensors.value.find((s) => s.id === sensorId)
+      if (sensor) {
+        sensor.bed_id = null
+        sensor.bed = null
+      }
+
+      return true
+    } catch {
+      error.value = 'Failed to remove sensor from bed'
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // Assign sensor to bed
+  async function assignToBed(sensorId: number, bedId: number): Promise<boolean> {
+    try {
+      loading.value = true
+      error.value = null
+
+      console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
+      const response = await axios.post(`${apiUrlSensor}/${sensorId}/assign-bed/${bedId}`)
+      console.log('✅ Assign sensor response:', response.data)
+
+      // Update local state
+      const sensor = sensors.value.find((s) => s.id === sensorId)
+      if (sensor) {
+        sensor.bed_id = bedId
+        // Note: bed object will be updated when we refresh the sensors list
+      }
+
+      return true
+    } catch (assignError) {
+      console.error('❌ Error assigning sensor to bed:', assignError)
+      error.value = 'Failed to assign sensor to bed'
       return false
     } finally {
       loading.value = false
@@ -142,6 +236,9 @@ export const useSensorStore = defineStore('sensor', () => {
       error.value = null
 
       const response = await axios.get<Sensor[]>(apiUrlSensor)
+      console.log('🔍 Raw sensors API response:', response.data)
+      console.log('🔍 First sensor from API:', response.data[0])
+      
       sensors.value = response.data
     } catch {
       error.value = 'Failed to fetch sensors'
@@ -392,6 +489,9 @@ export const useSensorStore = defineStore('sensor', () => {
     addStatus,
     refresh,
     unPairPatient,
+    unpairAllPatients,
+    removeFromBed,
+    assignToBed,
     clearError,
     resetStore,
 

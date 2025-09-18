@@ -3,7 +3,7 @@ export interface User {
   role_id: number | null
   name: string
   user_password: string
-  sites_id: number | null
+  site_id: number | null
   user_name: string
   last_name: string
   build_id: number | null
@@ -12,6 +12,28 @@ export interface User {
   floor_id: number | null
   profile_id: number
   department_id: number | null
+}
+
+export interface Sensor {
+  sensor_id: number
+  sensor_type_id: number
+  mac: string
+  name: string
+  description?: string
+  hash?: string
+  created_at: Date
+  updated_at: Date
+}
+
+export interface Notification {
+  id: number
+  patient_id?: number
+  title: string
+  message: string
+  type: 'info' | 'warning' | 'error' | 'success'
+  read: boolean
+  created_at: Date
+  updated_at: Date
 }
 export interface Site {
   id: number
@@ -34,7 +56,7 @@ export interface Building {
   build_name: string
   lat: number
   lng: number
-  sites_id: number | null
+  site_id: number | null
   global_id: number
 }
 export interface Profile {
@@ -44,7 +66,7 @@ export interface Profile {
   email: string
   line_id: string
   photo: string
-  sites_id: number | null
+  site_id: number | null
 }
 
 export interface Floor {
@@ -117,6 +139,8 @@ export interface Sensor {
   sensorStatus: string
   patientId?: number | null
   patient?: Patient | null
+  bed?: Bed | null
+  bed_id?: number | null
 }
 
 export interface SensorType {
@@ -273,6 +297,7 @@ export interface Bed {
 
 export interface BedRow {
   bed_id: number
+  department_building_id?: number
   department_name?: string
   building_name?: string
   floor_name?: string

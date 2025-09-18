@@ -77,6 +77,147 @@ export const useBedStore = defineStore('bed', () => {
     }
   }
 
+  const assignPatientToBed = async (bedId: number, patientId: number) => {
+    try {
+      // ตรวจสอบว่าผู้ป่วยนี้ถูกใช้ในเตียงอื่นแล้วหรือไม่
+      const allBedsRes = await axios.get(buildApiUrl(API_ENDPOINTS.BEDS))
+      const occupiedBed = allBedsRes.data.find((bed: { bed_id: number; patient_id: number | null }) => bed.patient_id === patientId)
+      
+      if (occupiedBed) {
+        throw new Error(`ผู้ป่วยนี้อยู่ในเตียง ${occupiedBed.bed_id} อยู่แล้ว กรุณาย้ายผู้ป่วยออกก่อน`)
+      }
+      
+      // ตรวจสอบว่าเตียงปลายทางว่างหรือไม่
+      const targetBedRes = await axios.get(buildApiUrl(`${API_ENDPOINTS.BEDS}/${bedId}`))
+      if (targetBedRes.data.patient_id) {
+        throw new Error(`เตียง ${bedId} มีผู้ป่วยอยู่แล้ว`)
+      }
+      
+      // อัปเดต bed โดยตรง เพิ่ม patient_id
+      const updateData = {
+        patient_id: patientId
+      }
+      
+      console.log('Assigning patient - URL:', buildApiUrl(`${API_ENDPOINTS.BEDS}/${bedId}`))
+      console.log('Assigning patient - Data:', updateData)
+      
+      const res = await axios.patch(buildApiUrl(`${API_ENDPOINTS.BEDS}/${bedId}`), updateData)
+      
+      // อัปเดตข้อมูลใน store โดยตรง แทนการเรียก fetchBeds()
+      const bedIndex = beds.value.findIndex(b => b.bed_id === bedId)
+      if (bedIndex !== -1) {
+        const currentBed = beds.value[bedIndex]
+        if (currentBed) {
+          beds.value[bedIndex] = {
+            ...currentBed,
+            patient_id: patientId
+          } as typeof currentBed
+        }
+      }
+      
+      return res.data
+    } catch (err: unknown) {
+      const axiosErr = err as AxiosError
+      console.error('Assignment error details:', axiosErr.response?.data || axiosErr.message)
+      error.value = axiosErr.message || 'Failed to assign patient to bed'
+      throw err
+    }
+  }
+
+  const removePatientFromBed = async (bedId: number) => {
+    try {
+      // ลบ patient_id ออกจาก bed (set เป็น null)
+      const updateData = {
+        patient_id: null
+      }
+      
+      const res = await axios.patch(buildApiUrl(`${API_ENDPOINTS.BEDS}/${bedId}`), updateData)
+      
+      // อัปเดตข้อมูลใน store โดยตรง
+      const bedIndex = beds.value.findIndex(b => b.bed_id === bedId)
+      if (bedIndex !== -1) {
+        const currentBed = beds.value[bedIndex]
+        if (currentBed) {
+          beds.value[bedIndex] = {
+            ...currentBed,
+            patient_id: null
+          } as typeof currentBed
+        }
+      }
+      
+      return res.data
+    } catch (err: unknown) {
+      const axiosErr = err as AxiosError
+      error.value = axiosErr.message || 'Failed to remove patient from bed'
+      throw err
+    }
+  }
+
+  const transferPatient = async (sourceBedId: number, targetBedId: number) => {
+    try {
+      console.log('Transferring patient from bed', sourceBedId, 'to bed', targetBedId)
+      
+      // ดึงข้อมูลเตียงต้นทางเพื่อเอา patient_id
+      const sourceBed = await axios.get(buildApiUrl(`${API_ENDPOINTS.BEDS}/${sourceBedId}`))
+      const patientId = sourceBed.data.patient_id
+      
+      console.log('Source bed patient_id:', patientId)
+      
+      if (!patientId) {
+        throw new Error('ไม่มีผู้ป่วยในเตียงต้นทาง')
+      }
+      
+      // ตรวจสอบว่าเตียงปลายทางว่างหรือไม่
+      const targetBed = await axios.get(buildApiUrl(`${API_ENDPOINTS.BEDS}/${targetBedId}`))
+      if (targetBed.data.patient_id) {
+        throw new Error(`เตียงปลายทาง ${targetBedId} มีผู้ป่วยอยู่แล้ว`)
+      }
+      
+      console.log('Moving patient', patientId, 'from bed', sourceBedId, 'to bed', targetBedId)
+      
+      // ลบ patient_id จากเตียงต้นทาง
+      await axios.patch(buildApiUrl(`${API_ENDPOINTS.BEDS}/${sourceBedId}`), {
+        patient_id: null
+      })
+      
+      // เพิ่ม patient_id ไปยังเตียงปลายทาง
+      await axios.patch(buildApiUrl(`${API_ENDPOINTS.BEDS}/${targetBedId}`), {
+        patient_id: patientId
+      })
+      
+      // อัปเดตข้อมูลใน store โดยตรง
+      const sourceBedIndex = beds.value.findIndex(b => b.bed_id === sourceBedId)
+      const targetBedIndex = beds.value.findIndex(b => b.bed_id === targetBedId)
+      
+      if (sourceBedIndex !== -1) {
+        const sourceBed = beds.value[sourceBedIndex]
+        if (sourceBed) {
+          beds.value[sourceBedIndex] = {
+            ...sourceBed,
+            patient_id: null
+          } as typeof sourceBed
+        }
+      }
+      
+      if (targetBedIndex !== -1) {
+        const targetBed = beds.value[targetBedIndex]
+        if (targetBed) {
+          beds.value[targetBedIndex] = {
+            ...targetBed,
+            patient_id: patientId
+          } as typeof targetBed
+        }
+      }
+      
+      return true
+    } catch (err: unknown) {
+      const axiosErr = err as AxiosError
+      console.error('Transfer error:', axiosErr.response?.data || axiosErr.message)
+      error.value = axiosErr.message || 'Failed to transfer patient'
+      throw err
+    }
+  }
+
   return {
     beds,
     loading,
@@ -86,5 +227,8 @@ export const useBedStore = defineStore('bed', () => {
     createBed,
     updateBed,
     deleteBed,
+    assignPatientToBed,
+    removePatientFromBed,
+    transferPatient,
   }
 })

@@ -62,7 +62,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'SensorNurse',
-        component: () => import('pages/Sensor/SensorNurse.vue'),
+        component: () => import('pages/Notification/PatientNotificationManagement.vue'),
       },
     ],
     meta: { requireAuth: true },
@@ -148,6 +148,18 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'NotiNurse',
         component: () => import('pages/Notification/NotiNurse.vue'),
+      },
+    ],
+    meta: { requireAuth: true },
+  },
+  {
+    path: '/patient-notification-settings',
+    component: () => import('layouts/MainLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'PatientNotificationSettings',
+        component: () => import('pages/Notification/PatientNotificationSettings.vue'),
       },
     ],
     meta: { requireAuth: true },
@@ -312,7 +324,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: '',
         name: 'Bed Management',
-        component: () => import('pages/BedManagement/BedManagement.vue'),
+        component: () => import('pages/BedManagement/BedManagementWrapper.vue'),
       },
     ],
     meta: { requireAuth: true },

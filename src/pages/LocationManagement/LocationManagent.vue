@@ -169,8 +169,8 @@ onMounted(async () => {
 // รวมข้อมูล site + จำนวน building/user/sensor (mock sensor เป็น 0)
 const sites = computed(() => {
   return siteStore.sites.map((site) => {
-    const buildingCount = buildingStore.buildings.filter((b) => b.sites_id === site.id).length
-    const userCount = userStore.users.filter((u) => u.sites_id === site.id).length
+    const buildingCount = buildingStore.buildings.filter((b) => b.site_id === site.id).length
+    const userCount = userStore.users.filter((u) => u.site_id === site.id).length
     const patientCount = patientStore.patients.filter((p) => p.site_id === site.id).length
 
     return {

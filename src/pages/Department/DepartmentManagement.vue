@@ -72,17 +72,21 @@
               round
               dense
               color="primary"
-              icon="edit"
+              icon="create"
               style="margin-right: 4px"
               @click="router.push({ name: 'DepartmentForm', params: { id: props.row.id } })"
-            />
+            >
+              <q-tooltip>แก้ไขแผนก</q-tooltip>
+            </q-btn>
             <q-btn
               round
               dense
               color="negative"
               icon="delete"
               @click="confirmDelete(props.row.id)"
-            />
+            >
+              <q-tooltip>ลบแผนก</q-tooltip>
+            </q-btn>
           </q-td>
         </template>
       </q-table>

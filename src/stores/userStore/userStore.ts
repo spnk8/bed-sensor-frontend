@@ -90,11 +90,11 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-    async function fetchAdminAllUsers( sites_id: number): Promise<User[]> {
+    async function fetchAdminAllUsers( site_id: number): Promise<User[]> {
     try {
       loading.value = true
       error.value = null
-      const response = await axios.get<User[]>(`${apiUrlUsers}/site/${sites_id}`)
+      const response = await axios.get<User[]>(`${apiUrlUsers}/site/${site_id}`)
       users.value = response.data
       console.log('Fetched cu:', useAuthStore().currentUser)
 
@@ -109,11 +109,11 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-      async function fetchStaffAllUsers( sites_id: number): Promise<User[]> {
+      async function fetchStaffAllUsers( site_id: number): Promise<User[]> {
     try {
       loading.value = true
       error.value = null
-      const response = await axios.get<User[]>(`${apiUrlUsers}/staff/${sites_id}`)
+      const response = await axios.get<User[]>(`${apiUrlUsers}/staff/${site_id}`)
       users.value = response.data
       console.log('Fetched cu:', useAuthStore().currentUser)
 
@@ -211,7 +211,7 @@ export const useUserStore = defineStore('user', () => {
       role_id: null,
       name: '',
       user_password: '',
-      sites_id: null,
+      site_id: null,
       user_name: '',
       last_name: '',
       build_id: null,

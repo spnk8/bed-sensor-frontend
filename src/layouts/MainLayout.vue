@@ -14,9 +14,9 @@
         <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
         <q-space />
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
-          <q-badge v-if="activeNotificationsCount > 0" color="red" floating>{{
+          <!-- <q-badge v-if="activeNotificationsCount > 0" color="red" floating>{{
             activeNotificationsCount
-          }}</q-badge>
+          }}</q-badge> -->
           <q-menu anchor="bottom right" self="top right">
             <q-list style="min-width: 350px">
               <q-item-label
@@ -282,7 +282,8 @@ authStore.loadLocalStorage()
 function getThaiMenuTitle(englishTitle: string): string {
   const titleMap: Record<string, string> = {
     Patients: 'ข้อมูลผู้ป่วย',
-    'Sensor Management': 'การจัดการเซ็นเซอร์',
+    'Sensor Management': 'จัดการเซ็นเซอร์',
+    'Notification Management': 'จัดการแจ้งเตือน',
     Dashboard: 'แดชบอร์ด',
     'User Management': 'จัดการผู้ใช้',
     'Location Management': 'จัดการสถานที่',
@@ -295,8 +296,8 @@ function getThaiMenuTitle(englishTitle: string): string {
 const linksList: EssentialLinkProps[] = [
   { title: 'Patients', icon: 'folder_open', link: '/patients-page', role: [1, 3] },
   {
-    title: 'Sensor Management',
-    icon: 'settings',
+    title: 'Notification Management',
+    icon: 'notifications',
     link: '/sensorsmanagement-page',
     role: [1],
     group: 'manage',
@@ -306,6 +307,7 @@ const linksList: EssentialLinkProps[] = [
     icon: 'settings',
     link: '/sensorsmanagementadmin-page',
     role: [2, 3, 5],
+    group: 'manage',
   },
   {
     title: 'จัดการผู้ป่วย',
@@ -414,9 +416,9 @@ async function confirmAll() {
   }
 }
 
-const activeNotificationsCount = computed(() => {
-  return notifications.value.filter((noti) => noti.isActive).length
-})
+// const activeNotificationsCount = computed(() => {
+//   return notifications.value.filter((noti) => noti.isActive).length
+// })
 
 const manageLinks = computed(() => {
   return filteredLinks.value.filter((link) => link.group === 'manage')

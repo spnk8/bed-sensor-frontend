@@ -387,8 +387,8 @@ onMounted(async () => {
       ProfileFormData.value = profileStore.profileData
       uploadedImage.value = ''
       // 👉 Fetch buildings for the selected site in edit mode
-      if (UserFormData.value.sites_id) {
-        await buildingStore.getbuildingsBySiteId(UserFormData.value.sites_id)
+      if (UserFormData.value.site_id) {
+        await buildingStore.getbuildingsBySiteId(UserFormData.value.site_id)
         buildingOptions.value = buildingStore.buildings.map((bui) => ({
           label: bui.build_name,
           value: bui.id,
@@ -444,10 +444,10 @@ const buildingModel = computed({
 })
 
 const siteModel = computed({
-  get: () => UserFormData.value?.sites_id ?? null,
+  get: () => UserFormData.value?.site_id ?? null,
   set: (value: number) => {
     if (UserFormData.value) {
-      UserFormData.value.sites_id = value
+      UserFormData.value.site_id = value
     }
   },
 })
@@ -529,7 +529,7 @@ const submitForm = async () => {
       if (ProfileFormData.value) {
         ProfileFormData.value.name = UserFormData.value.name
         ProfileFormData.value.surname = UserFormData.value.last_name
-        ProfileFormData.value.sites_id = UserFormData.value.sites_id
+        ProfileFormData.value.site_id = UserFormData.value.site_id
         await profileStore.updateprofile(ProfileFormData.value.id, ProfileFormData.value)
         ProfileId = ProfileFormData.value.id
         await profileStore.getCurrentProfileById(ProfileId)
@@ -541,7 +541,7 @@ const submitForm = async () => {
       if (ProfileFormData.value) {
         ProfileFormData.value.name = UserFormData.value.name
         ProfileFormData.value.surname = UserFormData.value.last_name
-        ProfileFormData.value.sites_id = UserFormData.value.sites_id
+        ProfileFormData.value.site_id = UserFormData.value.site_id
         newProfile = await profileStore.createprofile(ProfileFormData.value)
       }
       if (newUser && newUser.id) {
