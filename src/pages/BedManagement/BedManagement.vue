@@ -94,7 +94,7 @@
             >
               <q-tooltip>เชื่อมผู้ป่วยกับเตียง</q-tooltip>
             </q-btn>
-            
+
             <!-- ปุ่มย้ายผู้ป่วย -->
             <q-btn
               round
@@ -107,7 +107,7 @@
             >
               <q-tooltip>ย้ายผู้ป่วยไปเตียงอื่น</q-tooltip>
             </q-btn>
-            
+
             <!-- ปุ่มเอาผู้ป่วยออก -->
             <q-btn
               round
@@ -120,7 +120,7 @@
             >
               <q-tooltip>เอาผู้ป่วยออกจากเตียง</q-tooltip>
             </q-btn>
-            
+
             <!-- ปุ่มแก้ไขเตียง (Admin เท่านั้น) -->
             <q-btn
               v-if="isAdmin"
@@ -133,7 +133,7 @@
             >
               <q-tooltip>แก้ไขข้อมูลเตียง</q-tooltip>
             </q-btn>
-            
+
             <!-- ปุ่มลบเตียง (Admin เท่านั้น) -->
             <q-btn
               v-if="isAdmin"
@@ -189,7 +189,7 @@
                 </q-item-section>
               </q-item>
             </template>
-            
+
             <template v-slot:option="scope">
               <q-item v-bind="scope.itemProps">
                 <q-item-section>
@@ -203,9 +203,9 @@
 
         <q-card-actions align="right">
           <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
-          <q-btn 
-            label="เชื่อม" 
-            color="primary" 
+          <q-btn
+            label="เชื่อม"
+            color="primary"
             @click="confirmAssignPatient"
             :disable="!selectedPatient || availablePatients.length === 0"
           />
@@ -239,9 +239,9 @@
 
         <q-card-actions align="right">
           <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
-          <q-btn 
-            label="ย้าย" 
-            color="orange" 
+          <q-btn
+            label="ย้าย"
+            color="orange"
             @click="confirmTransferPatient"
             :disable="!targetBedId"
           />
@@ -287,7 +287,7 @@ const filteredBeds = computed(() => {
     const searchableFields = [
       row.bed_id?.toString(),
       row.department_name,
-      row.building_name, 
+      row.building_name,
       row.floor_name,
     ].filter(Boolean)
     return searchableFields.join(' ').toLowerCase().includes(keyword)
@@ -298,7 +298,7 @@ const filteredBeds = computed(() => {
 const availablePatients = computed(() => {
   // ใช้ข้อมูลผู้ป่วยจาก patient store
   const allPatients = patientStore.patients
-  
+
   // หาผู้ป่วยที่ถูกใช้แล้วจากระบบ (format: "ผู้ป่วย ID: X")
   const usedPatientIds = beds.value
     .filter(bed => bed.patient?.name)
@@ -339,10 +339,10 @@ const removePatient = async (bed: BedRow) => {
   isProcessing.value = true
   try {
     console.log('Removing patient from bed', bed.bed_id)
-    
+
     // เรียก API เพื่อลบผู้ป่วยออกจากเตียง
     await bedStore.removePatientFromBed(bed.bed_id)
-    
+
     // อัปเดตข้อมูลใน frontend
     const bedIndex = beds.value.findIndex(b => b.bed_id === bed.bed_id)
     if (bedIndex !== -1) {
@@ -374,7 +374,7 @@ const availableBedsOptions = computed(() => {
       label: `เตียง ${bed.bed_id} - ${bed.department_name}`,
       value: bed.bed_id
     }))
-  
+
   console.log('Available beds for transfer:', availableBeds)
   return availableBeds
 })
@@ -386,24 +386,24 @@ const confirmTransferPatient = async () => {
   try {
     console.log('Transfer - selectedBed:', selectedBed.value.bed_id)
     console.log('Transfer - targetBedId:', targetBedId.value, typeof targetBedId.value)
-    
+
     // ตรวจสอบ type ของ targetBedId.value
-    const targetId = typeof targetBedId.value === 'object' && targetBedId.value !== null 
-      ? (targetBedId.value as { value: number }).value 
+    const targetId = typeof targetBedId.value === 'object' && targetBedId.value !== null
+      ? (targetBedId.value as { value: number }).value
       : targetBedId.value
-    
+
     console.log('Transfer - final targetId:', targetId)
-    
+
     // เก็บข้อมูลผู้ป่วยปัจจุบันก่อนย้าย
     const currentPatientInfo = selectedBed.value.patient
-    
+
     // เรียก API เพื่อย้ายผู้ป่วย
     await bedStore.transferPatient(selectedBed.value.bed_id, targetId)
-    
+
     // อัปเดตข้อมูลใน frontend
     const sourceBedIndex = beds.value.findIndex(b => b.bed_id === selectedBed.value!.bed_id)
     const targetBedIndex = beds.value.findIndex(b => b.bed_id === targetId)
-    
+
     if (sourceBedIndex !== -1) {
       const sourceBed = beds.value[sourceBedIndex]
       if (sourceBed) {
@@ -413,7 +413,7 @@ const confirmTransferPatient = async () => {
         beds.value[sourceBedIndex] = bedWithoutPatient as BedRow
       }
     }
-    
+
     if (targetBedIndex !== -1 && currentPatientInfo) {
       const targetBed = beds.value[targetBedIndex]
       if (targetBed) {
@@ -424,9 +424,9 @@ const confirmTransferPatient = async () => {
         } as BedRow
       }
     }
-    
+
     showTransferDialog.value = false
-    
+
     // Reset form
     targetBedId.value = null
   } catch (error) {
@@ -445,7 +445,7 @@ const confirmAssignPatient = async () => {
     console.log('patient_id to search:', selectedPatient.value.value)
     console.log('bedStore methods:', Object.keys(bedStore))
     console.log('assignPatientToBed exists:', typeof bedStore.assignPatientToBed)
-    
+
     // หาข้อมูลผู้ป่วยจาก patient store
     const selectedPatientData = patientStore.patients.find(p => p.patient_id === selectedPatient.value!.value)
     if (!selectedPatientData) {
@@ -454,7 +454,7 @@ const confirmAssignPatient = async () => {
     }
 
     console.log('Assigning patient', selectedPatientData.name, 'to bed', selectedBed.value.bed_id)
-    
+
     // เรียก API เพื่ออัปเดต database
     if (typeof bedStore.assignPatientToBed === 'function') {
       await bedStore.assignPatientToBed(selectedBed.value.bed_id, selectedPatientData.patient_id)
@@ -466,7 +466,7 @@ const confirmAssignPatient = async () => {
       // })
       console.log('Would call API to assign patient', selectedPatientData.patient_id, 'to bed', selectedBed.value.bed_id)
     }
-    
+
     // อัปเดตข้อมูลเตียงใน frontend
     const bedIndex = beds.value.findIndex(b => b.bed_id === selectedBed.value!.bed_id)
     if (bedIndex !== -1) {
@@ -479,17 +479,17 @@ const confirmAssignPatient = async () => {
         } as BedRow
       }
     }
-    
+
     showAssignDialog.value = false
-    
+
     // Reset form
     selectedPatient.value = null
   } catch (error: unknown) {
     console.error('Error assigning patient:', error)
-    
+
     // แสดง error message ที่เหมาะสม
     let errorMessage = 'เกิดข้อผิดพลาดในการเชื่อมผู้ป่วย'
-    
+
     if (error && typeof error === 'object' && 'response' in error) {
       const axiosError = error as { response?: { data?: { message?: string } } }
       if (axiosError.response?.data?.message) {
@@ -503,14 +503,14 @@ const confirmAssignPatient = async () => {
         }
       }
     }
-    
+
     // แสดง error notification (ใช้ Quasar Notify)
     // $q.notify({
     //   type: 'negative',
     //   message: errorMessage,
     //   position: 'top'
     // })
-    
+
     alert(errorMessage) // ใช้ alert ชั่วคราว
   } finally {
     isProcessing.value = false
@@ -519,7 +519,7 @@ const confirmAssignPatient = async () => {
 
 const deleteBed = async (bed: BedRow) => {
   if (!confirm(`ต้องการลบเตียง ${bed.bed_id} หรือไม่?`)) return
-  
+
   if (bed.patient?.name) {
     alert('ไม่สามารถลบเตียงที่มีผู้ป่วยอยู่ได้ กรุณาย้ายผู้ป่วยออกก่อน')
     return
@@ -528,7 +528,7 @@ const deleteBed = async (bed: BedRow) => {
   isProcessing.value = true
   try {
     await bedStore.deleteBed(bed.bed_id)
-    
+
     // ลบจาก frontend
     const bedIndex = beds.value.findIndex(b => b.bed_id === bed.bed_id)
     if (bedIndex !== -1) {
@@ -553,13 +553,13 @@ onMounted(async () => {
       bedStore.fetchBeds(),
       patientStore.fetchAllActivePatients()
     ])
-    
+
     beds.value = bedStore.beds.map((b: typeof bedStore.beds[0]) => ({
       bed_id: b.bed_id,
       department_building_id: b.department_building_id,
       department_name: b.departmentBuilding?.department?.name ?? '-',
       building_name: b.departmentBuilding?.building?.build_name ?? '-',
-      floor_name: b.departmentBuilding?.floor?.floor_name ?? '-', 
+      floor_name: b.departmentBuilding?.floor?.floor_name ?? '-',
       ...(b.patient_id && { patient: { name: `ผู้ป่วย ID: ${b.patient_id}` } }),
     }))
   } catch (error) {
@@ -577,7 +577,7 @@ const columns: QTableProps['columns'] = [
   },
   {
     name: 'department',
-    label: 'แผนก', 
+    label: 'แผนก',
     field: (row: BedRow) => row.department_name || '-',
     align: 'center',
     sortable: true,
