@@ -259,7 +259,7 @@ onMounted(async () => {
     patients.value = patientStore.patients
   }
   if (authStore.currentUser?.role_id === 4) {
-    const site = authStore.currentUser?.sites_id
+    const site = authStore.currentUser?.site_id
     if (site) {
       await patientStore.fetchAllPatientsBySite(site)
       patients.value = patientStore.patients

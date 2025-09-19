@@ -87,17 +87,21 @@
               round
               dense
               color="primary"
-              icon="build"
+              icon="create"
               @click="editData(props.row.id)"
               class="q-mr-xs"
-            />
+            >
+              <q-tooltip>แก้ไขข้อมูลผู้ใช้</q-tooltip>
+            </q-btn>
             <q-btn
               round
               dense
               color="negative"
               icon="delete"
               @click="confirmDelete(props.row.id)"
-            />
+            >
+              <q-tooltip>ลบผู้ใช้</q-tooltip>
+            </q-btn>
           </q-td>
         </template>
       </q-table>
@@ -228,10 +232,10 @@ const updateStatus = async (row: User, newStatus: number) => {
     // If user is Super Admin, fetch all users
     users.value = await userStore.getUsers()
   } else if (authStore.currentUser?.role_id === 5) {
-    users.value = await userStore.fetchStaffAllUsers(authStore.currentUser?.sites_id || 0)
+    users.value = await userStore.fetchStaffAllUsers(authStore.currentUser?.site_id || 0)
   }
    else {
-    users.value = await userStore.fetchAdminAllUsers(authStore.currentUser?.sites_id || 0)
+    users.value = await userStore.fetchAdminAllUsers(authStore.currentUser?.site_id || 0)
    }
 }
 
@@ -245,10 +249,10 @@ onMounted(async () => {
     // If user is Super Admin, fetch all users
     users.value = await userStore.getUsers()
   } else if (authStore.currentUser?.role_id === 5) {
-    users.value = await userStore.fetchStaffAllUsers(authStore.currentUser?.sites_id || 0)
+    users.value = await userStore.fetchStaffAllUsers(authStore.currentUser?.site_id || 0)
   }
    else {
-    users.value = await userStore.fetchAdminAllUsers(authStore.currentUser?.sites_id || 0)
+    users.value = await userStore.fetchAdminAllUsers(authStore.currentUser?.site_id || 0)
   }
   await roleStore.getRoles()
 })

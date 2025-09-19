@@ -109,7 +109,7 @@ export const useProfileStore = defineStore('profileStore', () => {
       email: '',
       line_id: '',
       photo: '',
-      sites_id: null ,
+      site_id: null ,
     }
   }
 

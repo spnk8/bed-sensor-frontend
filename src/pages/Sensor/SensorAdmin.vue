@@ -30,21 +30,13 @@
 
       <!-- Add Sensor -->
       <div class="rowcol-2">
-        <q-btn class="q-px-md bg-white text-black" flat style="border: 1px solid #ccc">
-          <q-menu>
-            <q-list style="min-width: 150px">
-              <q-item clickable v-close-popup @click="router.push('/sensorsform-page')">
-                <q-item-section>เพิ่มเซนเซอร์</q-item-section>
-              </q-item>
-              <q-item clickable v-close-popup @click="templateDialog = true">
-                <q-item-section>เพิ่มเทมเพลต</q-item-section>
-              </q-item>
-              <q-item clickable v-close-popup @click="router.push('/sensorstatus-page')">
-                <q-item-section>เซนเซอร์สเตตัส</q-item-section>
-              </q-item>
-            </q-list>
-          </q-menu>
-          <span class="q-mr-sm">เพิ่ม</span>
+        <q-btn
+          class="q-px-md bg-white text-black"
+          flat
+          style="border: 1px solid #ccc"
+          @click="router.push('/sensorsform-page')"
+        >
+          <span class="q-mr-sm">เพิ่มเซนเซอร์</span>
           <q-btn
             round
             icon="add"
@@ -73,18 +65,6 @@
         :pagination-label="getPaginationLabel"
         rows-per-page-label="จำนวนต่อหน้า:"
       >
-        <!-- Toggle Status -->
-        <template v-slot:body-cell-sensorStatus="props">
-          <q-td :props="props">
-            <q-toggle
-              v-model="props.row.sensorStatus"
-              true-value="Active"
-              false-value="Inactive"
-              color="blue"
-            />
-          </q-td>
-        </template>
-
         <!-- ปุ่ม Action -->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
@@ -93,103 +73,136 @@
               dense
               color="primary"
               class="q-mr-xs"
-              icon="build"
-              @click="router.push({ name: 'SensorSetting', query: { id: props.row.id } })"
-            />
+              icon="link"
+              @click="openPairDialog(props.row)"
+              v-if="!props.row.bed && !props.row.patientId"
+            >
+              <q-tooltip>เชื่อมต่อกับเตียง</q-tooltip>
+            </q-btn>
+            <q-btn
+              round
+              dense
+              color="orange"
+              class="q-mr-xs"
+              icon="swap_horiz"
+              @click="openTransferDialog(props.row)"
+              v-if="props.row.bed || props.row.patientId"
+            >
+              <q-tooltip>ย้ายไปเตียงอื่น</q-tooltip>
+            </q-btn>
+            <q-btn
+              round
+              dense
+              color="negative"
+              class="q-mr-xs"
+              icon="link_off"
+              @click="unpairFromBed(props.row)"
+              v-if="props.row.bed || props.row.patientId"
+            >
+              <q-tooltip>ถอนการเชื่อมต่อ</q-tooltip>
+            </q-btn>
             <q-btn
               round
               dense
               color="primary"
-              icon="edit"
-              style="margin-right: 4px"
+              class="q-mr-xs"
+              icon="create"
               @click="router.push({ name: 'SensorForm', query: { id: props.row.id } })"
-            />
+            >
+              <q-tooltip>แก้ไข</q-tooltip>
+            </q-btn>
             <q-btn
               round
               dense
               color="negative"
               icon="delete"
               @click="confirmDelete(props.row.id)"
-            />
+            >
+              <q-tooltip>ลบ</q-tooltip>
+            </q-btn>
           </q-td>
         </template>
       </q-table>
 
-      <!-- Template Create -->
-      <q-dialog
-        v-model="templateDialog"
-        persistent
-        style="overflow: hidden; font-family: 'Sarabun', sans-serif"
-      >
-        <q-card style="width: 700px; height: 370px" class="card_template">
-          <q-card-section>
-            <div class="text-h4" style="text-align: center; margin-top: 50px">ตั้งค่าเทมเพลต</div>
+      <!-- Pair Sensor with Bed Dialog -->
+      <q-dialog v-model="pairSensorBedDialog" persistent>
+        <q-card style="min-width: 400px">
+          <q-card-section class="row items-center q-pb-none">
+            <div class="text-h6">เชื่อมเซนเซอร์กับเตียง</div>
+            <q-space />
+            <q-btn icon="close" flat round dense v-close-popup />
           </q-card-section>
 
           <q-card-section>
-            <div class="col q-col-gutter-md">
-              <div class="col-12">
-                <q-input
-                  outlined
-                  dense
-                  v-model="template_name"
-                  placeholder="ชื่อเทมเพลต"
-                  class="q-mx-md"
-                  style="width: 500px"
-                >
-                </q-input>
-              </div>
-              <div class="col-12" style="margin-left: 17px">
-                <q-btn-dropdown style="width: 500px" class="q-pa-xs">
-                  <template v-slot:label>
-                    <div class="row justify-between items-center full-width">
-                      <span class="text-left" style="margin-left: 7px">{{
-                        sensorStore.selectedSensorType?.name || 'เลือกประเภทเซนเซอร์'
-                      }}</span>
-                    </div>
-                  </template>
-                  <q-list>
-                    <q-item
-                      v-for="type in sensorStore.sensorsType"
-                      :key="type.id"
-                      clickable
-                      v-close-popup
-                      @click="sensorStore.selectedSensorType = type"
-                    >
-                      <q-item-section>
-                        <q-item-label>{{ type.name }}</q-item-label>
-                      </q-item-section>
-                    </q-item>
-                  </q-list>
-                </q-btn-dropdown>
-              </div>
+            <div class="q-mb-md" v-if="selectedSensorForPair">
+              <strong>เซนเซอร์:</strong> {{ selectedSensorForPair.name }}
             </div>
+            <div class="q-mb-md text-body2 text-grey-7">
+              เลือกเตียงที่จะเชื่อมกับเซนเซอร์นี้:
+            </div>
+            <q-select
+              v-model="pairTargetBedId"
+              :options="availableBedsForPair"
+              option-value="value"
+              option-label="label"
+              label="เลือกเตียง"
+              outlined
+              dense
+              emit-value
+              map-options
+            />
           </q-card-section>
 
-          <q-card-actions align="center" style="margin: 12px">
+          <q-card-actions align="right">
+            <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
             <q-btn
-              class="button"
-              label="ยืนยัน"
-              v-close-popup
-              style="margin-right: 26px; background-color: #222d32; color: white"
-              @click="
-                sensorStore.addTemplate({
-                  name: template_name,
-                  sensorType_Id: sensorStore.selectedSensorType?.id ?? null,
-                })
-              "
-            />
-            <q-btn
-              flat
-              class="button"
-              label="ยกเลิก"
-              color="secondry"
-              v-close-popup
-              @click="reset()"
+              label="เชื่อม"
+              color="primary"
+              @click="confirmPair"
+              :disable="!pairTargetBedId"
             />
           </q-card-actions>
         </q-card>
       </q-dialog>
+
+      <!-- Transfer Sensor Dialog -->
+      <q-dialog v-model="transferDialog" persistent>
+        <q-card style="min-width: 400px">
+          <q-card-section class="row items-center q-pb-none">
+            <div class="text-h6">ย้ายเซนเซอร์ไปเตียงอื่น</div>
+            <q-space />
+            <q-btn icon="close" flat round dense v-close-popup />
+          </q-card-section>
+
+          <q-card-section>
+            <div class="q-mb-md" v-if="selectedSensorForTransfer">
+              <strong>เซนเซอร์:</strong> {{ selectedSensorForTransfer.name }}
+            </div>
+            <q-select
+              v-model="transferTargetBedId"
+              :options="availableBedsForTransfer"
+              option-value="value"
+              option-label="label"
+              label="เลือกเตียงปลายทาง"
+              outlined
+              dense
+              emit-value
+              map-options
+            />
+          </q-card-section>
+
+          <q-card-actions align="right">
+            <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
+            <q-btn
+              label="ย้าย"
+              color="orange"
+              @click="confirmTransfer"
+              :disable="!transferTargetBedId"
+            />
+          </q-card-actions>
+        </q-card>
+      </q-dialog>
+
       <confirmDialog v-if="showDialog" @close="showDialog = false" />
     </div>
   </q-page>
@@ -203,14 +216,63 @@ import confirmDialog from 'src/components/dialog/ConfirmDialog.vue'
 import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import { useBedStore } from 'src/stores/bedStore/bedStore'
 
-const templateDialog = ref(false)
+const pairSensorBedDialog = ref(false)
+const transferDialog = ref(false)
 const showDialog = ref(false)
 const router = useRouter()
 const sensorStore = useSensorStore()
 const dialogStore = useDialogStore()
-const template_name = ref('')
+const bedStore = useBedStore()
 const sensors = ref<Sensor[]>([])
+const selectedSensorForPair = ref<Sensor | null>(null)
+const selectedSensorForTransfer = ref<Sensor | null>(null)
+const transferTargetBedId = ref<number | null>(null)
+const pairTargetBedId = ref<number | null>(null)
+
+// Computed for available beds for transfer
+const availableBedsForTransfer = computed(() => {
+  if (!selectedSensorForTransfer.value) return []
+
+  return bedStore.beds
+    .filter(bed => {
+      // ไม่แสดงเตียงปัจจุบันที่เซนเซอร์เชื่อมอยู่
+      if (bed.bed_id === selectedSensorForTransfer.value?.bed?.bed_id) return false
+
+      // ตรวจสอบว่าเตียงนั้นมี sensor type เดียวกันแล้วหรือไม่
+      const existingSensorsOfSameType = sensors.value.filter(sensor =>
+        sensor.bed?.bed_id === bed.bed_id &&
+        sensor.sensorType_Id === selectedSensorForTransfer.value?.sensorType_Id
+      )
+
+      return existingSensorsOfSameType.length === 0
+    })
+    .map(bed => ({
+      label: `เตียง ${bed.bed_id} - ${bed.departmentBuilding?.department?.name || 'ไม่มีแผนก'}`,
+      value: bed.bed_id
+    }))
+})
+
+// Computed for available beds for pairing
+const availableBedsForPair = computed(() => {
+  if (!selectedSensorForPair.value) return []
+
+  return bedStore.beds
+    .filter(bed => {
+      // ตรวจสอบว่าเตียงนั้นมี sensor type เดียวกันแล้วหรือไม่
+      const existingSensorsOfSameType = sensors.value.filter(sensor =>
+        sensor.bed?.bed_id === bed.bed_id &&
+        sensor.sensorType_Id === selectedSensorForPair.value?.sensorType_Id
+      )
+
+      return existingSensorsOfSameType.length === 0
+    })
+    .map(bed => ({
+      label: `เตียง ${bed.bed_id} - ${bed.departmentBuilding?.department?.name || 'ไม่มีแผนก'}`,
+      value: bed.bed_id
+    }))
+})
 
 // ค้นหา Sensor
 const search = ref('')
@@ -247,9 +309,69 @@ const confirmDelete = async (id: number) => {
   }
 }
 
-const reset = () => {
-  template_name.value = ''
-  sensorStore.selectedSensorType = null
+const openPairDialog = (sensor: Sensor) => {
+  selectedSensorForPair.value = sensor
+  pairTargetBedId.value = null
+  pairSensorBedDialog.value = true
+}
+
+const confirmPair = async () => {
+  if (!selectedSensorForPair.value || !pairTargetBedId.value) return
+
+  try {
+    const success = await sensorStore.assignToBed(selectedSensorForPair.value.id, pairTargetBedId.value)
+
+    if (success) {
+      await sensorStore.getSensors()
+      sensors.value = sensorStore.sensors
+      pairSensorBedDialog.value = false
+      pairTargetBedId.value = null
+      selectedSensorForPair.value = null
+    }
+  } catch (error) {
+    console.error('Error pairing sensor to bed:', error)
+  }
+}
+
+const unpairFromBed = async (sensor: Sensor) => {
+  try {
+    await sensorStore.removeFromBed(sensor.id)
+    await sensorStore.getSensors()
+    sensors.value = sensorStore.sensors
+  } catch (error) {
+    console.error('Error unpairing sensor from bed:', error)
+  }
+}
+
+const openTransferDialog = (sensor: Sensor) => {
+  console.log('🔍 Sensor object for transfer:', sensor)
+  console.log('🔍 Sensor.bed:', sensor.bed)
+  selectedSensorForTransfer.value = sensor
+  transferTargetBedId.value = null
+  transferDialog.value = true
+}
+
+const closeTransferDialog = () => {
+  transferDialog.value = false
+  selectedSensorForTransfer.value = null
+  transferTargetBedId.value = null
+}
+
+const confirmTransfer = async () => {
+  if (!selectedSensorForTransfer.value || !transferTargetBedId.value) return
+
+  try {
+    // ใช้ API assignToBed เพื่อย้ายไปเตียงใหม่
+    const success = await sensorStore.assignToBed(selectedSensorForTransfer.value.id, transferTargetBedId.value)
+
+    if (success) {
+      await sensorStore.getSensors()
+      sensors.value = sensorStore.sensors
+      closeTransferDialog()
+    }
+  } catch (error) {
+    console.error('Error transferring sensor to bed:', error)
+  }
 }
 
 // ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
@@ -260,9 +382,18 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 onMounted(async () => {
   await sensorStore.getSensors()
   await sensorStore.getSensorType()
+  await bedStore.fetchBeds() // เพิ่มการโหลดข้อมูลเตียง
   sensors.value = sensorStore.sensors
-  console.log('Sensors data:', sensors.value)
-  console.log('First sensor:', sensors.value[0])
+
+  console.log('📊 Sensors data:', sensors.value)
+  console.log('🔍 First sensor:', sensors.value[0])
+
+  // Check if sensors have bed relationships
+  const sensorsWithBeds = sensors.value.filter(s => s.bed)
+  console.log('🏥 Sensors with beds:', sensorsWithBeds.length)
+  if (sensorsWithBeds.length > 0) {
+    console.log('🏥 Example sensor with bed:', sensorsWithBeds[0])
+  }
 })
 
 // columns Table
@@ -300,15 +431,19 @@ const columns: QTableProps['columns'] = [
     },
   },
   {
-    name: 'patientID',
-    label: 'รหัสผู้ป่วย',
+    name: 'bedInfo',
+    label: 'เตียงที่เชื่อมต่อ',
     field: (row) => {
-      if (row.patient) {
-        return `${row.patient.name} (ID: ${row.patient.patient_id})`
+      if (row.bed && row.bed.bed_id) {
+        const deptName = row.bed.departmentBuilding?.department?.name || 'ไม่มีแผนก'
+        const buildingName = row.bed.departmentBuilding?.building?.build_name || ''
+        const floorName = row.bed.departmentBuilding?.floor?.floor_name || ''
+        return `เตียง ${row.bed.bed_id} - ${deptName} ${buildingName} ${floorName}`
       } else if (row.patientId) {
-        return `ID: ${row.patientId}`
+        // หากใช้ patientId เป็นตัวแทนของ bed_id
+        return `เตียง ${row.patientId} - กำลังโหลดข้อมูล`
       }
-      return '-'
+      return 'ยังไม่ได้เชื่อมต่อ'
     },
     align: 'center',
     sortable: true,

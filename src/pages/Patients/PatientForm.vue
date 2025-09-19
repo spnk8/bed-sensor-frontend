@@ -427,7 +427,7 @@ const submitForm = async () => {
     }
     if (!isEdit.value && !isAdmit.value) {
       console.log(patientFormData.value)
-      patientFormData.value.site_id = authStore.currentUser?.sites_id || 1
+      patientFormData.value.site_id = authStore.currentUser?.site_id || 1
       const newPatient = patientFormData.value
       if (newPatient) {
         newPatient.create_user_id = authStore.currentUser?.id || 1

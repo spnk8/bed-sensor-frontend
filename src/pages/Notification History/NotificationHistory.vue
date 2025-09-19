@@ -299,8 +299,8 @@ onMounted(async () => {
   await userStore.getUsers()
   await profileStore.fetchAllprofiles()
   await patientStore.fetchAllPatients()
-  if (authStore.currentUser && authStore.currentUser.sites_id && authStore.currentUser.role_id != 3) {
-    await HisNotiStore.fetchHisNotiBySite(authStore.currentUser.sites_id)
+  if (authStore.currentUser && authStore.currentUser.site_id && authStore.currentUser.role_id != 3) {
+    await HisNotiStore.fetchHisNotiBySite(authStore.currentUser.site_id)
   } else {
     await HisNotiStore.getHisNoti()
   }

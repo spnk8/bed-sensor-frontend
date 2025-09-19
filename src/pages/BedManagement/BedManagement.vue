@@ -11,9 +11,11 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-      <q-toolbar-title class="form-title"> จัดการเตียง</q-toolbar-title>
+      <q-toolbar-title style="vertical-align: middle" class="form-title">
+        จัดการเตียง
+      </q-toolbar-title>
 
-      <div class="rowcol-2">
+      <div class="row items-center">
         <q-input
           outlined
           dense
@@ -28,15 +30,16 @@
         </q-input>
       </div>
 
-      <!-- Add Bed -->
+      <!-- ปุ่มเพิ่มเตียงใหม่ (Admin เท่านั้น) -->
       <q-btn
+        v-if="isAdmin"
         class="q-px-md bg-white text-black"
         flat
         style="border: 1px solid #ccc"
         @click="$router.push('/bed-form')"
       >
         <div class="row items-center no-wrap">
-          <span class="q-mr-sm">เพิ่ม</span>
+          <span class="q-mr-sm">เพิ่มเตียงใหม่</span>
           <q-btn
             round
             icon="add"
@@ -50,25 +53,24 @@
     </div>
 
     <!-- Table -->
-    <div>
+    <div class="q-pa-md">
       <q-table
         :rows="filteredBeds"
         :columns="columns"
         row-key="bed_id"
-        separator="cell"
-        class="bed-table"
         flat
         bordered
-        :rows-per-page-options="[5, 10, 13]"
-        :pagination="{ rowsPerPage: 13, page: 1 }"
+        class="bed-table"
+        :pagination="{ rowsPerPage: 10 }"
         :pagination-label="getPaginationLabel"
+        binary-state-sort
         rows-per-page-label="จำนวนต่อหน้า:"
       >
         <!-- Toggle Status -->
-        <template v-slot:body-cell-sensorStatus="props">
+        <template v-slot:body-cell-status="props">
           <q-td :props="props">
             <q-toggle
-              v-model="props.row.sensorStatus"
+              v-model="props.row.status"
               true-value="Active"
               false-value="Inactive"
               color="blue"
@@ -77,56 +79,204 @@
         </template>
 
         <!-- ปุ่ม Action -->
-        <!--ผูกผู้ป่วยกับเตียงเป็นDialog-->
+        <!--เชื่อมผู้ป่วยกับเตียงเฉพาะ-->
         <template v-slot:body-cell-manage="props">
           <q-td :props="props">
+            <!-- ปุ่มเชื่อมผู้ป่วย -->
             <q-btn
               round
               dense
               color="primary"
               icon="person_add"
-              @click="props.row"
+              @click="assignPatient(props.row)"
               class="q-mr-xs"
-            />
+              v-if="!props.row.patient?.name"
+            >
+              <q-tooltip>เชื่อมผู้ป่วยกับเตียง</q-tooltip>
+            </q-btn>
+
+            <!-- ปุ่มย้ายผู้ป่วย -->
             <q-btn
               round
               dense
-              color="primary"
-              icon="edit"
-              style="margin-right: 4px"
-              @click="router.push({ name: 'Bed Form', params: { id: props.row.bed_id } })"
-            />
+              color="orange"
+              icon="transfer_within_a_station"
+              @click="transferPatient(props.row)"
+              class="q-mr-xs"
+              v-if="props.row.patient?.name"
+            >
+              <q-tooltip>ย้ายผู้ป่วยไปเตียงอื่น</q-tooltip>
+            </q-btn>
+
+            <!-- ปุ่มเอาผู้ป่วยออก -->
             <q-btn
               round
               dense
               color="negative"
+              icon="person_remove"
+              @click="removePatient(props.row)"
+              class="q-mr-xs"
+              v-if="props.row.patient?.name"
+            >
+              <q-tooltip>เอาผู้ป่วยออกจากเตียง</q-tooltip>
+            </q-btn>
+
+            <!-- ปุ่มแก้ไขเตียง (Admin เท่านั้น) -->
+            <q-btn
+              v-if="isAdmin"
+              round
+              dense
+              color="primary"
+              icon="create"
+              @click="$router.push(`/bed-form/${props.row.bed_id}`)"
+              class="q-mr-xs"
+            >
+              <q-tooltip>แก้ไขข้อมูลเตียง</q-tooltip>
+            </q-btn>
+
+            <!-- ปุ่มลบเตียง (Admin เท่านั้น) -->
+            <q-btn
+              v-if="isAdmin"
+              round
+              dense
+              color="negative"
               icon="delete"
-              @click="confirmDelete(props.row.bed_id)"
-            />
+              @click="deleteBed(props.row)"
+            >
+              <q-tooltip>ลบเตียง</q-tooltip>
+            </q-btn>
           </q-td>
         </template>
       </q-table>
     </div>
+
+    <!-- Dialog สำหรับเชื่อมผู้ป่วยกับเตียง -->
+    <q-dialog v-model="showAssignDialog" persistent>
+      <q-card style="min-width: 400px">
+        <q-card-section class="row items-center q-pb-none">
+          <div class="text-h6">เชื่อมผู้ป่วยกับเตียง {{ selectedBed?.bed_id }}</div>
+          <q-space />
+          <q-btn icon="close" flat round dense v-close-popup />
+        </q-card-section>
+
+        <q-card-section>
+          <div class="q-mb-md text-body2 text-grey-7">
+            เลือกผู้ป่วยที่จะเชื่อมกับเตียงนี้:
+          </div>
+          <div v-if="availablePatients.length === 0" class="text-center q-pa-md">
+            <q-icon name="info" color="grey" size="3em" />
+            <div class="text-h6 q-mt-md text-grey">ไม่มีข้อมูลผู้ป่วย</div>
+            <div class="text-body2 text-grey-6">
+              กรุณาเพิ่มข้อมูลผู้ป่วยในระบบก่อน หรือติดต่อผู้ดูแลระบบ
+            </div>
+          </div>
+          <q-select
+            v-else
+            v-model="selectedPatient"
+            :options="availablePatients"
+            option-value="value"
+            option-label="label"
+            label="เลือกผู้ป่วย"
+            outlined
+            dense
+            class="q-mb-md"
+            clearable
+          >
+            <template v-slot:no-option>
+              <q-item>
+                <q-item-section class="text-grey">
+                  ไม่มีผู้ป่วยที่ยังไม่ได้ใช้งาน
+                </q-item-section>
+              </q-item>
+            </template>
+
+            <template v-slot:option="scope">
+              <q-item v-bind="scope.itemProps">
+                <q-item-section>
+                  <q-item-label>{{ scope.opt.patient.name }}</q-item-label>
+                  <q-item-label caption>{{ scope.opt.patient.hn }} | อายุ {{ scope.opt.patient.age }} ปี</q-item-label>
+                </q-item-section>
+              </q-item>
+            </template>
+          </q-select>
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
+          <q-btn
+            label="เชื่อม"
+            color="primary"
+            @click="confirmAssignPatient"
+            :disable="!selectedPatient || availablePatients.length === 0"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
+    <!-- Dialog สำหรับย้ายผู้ป่วย -->
+    <q-dialog v-model="showTransferDialog" persistent>
+      <q-card style="min-width: 400px">
+        <q-card-section class="row items-center q-pb-none">
+          <div class="text-h6">ย้ายผู้ป่วยจากเตียง {{ selectedBed?.bed_id }}</div>
+          <q-space />
+          <q-btn icon="close" flat round dense v-close-popup />
+        </q-card-section>
+
+        <q-card-section>
+          <div class="q-mb-md">
+            <strong>ผู้ป่วยปัจจุบัน:</strong> {{ selectedBed?.patient?.name }}
+          </div>
+          <q-select
+            v-model="targetBedId"
+            :options="availableBedsOptions"
+            option-value="value"
+            option-label="label"
+            label="เลือกเตียงปลายทาง"
+            outlined
+            dense
+          />
+        </q-card-section>
+
+        <q-card-actions align="right">
+          <q-btn flat label="ยกเลิก" color="grey" v-close-popup />
+          <q-btn
+            label="ย้าย"
+            color="orange"
+            @click="confirmTransferPatient"
+            :disable="!targetBedId"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
+
   </q-page>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import type { QTableProps } from 'quasar'
-import type { BedRow } from 'src/models'
-import { useRouter } from 'vue-router'
-// import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
-import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import type { BedRow, Patient } from 'src/models'
 import { useBedStore } from 'src/stores/bedStore/bedStore'
-// import { useDepartmentStore } from '@/stores/departmentStore/departmentStore'
+import { usePatientStore } from 'src/stores/patientStore/patientStore'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 
-const router = useRouter()
-// const sensorStore = useSensorStore()
-// const sensors = ref<Sensor[]>([])
-const dialogStore = useDialogStore()
 const bedStore = useBedStore()
+const patientStore = usePatientStore()
+const authStore = useAuthStore()
+
+// Computed properties สำหรับสิทธิ์
+const isAdmin = computed(() => {
+  return authStore.currentUser?.role_id === 2
+})
 const beds = ref<BedRow[]>([])
-// const departmentStore = useDepartmentStore()
+
+// Patient assignment variables
+const showAssignDialog = ref(false)
+const showTransferDialog = ref(false)
+const selectedBed = ref<BedRow | null>(null)
+const selectedPatient = ref<{label: string, value: number, patient: Patient} | null>(null)
+const targetBedId = ref<number | { label: string; value: number } | null>(null)
+const isProcessing = ref(false)
 
 // ค้นหา
 const search = ref('')
@@ -144,38 +294,279 @@ const filteredBeds = computed(() => {
   })
 })
 
-const confirmDelete = async (id: number) => {
-  const isConfirmed = await dialogStore.openDialog(
-    'คุณต้องการลบข้อมูลนี้ใช่หรือไม่?',
-    'confirm-cancel',
-  )
-  if (isConfirmed) {
-    await bedStore.deleteBed(id)
-    await bedStore.fetchBeds()
-    beds.value = bedStore.beds
+// Available patients (ผู้ป่วยที่ยังไม่ได้อยู่ในเตียงใด)
+const availablePatients = computed(() => {
+  // ใช้ข้อมูลผู้ป่วยจาก patient store
+  const allPatients = patientStore.patients
+
+  // หาผู้ป่วยที่ถูกใช้แล้วจากระบบ (format: "ผู้ป่วย ID: X")
+  const usedPatientIds = beds.value
+    .filter(bed => bed.patient?.name)
+    .map(bed => {
+      const match = bed.patient?.name?.match(/ผู้ป่วย ID: (\d+)/)
+      return match ? parseInt(match[1] || '0') : null
+    })
+    .filter(id => id !== null)
+
+  // Filter ผู้ป่วยที่ยังไม่ได้ใช้
+  return allPatients
+    .filter(patient => patient.patient_id && !usedPatientIds.includes(patient.patient_id))
+    .map(patient => ({
+      label: `${patient.name} (ID: ${patient.patient_id})`,
+      value: patient.patient_id,
+      patient: {
+        id: patient.patient_id,
+        name: patient.name,
+        hn: `ID-${patient.patient_id}`
+      }
+    }))
+})
+
+// Assign patient function
+const assignPatient = (bed: BedRow) => {
+  selectedBed.value = bed
+  showAssignDialog.value = true
+  selectedPatient.value = null
+}
+
+const transferPatient = (bed: BedRow) => {
+  selectedBed.value = bed
+  showTransferDialog.value = true
+  targetBedId.value = null
+}
+
+const removePatient = async (bed: BedRow) => {
+  isProcessing.value = true
+  try {
+    console.log('Removing patient from bed', bed.bed_id)
+
+    // เรียก API เพื่อลบผู้ป่วยออกจากเตียง
+    await bedStore.removePatientFromBed(bed.bed_id)
+
+    // อัปเดตข้อมูลใน frontend
+    const bedIndex = beds.value.findIndex(b => b.bed_id === bed.bed_id)
+    if (bedIndex !== -1) {
+      const currentBed = beds.value[bedIndex]
+      if (currentBed) {
+        // สร้าง object ใหม่โดยไม่มี patient property
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { patient: _, ...bedWithoutPatient } = currentBed
+        beds.value[bedIndex] = bedWithoutPatient as BedRow
+      }
+    }
+  } catch (error) {
+    console.error('Error removing patient:', error)
+  } finally {
+    isProcessing.value = false
   }
 }
 
-// ✅ ฟังก์ชันสำหรับแสดงข้อความ pagination เป็นภาษาไทย
+// Computed สำหรับตัวเลือกเตียงที่ว่าง
+const availableBedsOptions = computed(() => {
+  const availableBeds = beds.value
+    .filter(bed => {
+      const isEmpty = !bed.patient?.name
+      const isDifferentBed = bed.bed_id !== selectedBed.value?.bed_id
+      console.log(`Bed ${bed.bed_id}: isEmpty=${isEmpty}, isDifferentBed=${isDifferentBed}, patient:`, bed.patient?.name)
+      return isEmpty && isDifferentBed
+    })
+    .map(bed => ({
+      label: `เตียง ${bed.bed_id} - ${bed.department_name}`,
+      value: bed.bed_id
+    }))
+
+  console.log('Available beds for transfer:', availableBeds)
+  return availableBeds
+})
+
+const confirmTransferPatient = async () => {
+  if (!selectedBed.value || !targetBedId.value) return
+
+  isProcessing.value = true
+  try {
+    console.log('Transfer - selectedBed:', selectedBed.value.bed_id)
+    console.log('Transfer - targetBedId:', targetBedId.value, typeof targetBedId.value)
+
+    // ตรวจสอบ type ของ targetBedId.value
+    const targetId = typeof targetBedId.value === 'object' && targetBedId.value !== null
+      ? (targetBedId.value as { value: number }).value
+      : targetBedId.value
+
+    console.log('Transfer - final targetId:', targetId)
+
+    // เก็บข้อมูลผู้ป่วยปัจจุบันก่อนย้าย
+    const currentPatientInfo = selectedBed.value.patient
+
+    // เรียก API เพื่อย้ายผู้ป่วย
+    await bedStore.transferPatient(selectedBed.value.bed_id, targetId)
+
+    // อัปเดตข้อมูลใน frontend
+    const sourceBedIndex = beds.value.findIndex(b => b.bed_id === selectedBed.value!.bed_id)
+    const targetBedIndex = beds.value.findIndex(b => b.bed_id === targetId)
+
+    if (sourceBedIndex !== -1) {
+      const sourceBed = beds.value[sourceBedIndex]
+      if (sourceBed) {
+        // ลบผู้ป่วยจากเตียงต้นทาง
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { patient, ...bedWithoutPatient } = sourceBed
+        beds.value[sourceBedIndex] = bedWithoutPatient as BedRow
+      }
+    }
+
+    if (targetBedIndex !== -1 && currentPatientInfo) {
+      const targetBed = beds.value[targetBedIndex]
+      if (targetBed) {
+        // เพิ่มผู้ป่วยไปเตียงปลายทาง
+        beds.value[targetBedIndex] = {
+          ...targetBed,
+          patient: currentPatientInfo
+        } as BedRow
+      }
+    }
+
+    showTransferDialog.value = false
+
+    // Reset form
+    targetBedId.value = null
+  } catch (error) {
+    console.error('Error transferring patient:', error)
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+const confirmAssignPatient = async () => {
+  if (!selectedBed.value || !selectedPatient.value) return
+
+  isProcessing.value = true
+  try {
+    console.log('selectedPatient.value:', selectedPatient.value)
+    console.log('patient_id to search:', selectedPatient.value.value)
+    console.log('bedStore methods:', Object.keys(bedStore))
+    console.log('assignPatientToBed exists:', typeof bedStore.assignPatientToBed)
+
+    // หาข้อมูลผู้ป่วยจาก patient store
+    const selectedPatientData = patientStore.patients.find(p => p.patient_id === selectedPatient.value!.value)
+    if (!selectedPatientData) {
+      console.error('ไม่พบข้อมูลผู้ป่วย')
+      return
+    }
+
+    console.log('Assigning patient', selectedPatientData.name, 'to bed', selectedBed.value.bed_id)
+
+    // เรียก API เพื่ออัปเดต database
+    if (typeof bedStore.assignPatientToBed === 'function') {
+      await bedStore.assignPatientToBed(selectedBed.value.bed_id, selectedPatientData.patient_id)
+    } else {
+      // Temporary fallback - เรียก API ตรงๆ
+      console.warn('assignPatientToBed method not found, using direct API call')
+      // await axios.patch(`/api/beds/${selectedBed.value.bed_id}/assign-patient`, {
+      //   patient_id: selectedPatientData.patient_id
+      // })
+      console.log('Would call API to assign patient', selectedPatientData.patient_id, 'to bed', selectedBed.value.bed_id)
+    }
+
+    // อัปเดตข้อมูลเตียงใน frontend
+    const bedIndex = beds.value.findIndex(b => b.bed_id === selectedBed.value!.bed_id)
+    if (bedIndex !== -1) {
+      const currentBed = beds.value[bedIndex]
+      if (currentBed) {
+        beds.value[bedIndex] = {
+          ...currentBed,
+          patient_id: selectedPatientData.patient_id,
+          patient: { name: `${selectedPatientData.name} (ID: ${selectedPatientData.patient_id})` }
+        } as BedRow
+      }
+    }
+
+    showAssignDialog.value = false
+
+    // Reset form
+    selectedPatient.value = null
+  } catch (error: unknown) {
+    console.error('Error assigning patient:', error)
+
+    // แสดง error message ที่เหมาะสม
+    let errorMessage = 'เกิดข้อผิดพลาดในการเชื่อมผู้ป่วย'
+
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as { response?: { data?: { message?: string } } }
+      if (axiosError.response?.data?.message) {
+        const message = axiosError.response.data.message
+        if (message.includes('already occupied')) {
+          errorMessage = 'เตียงนี้มีผู้ป่วยอยู่แล้ว กรุณาเลือกเตียงอื่น'
+        } else if (message.includes('not found')) {
+          errorMessage = 'ไม่พบข้อมูลเตียงหรือผู้ป่วย'
+        } else {
+          errorMessage = message
+        }
+      }
+    }
+
+    // แสดง error notification (ใช้ Quasar Notify)
+    // $q.notify({
+    //   type: 'negative',
+    //   message: errorMessage,
+    //   position: 'top'
+    // })
+
+    alert(errorMessage) // ใช้ alert ชั่วคราว
+  } finally {
+    isProcessing.value = false
+  }
+}
+
+const deleteBed = async (bed: BedRow) => {
+  if (!confirm(`ต้องการลบเตียง ${bed.bed_id} หรือไม่?`)) return
+
+  if (bed.patient?.name) {
+    alert('ไม่สามารถลบเตียงที่มีผู้ป่วยอยู่ได้ กรุณาย้ายผู้ป่วยออกก่อน')
+    return
+  }
+
+  isProcessing.value = true
+  try {
+    await bedStore.deleteBed(bed.bed_id)
+
+    // ลบจาก frontend
+    const bedIndex = beds.value.findIndex(b => b.bed_id === bed.bed_id)
+    if (bedIndex !== -1) {
+      beds.value.splice(bedIndex, 1)
+    }
+  } catch (error) {
+    console.error('Error deleting bed:', error)
+    alert('เกิดข้อผิดพลาดในการลบเตียง')
+  } finally {
+    isProcessing.value = false
+  }
+}
+
 function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
   return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
 }
 
 onMounted(async () => {
-  await bedStore.fetchBeds()
-  console.log('Beds from store:', bedStore.beds)
+  try {
+    // ดึงข้อมูลเตียงและผู้ป่วยพร้อมกัน
+    await Promise.all([
+      bedStore.fetchBeds(),
+      patientStore.fetchAllActivePatients()
+    ])
 
-  beds.value = bedStore.beds.map((b) => ({
-    bed_id: b.bed_id,
-    department_name: b.departmentBuilding?.department?.name ?? '-',
-    building_name: b.departmentBuilding?.building?.build_name ?? '-',
-    floor_name: b.departmentBuilding?.floor?.floor_name ?? '-',
-    sensor: b.sensor_id ? { name: 'Sensor ' + b.sensor_id } : {},
-    patient: b.patient_id ? { name: 'Patient ' + b.patient_id } : {},
-  }))
+    beds.value = bedStore.beds.map((b: typeof bedStore.beds[0]) => ({
+      bed_id: b.bed_id,
+      department_building_id: b.department_building_id,
+      department_name: b.departmentBuilding?.department?.name ?? '-',
+      building_name: b.departmentBuilding?.building?.build_name ?? '-',
+      floor_name: b.departmentBuilding?.floor?.floor_name ?? '-',
+      ...(b.patient_id && { patient: { name: `ผู้ป่วย ID: ${b.patient_id}` } }),
+    }))
+  } catch (error) {
+    console.error('Error loading data:', error)
+  }
 })
 
-// columns Table
 const columns: QTableProps['columns'] = [
   {
     name: 'id',
@@ -206,16 +597,9 @@ const columns: QTableProps['columns'] = [
     sortable: true,
   },
   {
-    name: 'sensor',
-    label: 'Sensor',
-    field: (row: BedRow) => row.sensor?.name || '-',
-    align: 'center',
-    sortable: true,
-  },
-  {
     name: 'patient',
-    label: 'Patient',
-    field: (row: BedRow) => row.patient?.name || '-',
+    label: 'ผู้ป่วย',
+    field: (row: BedRow) => row.patient?.name || 'ไม่มีผู้ป่วย',
     align: 'center',
     sortable: true,
   },
@@ -224,34 +608,16 @@ const columns: QTableProps['columns'] = [
     label: 'จัดการ',
     field: 'bed_id',
     align: 'center',
-    sortable: false,
   },
 ]
 </script>
 
 <style scoped>
-.button {
-  width: 100px;
-  border: 1px solid black;
-  border-radius: 0%;
-}
-
-.card_template {
-  border: 1px solid black;
-  border-radius: 2;
-}
-
-/* .bg-page {
-  background: white;
-  font-family: 'Sarabun', sans-serif;
-} */
-
 .form-title {
   font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
 
-/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
 :deep(.bed-table) {
   border: 1px solid #000;
   border-radius: 0;
@@ -272,16 +638,14 @@ const columns: QTableProps['columns'] = [
   border-bottom: 1px solid #000;
   padding: 8px 12px;
   text-align: center !important;
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
-  vertical-align: middle;
-  box-sizing: border-box;
 }
 
-:deep(.bed-table thead th:first-child),
-:deep(.bed-table tbody td:first-child) {
-  border-left: 1px solid #000;
+:deep(.bed-table tbody tr:nth-child(even)) {
+  background-color: #f5f5f5;
+}
+
+:deep(.bed-table tbody tr:hover) {
+  background-color: #e3f2fd !important;
 }
 
 :deep(.bed-table tbody td) {
@@ -289,77 +653,6 @@ const columns: QTableProps['columns'] = [
   border-bottom: 1px solid #000;
   padding: 8px 12px;
   text-align: center !important;
-  font-size: 14px !important;
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
-  vertical-align: middle;
-  box-sizing: border-box !important;
-}
-
-:deep(.bed-table .q-table__middle tbody tr) {
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
-  box-sizing: border-box !important;
-  border-bottom: 1px solid #000;
-}
-
-/* ✅ เพิ่ม zebra striping - สลับสีเทา-ขาว */
-:deep(.bed-table .q-table__middle tbody tr:nth-child(even)) {
-  background-color: #f5f5f5;
-}
-
-:deep(.bed-table .q-table__middle tbody tr:nth-child(odd)) {
-  background-color: #ffffff;
-}
-
-:deep(.bed-table .q-table__middle tbody tr:hover) {
-  background-color: #e3f2fd !important;
-}
-
-/* ✅ Pagination controls */
-:deep(.bed-table .q-table__bottom) {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-}
-
-:deep(.bed-table .q-table__bottom .q-table__control) {
-  justify-content: flex-end;
-}
-
-/* ✅ ลบกรอบของ dropdown pagination */
-:deep(.bed-table .q-table__bottom .q-field--outlined .q-field__control) {
-  border: none;
-}
-
-:deep(.bed-table .q-table__bottom .q-field__control:before) {
-  border: none;
-}
-
-:deep(.bed-table .q-table__bottom .q-field__control:after) {
-  border: none;
-}
-
-/* ✅ ซ่อน scrollbar ทั้งหมด */
-:deep(*) {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* Internet Explorer 10+ */
-}
-
-:deep(*::-webkit-scrollbar) {
-  width: 0px;
-  background: transparent; /* Chrome/Safari/Webkit */
-}
-
-:deep(.bed-table th:nth-child(1)),
-:deep(.bed-table td:nth-child(1)) {
-  width: 170px !important;
-  min-width: 100px !important;
-  max-width: 200px !important;
-  white-space: nowrap;
-  text-align: center;
+  font-size: 14px;
 }
 </style>

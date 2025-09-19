@@ -157,10 +157,12 @@
                   flat
                   dense
                   color="primary"
-                  icon="edit"
+                  icon="create"
                   size="sm"
                   @click="editFloor(floor.id)"
-                />
+                >
+                  <q-tooltip>แก้ไขชั้น</q-tooltip>
+                </q-btn>
                 <q-btn
                   flat
                   dense
@@ -168,7 +170,9 @@
                   icon="delete"
                   size="sm"
                   @click="handleDeleteFloor(floor.id)"
-                />
+                >
+                  <q-tooltip>ลบชั้น</q-tooltip>
+                </q-btn>
               </div>
             </div>
             <div v-if="!selectedFloors.length" class="q-pa-md text-grey-5 text-center">
@@ -209,7 +213,7 @@ onMounted(async () => {
   console.log('🧱 floors:', floors.value)
 
   // เลือก building แรกของ site เป็น default
-  const buildingsForSite = buildingStore.buildings.filter((b) => b.sites_id === siteId.value)
+  const buildingsForSite = buildingStore.buildings.filter((b) => b.site_id === siteId.value)
   if (buildingsForSite.length > 0) {
     currentBuildingId.value = buildingsForSite[0]?.id ?? null
   }
@@ -217,7 +221,7 @@ onMounted(async () => {
 
 // Buildings ที่กรองด้วย siteId และ search
 const filteredBuildings = computed(() => {
-  const buildings = buildingStore.buildings.filter((b) => b.sites_id === siteId.value)
+  const buildings = buildingStore.buildings.filter((b) => b.site_id === siteId.value)
   if (!search.value) return buildings
   const term = search.value.toLowerCase()
   return buildings.filter((b) => b.build_name.toLowerCase().includes(term))

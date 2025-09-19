@@ -26,7 +26,7 @@ export const usePatientStore = defineStore('patient', () => {
   // API CONFIGURATION
   // ========================================
   const apiUrl = buildApiUrl(API_ENDPOINTS.PATIENTS)
-  const apiUrlAnalyseLLM = buildApiUrl('/llm-patient/summary')
+  const apiUrlAnalyseLLM = buildApiUrl('/llm/summary')
 
   // ========================================
   // COMPUTED
