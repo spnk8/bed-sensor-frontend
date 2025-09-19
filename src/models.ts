@@ -98,7 +98,7 @@ export interface HistoryNotification {
 
 export interface Patient {
   patient_id: number
-  bed_id: number | null
+  bed_id: number | null // This comes from bed.bed_id via join (not from patient table)
   room_id: number | null
   floor_id: number | null
   site_id: number | null

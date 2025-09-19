@@ -1,21 +1,28 @@
 <template>
-  <q-page>
-    <!-- Header -->
-    <div class="row items-center q-pa-lg">
-      <div class="col">
-        <h4 class="form-title q-ma-none">
-          <q-icon name="notifications" class="q-mr-sm" />
-          จัดการแจ้งเตือน
-        </h4>
+  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+    <div class="row items-center justify-between q-mb-md no-wrap">
+      <div>
+        <q-icon
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="notifications"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
+        />
       </div>
-      <div class="col-auto">
+      <q-toolbar-title style="vertical-align: middle" class="form-title">
+        จัดการแจ้งเตือนผู้ป่วย
+      </q-toolbar-title>
+
+      <div class="row items-center">
         <q-input
-          v-model="search"
           outlined
           dense
-          debounce="300"
-          placeholder="ค้นหาผู้ป่วย..."
-          style="width: 300px"
+          v-model="search"
+          placeholder="ค้นหาผู้ป่วย"
+          class="q-mx-md"
+          style="width: 330px"
         >
           <template v-slot:append>
             <q-icon name="search" />
@@ -24,203 +31,228 @@
       </div>
     </div>
 
-    <!-- Patient Table -->
-    <div class="q-pa-lg">
+    <!-- Table -->
+    <div class="q-pa-md">
       <q-table
         :rows="filteredPatients"
         :columns="patientColumns"
+        row-key="patient_id"
         :loading="loading"
-        :pagination="{ rowsPerPage: 10 }"
-        :rows-per-page-options="[5, 10, 20, 50]"
-        class="patient-table"
         flat
         bordered
+        class="notification-table"
+        :pagination="{ rowsPerPage: 10 }"
         :pagination-label="getPaginationLabel"
+        binary-state-sort
+        rows-per-page-label="จำนวนต่อหน้า:"
       >
-
-        <!-- Actions Column -->
+        <!-- Actions Column with Settings Button -->
         <template v-slot:body-cell-actions="props">
-          <q-td :props="props" class="text-center">
+          <q-td :props="props">
             <q-btn
-              flat
               round
               dense
-              color="blue"
+              color="primary"
               icon="settings"
-              @click="openNotificationSettings(props.row)"
+              @click="openSettingsDialog(props.row)"
+              class="q-mr-xs"
             >
               <q-tooltip>ตั้งค่าแจ้งเตือน</q-tooltip>
             </q-btn>
           </q-td>
         </template>
-
-        <!-- Custom styling for patient ID -->
-        <template v-slot:body-cell-patient_id="props">
-          <q-td :props="props">
-            <span class="text-primary text-weight-medium">{{ props.value }}</span>
-          </q-td>
-        </template>
-
-        <!-- Custom styling for name -->
-        <template v-slot:body-cell-name="props">
-          <q-td :props="props">
-            <div class="text-weight-medium">{{ props.value }}</div>
-          </q-td>
-        </template>
       </q-table>
     </div>
 
-    <!-- Notification Settings Dialog -->
-    <q-dialog
-      v-model="showConfigDialog"
-      persistent
-      maximized
-      transition-show="slide-up"
-      transition-hide="slide-down"
-    >
-      <q-card style="min-width: 500px">
-        <q-card-section class="row items-center q-pb-none">
+    <!-- Settings Dialog -->
+    <q-dialog v-model="showSettingsDialog" persistent>
+      <q-card style="width: 800px; max-width: 90vw;">
+        <!-- Dialog Header -->
+        <q-card-section class="row items-center q-pb-none bg-primary text-white">
           <div class="text-h6">ตั้งค่าแจ้งเตือน - {{ selectedPatient?.name }}</div>
           <q-space />
-          <q-btn icon="close" flat round dense v-close-popup />
+
+          <!-- Sensor Type Selector -->
+          <q-select
+            v-model="selectedSensorType"
+            :options="sensorTypeOptions"
+            option-label="label"
+            option-value="value"
+            outlined
+            dense
+            emit-value
+            map-options
+            style="width: 200px"
+            color="white"
+            label-color="white"
+            options-selected-class="bg-white text-primary"
+            class="sensor-type-select"
+          />
+          <q-btn flat dense round icon="close" color="white" v-close-popup />
         </q-card-section>
 
-        <q-card-section>
-          <div v-if="notificationSettings.length === 0 && !loading" class="text-center q-py-xl">
-            <q-icon name="notifications_off" size="64px" color="grey-5" />
-            <div class="text-h6 text-grey-6 q-mt-md">ไม่พบการตั้งค่าแจ้งเตือน</div>
-            <div class="text-grey-7">กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มการตั้งค่า</div>
+        <!-- Dialog Content -->
+        <q-card-section class="settings-content" style="max-height: 60vh; overflow-y: auto;">
+          <!-- Loading Settings -->
+          <div v-if="loadingSettings" class="text-center q-pa-xl">
+            <q-spinner color="primary" size="50px" />
+            <div class="q-mt-md text-h6">กำลังโหลดการตั้งค่า...</div>
           </div>
 
-          <q-table
-            v-else
-            :rows="notificationSettings"
-            :columns="notificationColumns"
-            :loading="loading"
+          <!-- Settings Content -->
+          <div v-else class="q-pa-md">
+            <!-- Bed Sensor Settings (Type 1) -->
+          <div v-if="selectedSensorType === 'type1'" class="settings-content">
+            <div class="text-h5 q-mb-md">
+              <q-icon name="bed" class="q-mr-sm" color="brown" />
+              ตั้งค่าแจ้งเตือน Bed Sensor (Type 1)
+            </div>
+
+            <q-card class="q-mb-md">
+              <q-card-section>
+                <div class="row">
+                  <div class="col-12">
+                    <q-toggle
+                      v-model="bedSensorSettings.enabled"
+                      label="เปิดการแจ้งเตือน Bed Sensor"
+                      color="primary"
+                      class="q-mb-md"
+                    />
+                  </div>
+                </div>
+
+                <div v-if="bedSensorSettings.enabled" class="row">
+                  <div class="col-12">
+                    <div class="text-h6 q-mb-md">ตำแหน่งที่ต้องการแจ้งเตือน</div>
+                    <div class="text-caption q-mb-sm">เลือกตำแหน่งที่ต้องการได้รับการแจ้งเตือน (1=นอนหงาย, 2=นอนคว่ำ, 3=นอนตะแคง, 4=นั่ง, 5=ลุกออกจากเตียง)</div>
+                    <q-option-group
+                      v-model="bedSensorSettings.alert_positions"
+                      :options="[
+                        { label: '1 - นอนหงาย', value: 1 },
+                        { label: '2 - นอนคว่ำ', value: 2 },
+                        { label: '3 - นอนตะแคง', value: 3 },
+                        { label: '4 - นั่ง', value: 4 },
+                        { label: '5 - ลุกออกจากเตียง', value: 5 }
+                      ]"
+                      type="checkbox"
+                      class="q-gutter-sm"
+                    />
+                  </div>
+                </div>
+              </q-card-section>
+            </q-card>
+          </div>
+
+          <!-- Heart Rate Settings (Type 2) -->
+          <div v-else-if="selectedSensorType === 'type2'" class="settings-content">
+            <div class="text-h5 q-mb-md">
+              <q-icon name="favorite" class="q-mr-sm" color="red" />
+              ตั้งค่าแจ้งเตือน Heart Rate Sensor (Type 2)
+            </div>
+
+            <q-card class="q-mb-md">
+              <q-card-section>
+                <div class="row">
+                  <div class="col-12">
+                    <q-toggle
+                      v-model="heartRateSettings.enabled"
+                      label="เปิดการแจ้งเตือน Heart Rate"
+                      color="primary"
+                      class="q-mb-md"
+                    />
+                  </div>
+                </div>
+
+                <div v-if="heartRateSettings.enabled" class="row q-gutter-md">
+                  <div class="col-12">
+                    <div class="text-h6 q-mb-md">ขีดจำกัดการแจ้งเตือน</div>
+                    <div class="row q-gutter-md">
+                      <div class="col">
+                        <q-input
+                          v-model.number="heartRateSettings.threshold_low"
+                          type="number"
+                          outlined
+                          label="อัตราการเต้นต่ำสุด (BPM)"
+                          hint="แจ้งเตือนเมื่อต่ำกว่าค่านี้"
+                          min="0"
+                          class="q-mb-md"
+                        />
+                      </div>
+                      <div class="col">
+                        <q-input
+                          v-model.number="heartRateSettings.threshold_high"
+                          type="number"
+                          outlined
+                          label="อัตราการเต้นสูงสุด (BPM)"
+                          hint="แจ้งเตือนเมื่อสูงกว่าค่านี้"
+                          min="0"
+                          class="q-mb-md"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </q-card-section>
+            </q-card>
+          </div>
+
+          <!-- SpO2 Settings (Type 3) -->
+          <div v-else-if="selectedSensorType === 'type3'" class="settings-content">
+            <div class="text-h5 q-mb-md">
+              <q-icon name="bloodtype" class="q-mr-sm" color="red" />
+              ตั้งค่าแจ้งเตือน SpO2 Sensor (Type 3)
+            </div>
+
+            <q-card class="q-mb-md">
+              <q-card-section>
+                <div class="row">
+                  <div class="col-12">
+                    <q-toggle
+                      v-model="spo2Settings.enabled"
+                      label="เปิดการแจ้งเตือน SpO2"
+                      color="primary"
+                      class="q-mb-md"
+                    />
+                  </div>
+                </div>
+
+                <div v-if="spo2Settings.enabled" class="row q-gutter-md">
+                  <div class="col-12">
+                    <div class="text-h6 q-mb-md">ขีดจำกัดการแจ้งเตือน</div>
+                    <q-input
+                      v-model.number="spo2Settings.threshold_low"
+                      type="number"
+                      outlined
+                      label="ค่าต่ำสุด SpO2 (%)"
+                      hint="แจ้งเตือนเมื่อ SpO2 ต่ำกว่าค่านี้"
+                      min="0"
+                      max="100"
+                      class="q-mb-md"
+                    />
+                  </div>
+                </div>
+              </q-card-section>
+            </q-card>
+          </div>
+          </div>
+        </q-card-section>
+
+        <!-- Dialog Footer -->
+        <q-card-actions align="right" class="q-pa-md bg-grey-1">
+          <q-btn
             flat
-            class="notification-table"
-          >
-            <!-- Toggle Switch Column -->
-            <template v-slot:body-cell-enabled="props">
-              <q-td :props="props" class="text-center">
-                <q-toggle
-                  v-model="props.row.enabled"
-                  @update:model-value="updateNotificationSetting(props.row)"
-                  color="green"
-                />
-              </q-td>
-            </template>
-
-            <!-- Configuration Column -->
-            <template v-slot:body-cell-config="props">
-              <q-td :props="props" class="text-center">
-                <q-btn
-                  flat
-                  round
-                  dense
-                  color="blue"
-                  icon="settings"
-                  @click="openDetailConfigDialog(props.row)"
-                >
-                  <q-tooltip>ตั้งค่าเพิ่มเติม</q-tooltip>
-                </q-btn>
-              </q-td>
-            </template>
-          </q-table>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="ปิด" v-close-popup />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <!-- Configuration Detail Dialog -->
-    <q-dialog v-model="showDetailConfigDialog" persistent>
-      <q-card style="min-width: 500px">
-        <q-card-section class="row items-center q-pb-none">
-          <div class="text-h6">ตั้งค่าแจ้งเตือน - {{ getSensorTypeName(selectedNotification?.sensor_type_id) }}</div>
-          <q-space />
-          <q-btn icon="close" flat round dense v-close-popup />
-        </q-card-section>
-
-        <q-card-section>
-          <div v-if="selectedNotification">
-            <!-- Bed Position Configuration -->
-            <div v-if="selectedNotification.sensor_type_id === 1">
-              <div class="text-subtitle1 q-mb-md">ตั้งค่าแจ้งเตือนเมื่ออยู่ในท่าต่าง ๆ</div>
-              <q-option-group
-                v-model="configData.alert_positions"
-                :options="bedPositionOptions"
-                type="checkbox"
-                color="primary"
-              />
-            </div>
-
-            <!-- Heart Rate Configuration -->
-            <div v-else-if="selectedNotification.sensor_type_id === 2">
-              <div class="text-subtitle1 q-mb-md">ตั้งค่าค่าปกติของอัตราการเต้นของหัวใจ</div>
-              <div class="row q-gutter-md">
-                <q-input
-                  v-model.number="configData.threshold_low"
-                  label="ค่าต่ำสุด (bpm)"
-                  type="number"
-                  outlined
-                  dense
-                  style="width: 200px"
-                />
-                <q-input
-                  v-model.number="configData.threshold_high"
-                  label="ค่าสูงสุด (bpm)"
-                  type="number"
-                  outlined
-                  dense
-                  style="width: 200px"
-                />
-              </div>
-            </div>
-
-            <!-- SpO2 Configuration -->
-            <div v-else-if="selectedNotification.sensor_type_id === 3">
-              <div class="text-subtitle1 q-mb-md">ตั้งค่าค่าต่ำสุดของ SpO2</div>
-              <q-input
-                v-model.number="configData.threshold_low"
-                label="ค่าต่ำสุด (%)"
-                type="number"
-                outlined
-                dense
-                style="width: 200px"
-              />
-            </div>
-
-            <!-- Generic Configuration -->
-            <div v-else>
-              <div class="text-subtitle1 q-mb-md">ตั้งค่าทั่วไป</div>
-              <div class="row q-gutter-md">
-                <q-input
-                  v-model.number="thresholdMin"
-                  label="ค่าต่ำสุด"
-                  type="number"
-                  outlined
-                  dense
-                  style="width: 200px"
-                />
-                <q-input
-                  v-model.number="thresholdMax"
-                  label="ค่าสูงสุด"
-                  type="number"
-                  outlined
-                  dense
-                  style="width: 200px"
-                />
-              </div>
-            </div>
-          </div>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn flat label="ยกเลิก" v-close-popup />
-          <q-btn color="primary" label="บันทึก" @click="saveConfiguration" />
+            label="ยกเลิก"
+            color="grey"
+            v-close-popup
+            :disable="savingSettings || loadingSettings"
+          />
+          <q-btn
+            label="บันทึกการตั้งค่า"
+            color="primary"
+            @click="saveSettings"
+            :loading="savingSettings"
+            :disable="loadingSettings"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -242,6 +274,15 @@ interface Patient {
   age?: number
   gender?: string
   bed_id?: number
+  bed?: Bed
+  created_at?: string
+  updated_at?: string
+}
+
+interface Bed {
+  bed_id: number
+  department_building_id?: number
+  patient_id?: number | null
   created_at?: string
   updated_at?: string
 }
@@ -258,86 +299,50 @@ interface SensorType {
 interface SensorConfig {
   // Common properties
   enabled?: boolean
-  delay?: number
-
-  // Threshold can be either number or object with min/max
-  threshold?: number | { min?: number; max?: number }
-
-  // Bed position sensor specific
+  // Type-specific properties
   alert_positions?: number[]
-  positions?: number[]
-  sensitivity?: number
-
-  // Heart rate sensor specific
   threshold_low?: number
   threshold_high?: number
-  min_rate?: number
-  max_rate?: number
-  alert_duration?: number
-
-  // SpO2 sensor specific
-  min_saturation?: number
+  [key: string]: unknown // For flexibility with better type safety
 }
 
 interface NotificationSetting {
   id: number
   patient_id: number
   sensor_type_id: number
-  enabled: boolean
-  config: SensorConfig
-  sensorType?: SensorType
-  created_at?: string
+  enabled: number
+  config: SensorConfig | string
   updated_at?: string
-}
-
-interface BedPositionOption {
-  label: string
-  value: number
 }
 
 // Reactive data
 const search = ref('')
-const selectedPatient = ref<Patient | null>(null)
 const patients = ref<Patient[]>([])
-const notificationSettings = ref<NotificationSetting[]>([])
 const sensorTypes = ref<SensorType[]>([])
 const loading = ref(false)
-const showConfigDialog = ref(false)
-const showDetailConfigDialog = ref(false)
-const selectedNotification = ref<NotificationSetting | null>(null)
-const configData = ref<SensorConfig>({})
 
-// Computed properties for safe threshold access
-const thresholdMin = computed({
-  get: () => {
-    if (typeof configData.value.threshold === 'object' && configData.value.threshold?.min !== undefined) {
-      return configData.value.threshold.min
-    }
-    return 0
-  },
-  set: (value: number) => {
-    if (typeof configData.value.threshold === 'object') {
-      configData.value.threshold.min = value
-    } else {
-      configData.value.threshold = { min: value, max: configData.value.threshold as number || 100 }
-    }
-  }
+// New settings dialog data
+const showSettingsDialog = ref(false)
+const selectedPatient = ref<Patient | null>(null)
+const selectedSensorType = ref('type1')
+const savingSettings = ref(false)
+const loadingSettings = ref(false)
+
+// Sensor configurations for each type - Updated to match real data structure
+const bedSensorSettings = ref({
+  enabled: false,
+  alert_positions: [3, 4, 5] // Positions 1-5 available
 })
 
-const thresholdMax = computed({
-  get: () => {
-    if (typeof configData.value.threshold === 'object' && configData.value.threshold?.max !== undefined) {
-      return configData.value.threshold.max
-    }
-    return 100
-  },
-  set: (value: number) => {
-    if (typeof configData.value.threshold === 'object') {
-      configData.value.threshold.max = value
-    } else {
-      configData.value.threshold = { min: configData.value.threshold as number || 0, max: value }
-    }
-  }
+const spo2Settings = ref({
+  enabled: false,
+  threshold_low: 90
+})
+
+const heartRateSettings = ref({
+  enabled: false,
+  threshold_low: 60,
+  threshold_high: 100
 })
 
 // Computed property for filtered patients
@@ -353,55 +358,28 @@ const filteredPatients = computed(() => {
   )
 })
 
-// Bed position options
-const bedPositionOptions: BedPositionOption[] = [
-  { label: 'นั่ง (Position 3)', value: 3 },
-  { label: 'ลงจากเตียง (Position 4)', value: 4 },
-  { label: 'ล้มบนพื้น (Position 5)', value: 5 }
+// Sensor type options for dropdown - Updated based on database
+const sensorTypeOptions = [
+  { label: 'Bed Sensor (Type 1)', value: 'type1' },
+  { label: 'Heart Rate Sensor (Type 2)', value: 'type2' },
+  { label: 'SpO2 Sensor (Type 3)', value: 'type3' }
 ]
 
-// Open notification settings for patient
-const openNotificationSettings = async (patient: Patient) => {
-  selectedPatient.value = patient
-  showConfigDialog.value = true
-  await fetchNotificationSettings(patient.patient_id)
-}
-
-// Open detail configuration dialog
-const openDetailConfigDialog = (notification: NotificationSetting) => {
-  selectedNotification.value = notification
-  configData.value = JSON.parse(JSON.stringify(notification.config)) // Deep copy
-  showDetailConfigDialog.value = true
-}
+// Open detail configuration dialog - REMOVED unused function
 
 // Fetch patients
 const fetchPatients = async () => {
   try {
     loading.value = true
+
+    // Get only patients data (no bed data since it doesn't exist)
     const response = await api.get(API_ENDPOINTS.PATIENTS)
     patients.value = response.data
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error fetching patients:', error)
     Notify.create({
       type: 'negative',
       message: 'เกิดข้อผิดพลาดในการดึงข้อมูลผู้ป่วย'
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-// Fetch notification settings for patient
-const fetchNotificationSettings = async (patientId: string | number) => {
-  try {
-    loading.value = true
-    const response = await api.get(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/patient/${patientId}`)
-    notificationSettings.value = response.data
-  } catch (error) {
-    console.error('Error fetching notification settings:', error)
-    Notify.create({
-      type: 'negative',
-      message: 'เกิดข้อผิดพลาดในการดึงการตั้งค่าแจ้งเตือน'
     })
   } finally {
     loading.value = false
@@ -413,73 +391,173 @@ const fetchSensorTypes = async () => {
   try {
     const response = await api.get(API_ENDPOINTS.SENSOR_TYPES)
     sensorTypes.value = response.data
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error fetching sensor types:', error)
   }
 }
 
-// Update notification setting
-const updateNotificationSetting = async (notification: NotificationSetting) => {
-  try {
-    await api.patch(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/${notification.id}`, {
-      enabled: notification.enabled
-    })
+// Update notification setting - REMOVED unused function
 
-    Notify.create({
-      type: 'positive',
-      message: `${notification.enabled ? 'เปิด' : 'ปิด'}การแจ้งเตือนแล้ว`
+// Functions for new settings dialog
+const openSettingsDialog = async (patient: Patient) => {
+  selectedPatient.value = patient
+  showSettingsDialog.value = true
+
+  // Load existing settings from database
+  await loadPatientNotificationSettings(Number(patient.patient_id))
+}
+
+const loadPatientNotificationSettings = async (patientId: number) => {
+  try {
+    loadingSettings.value = true
+    // Fetch notification settings for this patient
+    const response = await api.get(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/patient/${patientId}`)
+    const settings = response.data
+
+    // Parse and set values for each sensor type based on database structure
+    settings.forEach((setting: NotificationSetting) => {
+      if (setting.sensor_type_id === 1) { // Bed Sensor
+        bedSensorSettings.value.enabled = setting.enabled === 1
+        if (setting.config) {
+          const config = typeof setting.config === 'string' ? JSON.parse(setting.config) : setting.config
+          bedSensorSettings.value.alert_positions = config.alert_positions || [3, 4, 5]
+        }
+      } else if (setting.sensor_type_id === 2) { // Heart Rate Sensor
+        heartRateSettings.value.enabled = setting.enabled === 1
+        if (setting.config) {
+          const config = typeof setting.config === 'string' ? JSON.parse(setting.config) : setting.config
+          heartRateSettings.value.threshold_low = config.threshold_low || 60
+          heartRateSettings.value.threshold_high = config.threshold_high || 100
+        }
+      } else if (setting.sensor_type_id === 3) { // SpO2 Sensor
+        spo2Settings.value.enabled = setting.enabled === 1
+        if (setting.config) {
+          const config = typeof setting.config === 'string' ? JSON.parse(setting.config) : setting.config
+          spo2Settings.value.threshold_low = config.threshold_low || 90
+        }
+      }
     })
-  } catch (error) {
-    console.error('Error updating notification setting:', error)
-    // Revert the change
-    notification.enabled = !notification.enabled
-    Notify.create({
-      type: 'negative',
-      message: 'เกิดข้อผิดพลาดในการอัพเดตการตั้งค่า'
-    })
+  } catch (error: unknown) {
+    console.error('Error loading notification settings:', error)
+    // Keep default values if loading fails
+  } finally {
+    loadingSettings.value = false
   }
 }
 
-// Save configuration
-const saveConfiguration = async () => {
-  if (!selectedNotification.value) return
+const saveSettings = async () => {
+  if (!selectedPatient.value) return
 
   try {
-    await api.patch(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/${selectedNotification.value.id}`, {
-      config: configData.value
-    })
+    savingSettings.value = true
+    const patientId = Number(selectedPatient.value.patient_id)
 
-    // Update local data
-    const index = notificationSettings.value.findIndex(n => n.id === selectedNotification.value?.id)
-    if (index >= 0 && notificationSettings.value[index]) {
-      notificationSettings.value[index].config = { ...configData.value }
+    // Prepare settings data for each sensor type based on database structure
+    const settingsData = [
+      {
+        patient_id: patientId,
+        sensor_type_id: 1, // Bed Sensor
+        enabled: bedSensorSettings.value.enabled ? 1 : 0,
+        config: JSON.stringify({
+          alert_positions: bedSensorSettings.value.alert_positions
+        })
+      },
+      {
+        patient_id: patientId,
+        sensor_type_id: 2, // Heart Rate Sensor
+        enabled: heartRateSettings.value.enabled ? 1 : 0,
+        config: JSON.stringify({
+          threshold_low: heartRateSettings.value.threshold_low,
+          threshold_high: heartRateSettings.value.threshold_high
+        })
+      },
+      {
+        patient_id: patientId,
+        sensor_type_id: 3, // SpO2 Sensor
+        enabled: spo2Settings.value.enabled ? 1 : 0,
+        config: JSON.stringify({
+          threshold_low: spo2Settings.value.threshold_low
+        })
+      }
+    ]
+
+    // Save or update settings for each sensor type
+    for (const settingData of settingsData) {
+      try {
+        // Get existing setting to get the ID for update
+        const existingResponse = await api.get(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/patient/${patientId}/sensor-type/${settingData.sensor_type_id}`)
+
+        if (existingResponse.data) {
+          // Update existing setting
+          await api.patch(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/${existingResponse.data.id}`, settingData)
+        } else {
+          console.warn(`No existing notification setting found for patient ${patientId} and sensor type ${settingData.sensor_type_id}`)
+        }
+      } catch (error: unknown) {
+        console.error('Error saving notification setting:', error, settingData)
+        throw error
+      }
     }
 
-    showDetailConfigDialog.value = false
-    Notify.create({
-      type: 'positive',
-      message: 'บันทึกการตั้งค่าแล้ว'
-    })
-  } catch (error) {
-    console.error('Error saving configuration:', error)
+    showSettingsDialog.value = false
+    selectedPatient.value = null
+    selectedSensorType.value = 'type1'
+
+    // Reset to default values
+    resetSettingsToDefault()
+
+  } catch (error: unknown) {
+    console.error('Error saving notification settings:', error)
+
+    let errorMessage = 'เกิดข้อผิดพลาดในการบันทึกการตั้งค่า'
+
+    // Type guard for error with response
+    if (error && typeof error === 'object' && 'response' in error) {
+      const axiosError = error as { response: { status: number } }
+      if (axiosError.response.status === 404) {
+        errorMessage = 'ไม่พบการตั้งค่าแจ้งเตือนของผู้ป่วยนี้ กรุณาติดต่อผู้ดูแลระบบ'
+      } else if (axiosError.response.status === 400) {
+        errorMessage = 'ข้อมูลที่ส่งไม่ถูกต้อง กรุณาตรวจสอบการตั้งค่า'
+      } else if (axiosError.response.status === 500) {
+        errorMessage = 'เกิดข้อผิดพลาดของเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง'
+      }
+    }
+
     Notify.create({
       type: 'negative',
-      message: 'เกิดข้อผิดพลาดในการบันทึกการตั้งค่า'
+      message: errorMessage
     })
+  } finally {
+    savingSettings.value = false
   }
 }
 
-// Get sensor type name
-const getSensorTypeName = (sensorTypeId: number | undefined) => {
-  if (!sensorTypeId) return '-'
-  const sensorType = sensorTypes.value.find(type => type.id === sensorTypeId)
-  return sensorType ? sensorType.name : '-'
+const resetSettingsToDefault = () => {
+  bedSensorSettings.value = {
+    enabled: false,
+    alert_positions: [3, 4, 5]
+  }
+
+  spo2Settings.value = {
+    enabled: false,
+    threshold_low: 90
+  }
+
+  heartRateSettings.value = {
+    enabled: false,
+    threshold_low: 60,
+    threshold_high: 100
+  }
 }
 
 // Pagination label function
-function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
-  return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
+const getPaginationLabel = (firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) => {
+  return `${firstRowIndex}-${endRowIndex} จาก ${totalRowsNumber}`
 }
+
+// Removed unused cancelSettings function
+
+// Removed unused getPaginationLabel function
 
 // Table columns for patients
 const patientColumns: QTableProps['columns'] = [
@@ -487,27 +565,13 @@ const patientColumns: QTableProps['columns'] = [
     name: 'patient_id',
     label: 'รหัสผู้ป่วย',
     field: 'patient_id',
-    align: 'left',
-    sortable: true
-  },
-  {
-    name: 'name',
-    label: 'ชื่อ-นามสกุล',
-    field: 'name',
-    align: 'left',
-    sortable: true
-  },
-  {
-    name: 'age',
-    label: 'อายุ',
-    field: 'age',
     align: 'center',
     sortable: true
   },
   {
-    name: 'gender',
-    label: 'เพศ',
-    field: 'gender',
+    name: 'name',
+    label: 'ชื่อผู้ป่วย',
+    field: 'name',
     align: 'center',
     sortable: true
   },
@@ -515,33 +579,12 @@ const patientColumns: QTableProps['columns'] = [
     name: 'actions',
     label: 'จัดการ',
     field: '',
-    align: 'center'
+    align: 'center',
+    sortable: false
   }
 ]
 
-// Table columns for notification settings
-const notificationColumns: QTableProps['columns'] = [
-  {
-    name: 'sensorType',
-    label: 'ประเภทเซนเซอร์',
-    field: (row: NotificationSetting) => getSensorTypeName(row.sensor_type_id),
-    align: 'left',
-    sortable: true
-  },
-  {
-    name: 'enabled',
-    label: 'เปิด/ปิดการแจ้งเตือน',
-    field: 'enabled',
-    align: 'center',
-    sortable: true
-  },
-  {
-    name: 'config',
-    label: 'การตั้งค่า',
-    field: 'config',
-    align: 'center'
-  }
-]
+// Removed unused notificationColumns
 
 // Initialize data
 onMounted(() => {
@@ -552,25 +595,35 @@ onMounted(() => {
 
 <style scoped>
 .form-title {
-  font-size: 2rem;
-  font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  font-family: 'Sarabun', sans-serif;
 }
 
-/* Patient table styling */
-:deep(.patient-table) {
+.bg-page {
+  background-color: #f5f5f5;
+}
+
+/* Notification table styling */
+:deep(.notification-table) {
   border: 1px solid #000;
   border-radius: 0;
   width: 100%;
   font-family: 'Sarabun', sans-serif;
   min-height: 600px;
+  background-color: white;
 }
 
-:deep(.patient-table thead tr) {
+:deep(.notification-table .q-table__top) {
+  padding: 12px;
+}
+
+:deep(.notification-table thead tr) {
   background-color: #222d32;
-  height: 50px !important;
 }
 
-:deep(.patient-table thead th) {
+:deep(.notification-table thead th) {
   color: white;
   font-size: 16px;
   font-weight: bold;
@@ -578,49 +631,85 @@ onMounted(() => {
   border-bottom: 1px solid #000;
   padding: 8px 12px;
   text-align: center !important;
-  height: 50px !important;
-  vertical-align: middle;
 }
 
-:deep(.patient-table tbody td) {
+:deep(.notification-table tbody tr:nth-child(even)) {
+  background-color: #f5f5f5;
+}
+
+:deep(.notification-table tbody tr:hover) {
+  background-color: #e3f2fd !important;
+}
+
+:deep(.notification-table tbody td) {
   border-right: 1px solid #000;
   border-bottom: 1px solid #000;
   padding: 8px 12px;
   text-align: center !important;
-  font-size: 14px !important;
-  height: 50px !important;
-  vertical-align: middle;
+  font-size: 14px;
 }
 
-:deep(.patient-table tbody tr:nth-child(even)) {
-  background-color: #f5f5f5;
+/* Dialog styling */
+:deep(.q-dialog__inner) {
+  padding: 16px;
 }
 
-:deep(.patient-table tbody tr:nth-child(odd)) {
-  background-color: #ffffff;
+:deep(.q-dialog .q-card) {
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-:deep(.patient-table tbody tr:hover) {
+/* Dialog content styling */
+.settings-content {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* Responsive dialog */
+@media (max-width: 600px) {
+  :deep(.q-dialog .q-card) {
+    width: 95vw !important;
+    max-width: none !important;
+  }
+}
+
+/* Button styling to match other pages */
+:deep(.q-btn) {
+  text-transform: none;
+}
+
+/* Sensor type select styling */
+:deep(.sensor-type-select) {
+  color: white !important;
+}
+
+:deep(.sensor-type-select .q-field__control) {
+  color: white !important;
+}
+
+:deep(.sensor-type-select .q-field__native) {
+  color: white !important;
+}
+
+:deep(.sensor-type-select .q-field__label) {
+  color: white !important;
+}
+
+:deep(.sensor-type-select .q-icon) {
+  color: white !important;
+}
+
+/* Dropdown options styling */
+:deep(.q-menu .q-item) {
+  color: #1976d2 !important;
+}
+
+:deep(.q-menu .q-item--active) {
   background-color: #e3f2fd !important;
+  color: #1976d2 !important;
 }
 
-/* Notification table styling */
-:deep(.notification-table) {
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  width: 100%;
-}
-
-:deep(.notification-table thead tr) {
-  background-color: #f5f5f5;
-}
-
-:deep(.notification-table thead th) {
-  font-weight: bold;
-  border-bottom: 2px solid #ddd;
-}
-
-:deep(.notification-table tbody td) {
-  border-bottom: 1px solid #eee;
+:deep(.q-menu .q-item:hover) {
+  background-color: #f5f5f5 !important;
 }
 </style>

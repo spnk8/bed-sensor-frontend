@@ -13,10 +13,26 @@
         </q-btn>
         <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
         <q-space />
+
+        <!-- Notification Settings Toggle (for nurses only) -->
+        <q-btn
+          v-if="authStore.currentUser?.role_id === 1"
+          flat
+          dense
+          round
+          :icon="notificationsEnabled ? 'notifications_active' : 'notifications_off'"
+          :color="notificationsEnabled ? 'yellow' : 'grey'"
+          aria-label="Toggle Notifications"
+          @click="toggleNotifications"
+          class="q-mr-sm"
+        >
+          <q-tooltip>{{ notificationsEnabled ? 'ปิดแจ้งเตือน' : 'เปิดแจ้งเตือน' }}</q-tooltip>
+        </q-btn>
+
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
-          <!-- <q-badge v-if="activeNotificationsCount > 0" color="red" floating>{{
-            activeNotificationsCount
-          }}</q-badge> -->
+          <q-badge v-if="nurseNotificationsCount > 0 && authStore.currentUser?.role_id !== 2" color="red" floating>{{
+            nurseNotificationsCount
+          }}</q-badge>
           <q-menu anchor="bottom right" self="top right">
             <q-list style="min-width: 350px">
               <q-item-label
@@ -30,7 +46,17 @@
               </q-item-label>
 
               <q-separator />
-              <q-list style="padding-bottom: 100px">
+              <!-- แสดงข้อความสำหรับ Admin -->
+              <div v-if="authStore.currentUser?.role_id === 2" class="q-pa-md text-center">
+                <q-icon name="info" size="md" color="primary"/>
+                <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือน</div>
+              </div>
+              <!-- แสดงข้อความเมื่อไม่มีแจ้งเตือนสำหรับ role อื่น -->
+              <div v-else-if="notifications.length === 0" class="q-pa-md text-center">
+                <q-icon name="notifications_none" size="md" color="grey"/>
+                <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
+              </div>
+              <q-list v-else style="padding-bottom: 100px">
                 <q-item
                   v-for="(noti, index) in notifications"
                   :key="index"
@@ -54,7 +80,10 @@
                         <q-item-label class="text-bold"
                           >{{ noti.notificationTitle }} {{ noti.notificationInfo }}</q-item-label
                         >
-                        <q-item-label caption>คุณ {{ noti.patientName }}</q-item-label>
+                        <q-item-label caption>
+                          คุณ {{ noti.patientName }} (ID: {{ noti.patientId }})
+                          <span v-if="noti.bedStatus" class="q-ml-sm">- {{ noti.bedStatus }}</span>
+                        </q-item-label>
                       </div>
                       <!-- ข้อความ "ห้อง 402/เตียง 3" อยู่ทางขวา -->
                       <div class="text-right text-bold">
@@ -211,6 +240,7 @@ import { useProfileStore } from 'src/stores/profileStore/profileStore'
 import { getProfileImageUrl } from 'src/utils/imageUtils'
 import { logger } from 'src/config/env'
 import { onMounted } from 'vue'
+import { Notify } from 'quasar'
 import Chatbot from './ChatbotComponent.vue'
 
 interface EssentialLinkProps extends BaseEssentialLinkProps {
@@ -219,6 +249,8 @@ interface EssentialLinkProps extends BaseEssentialLinkProps {
 }
 const showDialog = ref(false)
 const selectedNotification = ref<Record<string, string | number>>({})
+const notificationsEnabled = ref(true) // Track if notifications are enabled
+
 const profileStore = useProfileStore()
 const userImageUrl = ref<string | undefined>(undefined)
 // In your main layout or App.vue setup
@@ -234,9 +266,64 @@ onMounted(async () => {
   // ดึง notifications จาก backend เมื่อโหลดหน้า
   await notificationStore.fetchNotifications()
 
+  // Load notification settings for current user (if nurse)
+  loadNotificationSettings()
+
   // WebSocket จะเรียก notificationStore.fetchNotifications() อัตโนมัติเมื่อมี notification ใหม่
   // ลบ interval polling เพราะใช้ real-time WebSocket แล้ว
 })
+
+// Load notification settings for current user
+function loadNotificationSettings() {
+  const userRole = authStore.currentUser?.role_id
+  if (userRole !== 1) return // Only for nurses
+
+  try {
+    const userId = authStore.currentUser?.id
+    if (!userId) return
+
+    // For now, we'll use a simple localStorage approach
+    // In a real implementation, this could be stored in user preferences
+    const savedSetting = localStorage.getItem(`notifications-enabled-${userId}`)
+    notificationsEnabled.value = savedSetting !== 'false' // Default to true
+
+    logger.log('📱 Loaded notification settings:', notificationsEnabled.value)
+  } catch (error) {
+    logger.error('Error loading notification settings:', error)
+    notificationsEnabled.value = true // Default to enabled
+  }
+}
+
+// Toggle notifications on/off
+function toggleNotifications() {
+  const userRole = authStore.currentUser?.role_id
+  if (userRole !== 1) return // Only for nurses
+
+  try {
+    notificationsEnabled.value = !notificationsEnabled.value
+
+    const userId = authStore.currentUser?.id
+    if (userId) {
+      localStorage.setItem(`notifications-enabled-${userId}`, notificationsEnabled.value.toString())
+    }
+
+    // Show toast notification
+    const message = notificationsEnabled.value ? 'เปิดการแจ้งเตือนแล้ว' : 'ปิดการแจ้งเตือนแล้ว'
+    const icon = notificationsEnabled.value ? 'notifications_active' : 'notifications_off'
+
+    Notify.create({
+      message,
+      icon,
+      color: notificationsEnabled.value ? 'positive' : 'grey',
+      position: 'top-right',
+      timeout: 2000,
+    })
+
+    logger.log('🔔 Notifications toggled:', notificationsEnabled.value ? 'ON' : 'OFF')
+  } catch (error) {
+    logger.error('Error toggling notifications:', error)
+  }
+}
 
 function openNotiDetail(noti: UINotification) {
   selectedNotification.value = {
@@ -258,18 +345,20 @@ interface UINotification {
   notificationTitle: string
   notificationInfo: string
   patientName: string
+  patientId: number
   patientbed_id: number
   patientroom_id: number
   userName: string
   isActive: boolean
   createdAt: string
+  bedStatus?: string // Add bed status for display
 }
 
 const router = useRouter()
 const authStore = useAuthStore()
 const notificationStore = useNotification()
 const patientStore = usePatientStore()
-useWebSocket() // เชื่อมต่อ WebSocket สำหรับ real-time notifications
+const { patientVitals } = useWebSocket() // Get real-time patient vitals data
 const leftDrawerOpen = ref(true)
 const isContentExpanded = ref(false)
 authStore.loadLocalStorage()
@@ -299,7 +388,7 @@ const linksList: EssentialLinkProps[] = [
     title: 'Notification Management',
     icon: 'notifications',
     link: '/sensorsmanagement-page',
-    role: [1],
+    role: [1, 2],
     group: 'manage',
   },
   {
@@ -364,10 +453,53 @@ const filteredLinks = computed(() => {
 
 // ✅ รายการแจ้งเตือน (computed สำหรับ real-time reactivity)
 const notifications = computed(() => {
+  const userRole = authStore.currentUser?.role_id
+
+  // ✅ Admin (role_id = 2) ไม่เห็นแจ้งเตือนเลย
+  if (userRole === 2) {
+    return []
+  }
+
+  // ✅ ถ้าเป็น nurse และปิดการแจ้งเตือน ไม่แสดงอะไร
+  if (userRole === 1 && !notificationsEnabled.value) {
+    return []
+  }
+
   return notificationStore.notifications
-    .filter((noti) => noti.isActive) // กรองเฉพาะแจ้งเตือนที่ isActive
+    .filter((noti) => {
+      // กรองเฉพาะแจ้งเตือนที่ isActive
+      if (!noti.isActive) return false
+
+      // ถ้าเป็น nurse (role_id = 1)
+      if (userRole === 1) {
+        // กรองเฉพาะผู้ป่วยที่ nurse สามารถเห็นได้ (ตาม department เท่านั้น)
+        const patientDetails = patientStore.getPatientDetails(noti.patientId)
+        if (!patientDetails) return false
+
+        const userDepartmentId = authStore.currentUser?.department_id
+
+        // ตรวจสอบว่าผู้ป่วยอยู่ใน department เดียวกับ nurse หรือไม่
+        return patientDetails.department_id === userDepartmentId
+      }
+
+      // สำหรับ role อื่น ๆ แสดงทั้งหมด (เดิม)
+      return true
+    })
     .map((noti) => {
       const patientDetails = patientStore.getPatientDetails(noti.patientId)
+
+      // Get real-time vitals data for this patient from MQTT
+      const liveVitals = patientVitals.value.find((p) => p.id === noti.patientId)
+
+      // Determine bed status based on position from MQTT data or stored data
+      let bedStatus = ''
+      if (liveVitals) {
+        // Use real-time position data from MQTT
+        bedStatus = patientStore.getPositionLabel(liveVitals.position)
+      } else if (patientDetails?.position) {
+        // Fallback to stored position data
+        bedStatus = patientStore.getPositionLabel(patientDetails.position)
+      }
 
       return {
         id: noti.id,
@@ -375,11 +507,13 @@ const notifications = computed(() => {
         notificationTitle: `${getNotificationTitle(noti.notificationType, noti.sensorTypeName)}`,
         notificationInfo: noti.notificationInfo,
         patientName: noti.patientName || patientDetails?.name || 'ไม่ทราบชื่อ',
+        patientId: noti.patientId,
         patientbed_id: noti.patientbed_id || Number(patientDetails?.bed_id) || 0,
         patientroom_id: noti.patientroom_id || Number(patientDetails?.room_id) || 0,
         userName: authStore.currentUser?.name || 'ไม่ทราบชื่อผู้แจ้งเตือน',
         isActive: noti.isActive,
         createdAt: noti.createdAt, // ✅ เพิ่ม createdAt mapping
+        bedStatus: bedStatus || 'ไม่ทราบสถานะเตียง', // Add bed status to notification
       }
     })
 })
@@ -419,6 +553,30 @@ async function confirmAll() {
 // const activeNotificationsCount = computed(() => {
 //   return notifications.value.filter((noti) => noti.isActive).length
 // })
+
+// กรองแจ้งเตือนสำหรับ nurse - แสดงทุกประเภทแจ้งเตือนที่ nurse ดูแลได้
+const nurseNotificationsCount = computed(() => {
+  const userRole = authStore.currentUser?.role_id
+
+  // ✅ Admin (role_id = 2) และ role อื่นนอกจาก nurse ไม่แสดง notification count
+  if (userRole !== 1) return 0 // แสดงเฉพาะสำหรับ nurse (role_id = 1)
+
+  // ✅ ถ้าปิดการแจ้งเตือน ไม่แสดง count
+  if (!notificationsEnabled.value) return 0
+
+  const userDepartmentId = authStore.currentUser?.department_id
+
+  return notificationStore.notifications.filter((noti) => {
+    // กรองเฉพาะแจ้งเตือนที่ isActive (ทุกประเภท ไม่จำกัดเฉพาะ BedSensor)
+    if (!noti.isActive) return false
+
+    // กรองเฉพาะผู้ป่วยที่ nurse สามารถเห็นได้
+    const patientDetails = patientStore.getPatientDetails(noti.patientId)
+    if (!patientDetails) return false
+
+    return patientDetails.department_id === userDepartmentId
+  }).length
+})
 
 const manageLinks = computed(() => {
   return filteredLinks.value.filter((link) => link.group === 'manage')
