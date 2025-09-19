@@ -124,15 +124,15 @@
                 <div v-if="bedSensorSettings.enabled" class="row">
                   <div class="col-12">
                     <div class="text-h6 q-mb-md">ตำแหน่งที่ต้องการแจ้งเตือน</div>
-                    <div class="text-caption q-mb-sm">เลือกตำแหน่งที่ต้องการได้รับการแจ้งเตือน (1=นอนหงาย, 2=นอนคว่ำ, 3=นอนตะแคง, 4=นั่ง, 5=ลุกออกจากเตียง)</div>
+                    <div class="text-caption q-mb-sm">เลือกตำแหน่งที่ต้องการได้รับการแจ้งเตือน </div>
                     <q-option-group
                       v-model="bedSensorSettings.alert_positions"
                       :options="[
-                        { label: '1 - นอนหงาย', value: 1 },
-                        { label: '2 - นอนคว่ำ', value: 2 },
-                        { label: '3 - นอนตะแคง', value: 3 },
-                        { label: '4 - นั่ง', value: 4 },
-                        { label: '5 - ลุกออกจากเตียง', value: 5 }
+                        { label: '1 - ไม่อยู่เตียง', value: 1 },
+                        { label: '2 - นั่ง', value: 2 },
+                        { label: '3 - นอนซ้าย', value: 3 },
+                        { label: '4 - นอนขวา', value: 4 },
+                        { label: '5 - นอนกลาง', value: 5 }
                       ]"
                       type="checkbox"
                       class="q-gutter-sm"
