@@ -193,28 +193,23 @@ export const useSensorStore = defineStore('sensor', () => {
 
   // Assign sensor to bed
   async function assignToBed(sensorId: number, bedId: number): Promise<boolean> {
+    console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
     try {
-      loading.value = true
-      error.value = null
-
       // console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
-      const response = await axios.post(assignUrl, { sensor_id: sensorId });
+      const assignUrl = `${apiUrlSensor}/${sensorId}/assign-to-bed/${bedId}`
+      await axios.post(assignUrl, { bed_id: bedId });
       // console.log('✅ Assign sensor response:', response.data)
 
-      // Update local state
-      const sensor = sensors.value.find((s) => s.id === sensorId)
+      // อัปเดต sensor ใน store
+      const sensor = sensors.value.find(s => s.id === sensorId)
       if (sensor) {
         sensor.bed_id = bedId
-        // Note: bed object will be updated when we refresh the sensors list
       }
-
       return true
     } catch (assignError) {
       console.error('❌ Error assigning sensor to bed:', assignError)
       error.value = 'Failed to assign sensor to bed'
       return false
-    } finally {
-      loading.value = false
     }
   }
 
