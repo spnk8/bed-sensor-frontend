@@ -86,10 +86,10 @@ async function btnLogin() {
           await router.push('/patients-page')
         }
         if (authStore.currentUser?.role_id == 2) {
-          await router.push('/sensorsmanagementadmin-page')
+          await router.push('/dashboard-admin')
         }
         if (authStore.currentUser?.role_id == 3) {
-          await router.push('/sensorsmanagementadmin-page')
+          await router.push('/dashboard-admin')
         }
         if (authStore.currentUser?.role_id == 4) {
           await router.push('/patient-management-recptionist')
