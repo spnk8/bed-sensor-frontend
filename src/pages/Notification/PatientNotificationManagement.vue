@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-md bg-page" style="overflow: hidden; font-family: 'Sarabun', sans-serif">
+  <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif">
     <div class="row items-center justify-between q-mb-md no-wrap">
       <div>
         <q-icon
@@ -11,7 +11,7 @@
           style="display: inline-block; vertical-align: middle"
         />
       </div>
-      <q-toolbar-title style="vertical-align: middle" class="form-title">
+      <q-toolbar-title class="form-title">
         จัดการแจ้งเตือนผู้ป่วย
       </q-toolbar-title>
 
@@ -32,16 +32,18 @@
     </div>
 
     <!-- Table -->
-    <div class="q-pa-md">
+    <div>
       <q-table
         :rows="filteredPatients"
         :columns="patientColumns"
         row-key="patient_id"
+        separator="cell"
+        class="global-table"
         :loading="loading"
         flat
         bordered
-        class="notification-table"
-        :pagination="{ rowsPerPage: 10 }"
+        :rows-per-page-options="[5, 10, 13]"
+        :pagination="{ rowsPerPage: 13, page: 1 }"
         :pagination-label="getPaginationLabel"
         binary-state-sort
         rows-per-page-label="จำนวนต่อหน้า:"
@@ -265,6 +267,7 @@ import { api } from 'src/boot/axios'
 import { API_ENDPOINTS } from 'src/config/api'
 import { Notify } from 'quasar'
 import type { QTableProps } from 'quasar'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 
 // TypeScript interfaces
 interface Patient {
@@ -316,6 +319,7 @@ interface NotificationSetting {
 }
 
 // Reactive data
+const authStore = useAuthStore()
 const search = ref('')
 const patients = ref<Patient[]>([])
 const sensorTypes = ref<SensorType[]>([])
@@ -372,11 +376,24 @@ const fetchPatients = async () => {
   try {
     loading.value = true
 
-    // Get only patients data (no bed data since it doesn't exist)
-    const response = await api.get(API_ENDPOINTS.PATIENTS)
-    patients.value = response.data
+    console.log('🔍 authStore.currentUser:', authStore.currentUser)
+    console.log('🔍 department_id:', authStore.currentUser?.department_id)
+
+    if (authStore.currentUser?.department_id) {
+      // ดึงผู้ป่วยเฉพาะ department
+      console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
+      const response = await api.get(`${API_ENDPOINTS.PATIENTS}/department/${authStore.currentUser.department_id}`)
+      console.log('✅ Department patients response:', response.data.length, 'patients')
+      patients.value = response.data
+    } else {
+      // ถ้าไม่มี department_id ให้ดึงทั้งหมด (fallback)
+      console.log('⚠️ No department_id found, fetching all patients')
+      const response = await api.get(API_ENDPOINTS.PATIENTS)
+      console.log('✅ All patients response:', response.data.length, 'patients')
+      patients.value = response.data
+    }
   } catch (error: unknown) {
-    console.error('Error fetching patients:', error)
+    console.error('❌ Error fetching patients:', error)
     Notify.create({
       type: 'negative',
       message: 'เกิดข้อผิดพลาดในการดึงข้อมูลผู้ป่วย'
@@ -595,14 +612,14 @@ onMounted(() => {
 
 <style scoped>
 .form-title {
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 2rem;
+  font-weight: normal;
   color: #333;
   font-family: 'Sarabun', sans-serif;
 }
 
 .bg-page {
-  background-color: #f5f5f5;
+  background: white;
 }
 
 /* Notification table styling */
@@ -613,40 +630,6 @@ onMounted(() => {
   font-family: 'Sarabun', sans-serif;
   min-height: 600px;
   background-color: white;
-}
-
-:deep(.notification-table .q-table__top) {
-  padding: 12px;
-}
-
-:deep(.notification-table thead tr) {
-  background-color: #222d32;
-}
-
-:deep(.notification-table thead th) {
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #000;
-  padding: 8px 12px;
-  text-align: center !important;
-}
-
-:deep(.notification-table tbody tr:nth-child(even)) {
-  background-color: #f5f5f5;
-}
-
-:deep(.notification-table tbody tr:hover) {
-  background-color: #e3f2fd !important;
-}
-
-:deep(.notification-table tbody td) {
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #000;
-  padding: 8px 12px;
-  text-align: center !important;
-  font-size: 14px;
 }
 
 /* Dialog styling */
@@ -711,5 +694,39 @@ onMounted(() => {
 
 :deep(.q-menu .q-item:hover) {
   background-color: #f5f5f5 !important;
+}
+
+/* ✅ Remove table container border - PatientNotificationManagement */
+:deep(.q-table__container) {
+  border: none !important;
+}
+
+:deep(.q-table--bordered) {
+  border: none !important;
+}
+
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Remove pagination border - PatientNotificationManagement */
+:deep(.q-table__bottom) {
+  border: none !important;
+}
+
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
+}
+
+/* ✅ Make headers larger and bolder */
+:deep(.global-table thead th) {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  font-size: 16px !important;
+  font-weight: 400 !important;
 }
 </style>

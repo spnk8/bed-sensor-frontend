@@ -31,6 +31,20 @@ export const useBedStore = defineStore('bed', () => {
     }
   }
 
+  const fetchBedsByDepartment = async (departmentId: number) => {
+    loading.value = true
+    error.value = null
+    try {
+      const res = await axios.get(buildApiUrl(`${API_ENDPOINTS.BEDS}/department/${departmentId}`))
+      beds.value = res.data.map(flattenBed)
+    } catch (err: unknown) {
+      const axiosErr = err as AxiosError
+      error.value = axiosErr.message || 'Failed to fetch beds by department'
+    } finally {
+      loading.value = false
+    }
+  }
+
   const fetchBedById = async (id: number) => {
     loading.value = true
     error.value = null
@@ -227,6 +241,7 @@ export const useBedStore = defineStore('bed', () => {
     loading,
     error,
     fetchBeds,
+    fetchBedsByDepartment,
     fetchBedById,
     createBed,
     updateBed,

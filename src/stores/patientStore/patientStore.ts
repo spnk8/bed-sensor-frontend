@@ -73,6 +73,50 @@ export const usePatientStore = defineStore('patient', () => {
     }
   }
 
+  async function fetchPatientsByDepartment(department_id: number): Promise<Patient[]> {
+    try {
+      loading.value = true
+      error.value = null
+      console.log('🚀 Fetching patients for department:', department_id)
+      console.log('🌐 API URL:', `${apiUrl}/department/${department_id}`)
+
+      const response = await axios.get<Patient[]>(`${apiUrl}/department/${department_id}`)
+
+      console.log('📡 API Response status:', response.status)
+      console.log('📡 API Response data:', response.data)
+      console.log('✅ Fetched Patients by department:', response.data.length, 'patients')
+
+      if (response.data.length > 0) {
+        console.log('📋 Patient data sample:', response.data.slice(0, 3)) // แสดงข้อมูลตัวอย่าง 3 คน
+        response.data.forEach((patient, index) => {
+          console.log(`👤 Patient ${index + 1}:`, {
+            name: patient.name,
+            patient_id: patient.patient_id,
+            department_id: patient.department_id,
+            bed_id: patient.bed_id,
+            status: patient.status,
+          })
+        })
+      } else {
+        console.log('⚠️ No patients found for department:', department_id)
+      }
+
+      patients.value = response.data
+      return response.data
+    } catch (err) {
+      console.error('❌ Failed to fetch patients by department:', err)
+      // Proper type checking แทน any
+      if (err && typeof err === 'object') {
+        const axiosError = err as { response?: { data?: unknown }; message?: string }
+        console.error('❌ Error details:', axiosError.response?.data || axiosError.message)
+      }
+      error.value = 'Failed to fetch Patients by department'
+      return []
+    } finally {
+      loading.value = false
+    }
+  }
+
   async function fetchAllPatientsBySite(site_id: number): Promise<Patient[]> {
     try {
       loading.value = true
@@ -463,6 +507,11 @@ export const usePatientStore = defineStore('patient', () => {
     dischargePatient,
     admitPatientUpdate,
     dischargePatientUpdate,
+    fetchPatientsByDepartment,
+    fetchAllPatientsByFloor,
+    fetchAllPatientsBySite,
+    fetchAllPatientsByBuilding_Department,
+    fetchAllActivePatients,
 
     // Utils
     getPatientById,
@@ -480,10 +529,6 @@ export const usePatientStore = defineStore('patient', () => {
     clearError,
     resetStore,
     forceResetLoading,
-    fetchAllPatientsByFloor,
-    fetchAllPatientsByBuilding_Department,
-    fetchAllPatientsBySite,
-    fetchAllActivePatients,
   }
 })
 

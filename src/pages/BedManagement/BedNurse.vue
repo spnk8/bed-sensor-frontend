@@ -100,7 +100,7 @@
         :columns="nurseColumns"
         row-key="bed_id"
         separator="cell"
-        class="bed-table"
+        class="global-table"
         flat
         bordered
         :rows-per-page-options="[5, 10, 13]"
@@ -553,5 +553,39 @@ onMounted(async () => {
 
 :deep(.bed-table .q-table__middle tbody tr:hover) {
   background-color: #e3f2fd !important;
+}
+
+/* ✅ Remove table container border - BedNurse */
+:deep(.q-table__container) {
+  border: none !important;
+}
+
+:deep(.q-table--bordered) {
+  border: none !important;
+}
+
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Remove pagination border - BedNurse */
+:deep(.q-table__bottom) {
+  border: none !important;
+}
+
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
+}
+
+/* ✅ Make headers larger and bolder */
+:deep(.global-table thead th) {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  font-size: 16px !important;
+  font-weight: 400 !important;
 }
 </style>

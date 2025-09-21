@@ -56,12 +56,12 @@ const routes: RouteRecordRaw[] = [
 
   //Sensor
   {
-    path: '/sensorsmanagement-page',
+    path: '/notificationmanagement-page',
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '',
-        name: 'SensorNurse',
+        name: 'NotificationManagement',
         component: () => import('pages/Notification/PatientNotificationManagement.vue'),
       },
     ],
