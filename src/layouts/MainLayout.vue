@@ -30,9 +30,12 @@
         </q-btn>
 
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
-          <q-badge v-if="nurseNotificationsCount > 0 && authStore.currentUser?.role_id !== 2" color="red" floating>{{
-            nurseNotificationsCount
-          }}</q-badge>
+          <q-badge
+            v-if="nurseNotificationsCount > 0 && authStore.currentUser?.role_id !== 2"
+            color="red"
+            floating
+            >{{ nurseNotificationsCount }}</q-badge
+          >
           <q-menu anchor="bottom right" self="top right">
             <q-list style="min-width: 350px">
               <q-item-label
@@ -48,12 +51,12 @@
               <q-separator />
               <!-- แสดงข้อความสำหรับ Admin -->
               <div v-if="authStore.currentUser?.role_id === 2" class="q-pa-md text-center">
-                <q-icon name="info" size="md" color="primary"/>
+                <q-icon name="info" size="md" color="primary" />
                 <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือน</div>
               </div>
               <!-- แสดงข้อความเมื่อไม่มีแจ้งเตือนสำหรับ role อื่น -->
               <div v-else-if="notifications.length === 0" class="q-pa-md text-center">
-                <q-icon name="notifications_none" size="md" color="grey"/>
+                <q-icon name="notifications_none" size="md" color="grey" />
                 <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
               </div>
               <q-list v-else style="padding-bottom: 100px">
@@ -393,7 +396,7 @@ const linksList: EssentialLinkProps[] = [
   },
   {
     title: 'Sensor Management',
-    icon: 'settings',
+    icon: 'sensors',
     link: '/sensorsmanagementadmin-page',
     role: [2, 3, 5],
     group: 'manage',
@@ -439,7 +442,7 @@ const linksList: EssentialLinkProps[] = [
     role: [2, 3],
     group: 'manage',
   },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 3, 4] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 4] },
   { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-admin', role: [2, 3] }, // เพิ่มสำหรับ Admin และ Super Admin
 ]
 
