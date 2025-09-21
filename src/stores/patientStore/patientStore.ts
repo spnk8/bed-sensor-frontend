@@ -63,7 +63,7 @@ export const usePatientStore = defineStore('patient', () => {
       error.value = null
       const response = await axios.get<Patient[]>(`${apiUrl}/floor/${floor_id}`)
       patients.value = response.data
-      console.log('Fetched Patients by floor:', patients.value)
+      // console.log('Fetched Patients by floor:', patients.value)
       return response.data
     } catch {
       error.value = 'Failed to fetch Patients by floor'
@@ -77,28 +77,28 @@ export const usePatientStore = defineStore('patient', () => {
     try {
       loading.value = true
       error.value = null
-      console.log('🚀 Fetching patients for department:', department_id)
-      console.log('🌐 API URL:', `${apiUrl}/department/${department_id}`)
+      // console.log('🚀 Fetching patients for department:', department_id)
+      // console.log('🌐 API URL:', `${apiUrl}/department/${department_id}`)
 
       const response = await axios.get<Patient[]>(`${apiUrl}/department/${department_id}`)
 
-      console.log('📡 API Response status:', response.status)
-      console.log('📡 API Response data:', response.data)
-      console.log('✅ Fetched Patients by department:', response.data.length, 'patients')
+      // console.log('📡 API Response status:', response.status)
+      // console.log('📡 API Response data:', response.data)
+      // console.log('✅ Fetched Patients by department:', response.data.length, 'patients')
 
       if (response.data.length > 0) {
-        console.log('📋 Patient data sample:', response.data.slice(0, 3)) // แสดงข้อมูลตัวอย่าง 3 คน
-        response.data.forEach((patient, index) => {
-          console.log(`👤 Patient ${index + 1}:`, {
-            name: patient.name,
-            patient_id: patient.patient_id,
-            department_id: patient.department_id,
-            bed_id: patient.bed_id,
-            status: patient.status,
-          })
-        })
+        // console.log('📋 Patient data sample:', response.data.slice(0, 3)) // แสดงข้อมูลตัวอย่าง 3 คน
+        // response.data.forEach((patient, index) => {
+        //   console.log(`👤 Patient ${index + 1}:`, {
+        //     name: patient.name,
+        //     patient_id: patient.patient_id,
+        //     department_id: patient.department_id,
+        //     bed_id: patient.bed_id,
+        //     status: patient.status,
+        //   })
+        // })
       } else {
-        console.log('⚠️ No patients found for department:', department_id)
+        // console.log('⚠️ No patients found for department:', department_id)
       }
 
       patients.value = response.data
@@ -123,7 +123,7 @@ export const usePatientStore = defineStore('patient', () => {
       error.value = null
       const response = await axios.get<Patient[]>(`${apiUrl}/site/${site_id}`)
       patients.value = response.data
-      console.log('Fetched Patients by site:', patients.value)
+      // console.log('Fetched Patients by site:', patients.value)
       return response.data
     } catch {
       error.value = 'Failed to fetch Patients by site'
@@ -144,7 +144,7 @@ export const usePatientStore = defineStore('patient', () => {
         `${apiUrl}/by-building-department/${floor_id}/${department_id}`,
       )
       patients.value = response.data
-      console.log('Fetched Patients by floor:', patients.value)
+      // console.log('Fetched Patients by floor:', patients.value)
       return response.data
     } catch {
       error.value = 'Failed to fetch Patients by floor'
@@ -225,7 +225,7 @@ export const usePatientStore = defineStore('patient', () => {
     try {
       loading.value = true
       error.value = null
-      console.log('Updating patient:', id, updates)
+      // console.log('Updating patient:', id, updates)
       const response = await axios.put<Patient>(`${apiUrl}/${id}`, updates)
       // Update local state
       const index = patients.value.findIndex((patient) => patient.patient_id === id)

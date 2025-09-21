@@ -95,9 +95,9 @@ export const useUserStore = defineStore('user', () => {
       error.value = null
       const response = await axios.get<User[]>(`${apiUrlUsers}/site/${site_id}`)
       users.value = response.data
-      console.log('Fetched cu:', useAuthStore().currentUser)
+      // console.log('Fetched cu:', useAuthStore().currentUser)
 
-      console.log('Fetched Admin Users:', users.value)
+      // console.log('Fetched Admin Users:', users.value)
       return response.data
     } catch {
       error.value = 'Failed to fetch users'

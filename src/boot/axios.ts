@@ -14,17 +14,17 @@ declare module 'vue' {
 // good idea to move this instance creation inside of the
 // "export default () => {}" function below (which runs individually
 // for each client)
-const api = axios.create({ baseURL: 'http://localhost:3000' })
-function sleep(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
+const api = axios.create({ baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000' })
+// function sleep(ms: number) {
+//   return new Promise((resolve) => setTimeout(resolve, ms))
+// }
 
 api.interceptors.request.use((config) => {
   return config
 })
 
-api.interceptors.response.use(async (response) => {
-  await sleep(900)
+api.interceptors.response.use((response) => {
+  // await sleep(900) // Removed sleep to fix performance lag
   return response
 })
 

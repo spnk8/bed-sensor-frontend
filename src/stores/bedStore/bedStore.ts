@@ -116,8 +116,8 @@ export const useBedStore = defineStore('bed', () => {
         patient_id: patientId,
       }
 
-      console.log('Assigning patient - URL:', buildApiUrl(`${API_ENDPOINTS.BEDS}/${bedId}`))
-      console.log('Assigning patient - Data:', updateData)
+      // console.log('Assigning patient - URL:', buildApiUrl(`${API_ENDPOINTS.BEDS}/${bedId}`))
+      // console.log('Assigning patient - Data:', updateData)
 
       const res = await axios.patch(buildApiUrl(`${API_ENDPOINTS.BEDS}/${bedId}`), updateData)
 
@@ -173,13 +173,13 @@ export const useBedStore = defineStore('bed', () => {
 
   const transferPatient = async (sourceBedId: number, targetBedId: number) => {
     try {
-      console.log('Transferring patient from bed', sourceBedId, 'to bed', targetBedId)
+      // console.log('Transferring patient from bed', sourceBedId, 'to bed', targetBedId)
 
       // ดึงข้อมูลเตียงต้นทางเพื่อเอา patient_id
       const sourceBed = await axios.get(buildApiUrl(`${API_ENDPOINTS.BEDS}/${sourceBedId}`))
       const patientId = sourceBed.data.patient_id
 
-      console.log('Source bed patient_id:', patientId)
+      // console.log('Source bed patient_id:', patientId)
 
       if (!patientId) {
         throw new Error('ไม่มีผู้ป่วยในเตียงต้นทาง')
@@ -191,7 +191,7 @@ export const useBedStore = defineStore('bed', () => {
         throw new Error(`เตียงปลายทาง ${targetBedId} มีผู้ป่วยอยู่แล้ว`)
       }
 
-      console.log('Moving patient', patientId, 'from bed', sourceBedId, 'to bed', targetBedId)
+      // console.log('Moving patient', patientId, 'from bed', sourceBedId, 'to bed', targetBedId)
 
       // ลบ patient_id จากเตียงต้นทาง
       await axios.patch(buildApiUrl(`${API_ENDPOINTS.BEDS}/${sourceBedId}`), {

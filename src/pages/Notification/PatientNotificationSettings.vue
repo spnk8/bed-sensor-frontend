@@ -401,20 +401,20 @@ const fetchPatients = async () => {
   try {
     loading.value = true
 
-    console.log('🔍 authStore.currentUser:', authStore.currentUser)
-    console.log('🔍 department_id:', authStore.currentUser?.department_id)
+    // console.log('🔍 authStore.currentUser:', authStore.currentUser)
+    // console.log('🔍 department_id:', authStore.currentUser?.department_id)
 
     if (authStore.currentUser?.department_id) {
       // ดึงผู้ป่วยเฉพาะ department
-      console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
+      // console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
       const response = await api.get(`${API_ENDPOINTS.PATIENTS}/department/${authStore.currentUser.department_id}`)
-      console.log('✅ Department patients response:', response.data.length, 'patients')
+      // console.log('✅ Department patients response:', response.data.length, 'patients')
       patients.value = response.data
       filteredPatients.value = response.data    } else {
       // ถ้าไม่มี department_id ให้ดึงทั้งหมด
-      console.log('⚠️ No department_id found, fetching all patients')
+      // console.log('⚠️ No department_id found, fetching all patients')
       const response = await api.get(API_ENDPOINTS.PATIENTS)
-      console.log('✅ All patients response:', response.data.length, 'patients')
+      // console.log('✅ All patients response:', response.data.length, 'patients')
       patients.value = response.data
       filteredPatients.value = response.data
     }
