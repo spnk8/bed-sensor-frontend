@@ -11,7 +11,7 @@
           @click="leftDrawerOpen = !leftDrawerOpen"
         >
         </q-btn>
-        <q-toolbar-title>Bed Sensor Management</q-toolbar-title>
+        <q-toolbar-title>{{ SiteTitle }}</q-toolbar-title>
         <q-space />
 
         <!-- Notification Settings Toggle (for nurses only) -->
@@ -30,9 +30,16 @@
         </q-btn>
 
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
-          <q-badge v-if="nurseNotificationsCount > 0 && authStore.currentUser?.role_id !== 2 && authStore.currentUser?.role_id !== 4" color="red" floating>{{
-            nurseNotificationsCount
-          }}</q-badge>
+          <q-badge
+            v-if="
+              nurseNotificationsCount > 0 &&
+              authStore.currentUser?.role_id !== 2 &&
+              authStore.currentUser?.role_id !== 4
+            "
+            color="red"
+            floating
+            >{{ nurseNotificationsCount }}</q-badge
+          >
           <q-menu anchor="bottom right" self="top right" class="notification-dropdown">
             <div class="notification-menu-container">
               <!-- Sticky Header -->
@@ -43,25 +50,29 @@
               >
                 <span>การแจ้งเตือน</span>
 
-                <q-btn flat dense round icon="check" color="white" @click="confirmAll" v-close-popup />
+                <q-btn
+                  flat
+                  dense
+                  round
+                  icon="check"
+                  color="white"
+                  @click="confirmAll"
+                  v-close-popup
+                />
               </q-item-label>
 
               <q-separator />
-
-              <!-- Scrollable Content -->
-              <div class="notification-scrollable-content">
-                <q-list style="min-width: 350px" class="notification-list-container">
-                  <!-- แสดงข้อความสำหรับ Admin และ Reception -->
-                  <div v-if="authStore.currentUser?.role_id === 2 || authStore.currentUser?.role_id === 4" class="q-pa-md text-center">
-                    <q-icon name="info" size="md" color="primary"/>
-                    <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือน</div>
-                  </div>
-                  <!-- แสดงข้อความเมื่อไม่มีแจ้งเตือนสำหรับ role อื่น -->
-                  <div v-else-if="notifications.length === 0" class="q-pa-md text-center">
-                    <q-icon name="notifications_none" size="md" color="grey"/>
-                    <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
-                  </div>
-                  <q-list v-else class="notification-list">
+              <!-- แสดงข้อความสำหรับ Admin -->
+              <div v-if="authStore.currentUser?.role_id === 2" class="q-pa-md text-center">
+                <q-icon name="info" size="md" color="primary" />
+                <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือน</div>
+              </div>
+              <!-- แสดงข้อความเมื่อไม่มีแจ้งเตือนสำหรับ role อื่น -->
+              <div v-else-if="notifications.length === 0" class="q-pa-md text-center">
+                <q-icon name="notifications_none" size="md" color="grey" />
+                <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
+              </div>
+              <q-list v-else style="padding-bottom: 100px">
                 <q-item
                   v-for="(noti, index) in notifications"
                   :key="index"
@@ -118,9 +129,7 @@
                     </div>
                   </q-item-section>
                 </q-item>
-                  </q-list>
-                </q-list>
-              </div>
+              </q-list>
             </div>
           </q-menu>
         </q-btn>
@@ -241,6 +250,8 @@ import { logger } from 'src/config/env'
 import { onMounted } from 'vue'
 import { Notify } from 'quasar'
 import Chatbot from './ChatbotComponent.vue'
+import type { Site } from 'src/models'
+import { useSiteStore } from 'src/stores/locationStore/siteStore'
 
 interface EssentialLinkProps extends BaseEssentialLinkProps {
   role: number[] | number
@@ -251,6 +262,7 @@ const selectedNotification = ref<Record<string, string | number>>({})
 const notificationsEnabled = ref(true) // Track if notifications are enabled
 
 const profileStore = useProfileStore()
+const siteStore = useSiteStore()
 const userImageUrl = ref<string | undefined>(undefined)
 // In your main layout or App.vue setup
 async function fetchUserImageUrl() {
@@ -262,6 +274,7 @@ async function fetchUserImageUrl() {
 }
 onMounted(async () => {
   await fetchUserImageUrl()
+  await siteStore.getsites()
 
   // 🎯 โหลดข้อมูล patients ตาม department ของ user ที่ login
   const userDepartmentId = authStore.currentUser?.department_id
@@ -368,6 +381,11 @@ const patientStore = usePatientStore()
 const { patientVitals } = useWebSocket() // Get real-time patient vitals data
 const leftDrawerOpen = ref(true)
 const isContentExpanded = ref(false)
+const SiteTitle = computed(() => {
+  return authStore.currentUser?.site_id
+    ? siteStore.sites.find((site: Site) => site.id === authStore.currentUser?.site_id)?.sites_name
+    : '8bit BedSensor'
+})
 authStore.loadLocalStorage()
 
 // ฟังก์ชันสำหรับ toggle sidebar
@@ -400,7 +418,7 @@ const linksList: EssentialLinkProps[] = [
   },
   {
     title: 'Sensor Management',
-    icon: 'settings',
+    icon: 'sensors',
     link: '/sensorsmanagementadmin-page',
     role: [2, 3, 5],
     group: 'manage',
@@ -446,7 +464,7 @@ const linksList: EssentialLinkProps[] = [
     role: [2, 3],
     group: 'manage',
   },
-  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 3, 4] },
+  { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-nurse', role: [1, 4] },
   { title: 'Dashboard', icon: 'dashboard', link: '/dashboard-admin', role: [2, 3] }, // เพิ่มสำหรับ Admin และ Super Admin
 ]
 
