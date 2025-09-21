@@ -63,10 +63,10 @@
       :rows="mockData"
       :columns="columns"
       row-key="id"
+      class="global-table"
       flat
       bordered
       :pagination="{ rowsPerPage: 5 }"
-      class="custom-table"
     >
       <template v-slot:body-cell-actions="props">
         <q-td :props="props">
@@ -502,5 +502,41 @@ const columns: (
 
 .text-caption {
   min-width: 150px;
+}
+
+/* ✅ Remove table container border - SleepDashboard */
+:deep(.q-table__container) {
+  border: none !important;
+}
+
+:deep(.q-table--bordered) {
+  border: none !important;
+}
+
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Remove pagination border - SleepDashboard */
+:deep(.q-table__bottom) {
+  border: none !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
+}
+
+/* ✅ Make headers larger and bolder */
+:deep(.global-table thead th) {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  font-size: 16px !important;
+  font-weight: 400 !important;
 }
 </style>

@@ -59,7 +59,7 @@
         :columns="columns"
         row-key="id"
         separator="cell"
-        class="sensor-table"
+        class="global-table"
         flat
         bordered
         :rows-per-page-options="[5, 10, 13]"
@@ -298,7 +298,16 @@ const rows = computed(() => {
 onMounted(async () => {
   await userStore.getUsers()
   await profileStore.fetchAllprofiles()
-  await patientStore.fetchAllPatients()
+
+  // ดึงผู้ป่วยตาม department ของ user ที่ login อยู่
+  if (authStore.currentUser?.department_id) {
+    console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
+    await patientStore.fetchPatientsByDepartment(authStore.currentUser.department_id)
+  } else {
+    console.log('⚠️ No department_id found, fetching all patients')
+    await patientStore.fetchAllPatients()
+  }
+
   if (authStore.currentUser && authStore.currentUser.site_id && authStore.currentUser.role_id != 3) {
     await HisNotiStore.fetchHisNotiBySite(authStore.currentUser.site_id)
   } else {
@@ -308,7 +317,7 @@ onMounted(async () => {
     if (noti.Patient_Id === null || noti.Patient_Id === undefined) return false
     return patientStore.patients.some((p) => p.patient_id === Number(noti.Patient_Id))
   })
-    console.log('Fetched patients:', patientStore.patients)
+    console.log('✅ Filtered patients for department:', patientStore.patients.length, 'patients')
 })
 
 // columns Table
@@ -430,53 +439,6 @@ function formatDateThai(dateString: string | Date): string {
   text-transform: none;
 }
 
-/* ✅ Table styling เหมือน Sensor Management */
-:deep(.sensor-table thead tr) {
-  background-color: #222d32;
-}
-
-:deep(.sensor-table thead th) {
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  padding: 12px 16px;
-  border-right: 1px solid #000;
-}
-
-:deep(.sensor-table thead th:first-child),
-:deep(.sensor-table tbody td:first-child) {
-  border-left: 1px solid #000; /* ✅ เพิ่มเส้นซ้าย */
-  border-left: 1px solid #000;
-}
-
-:deep(.sensor-table tbody td) {
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #ccc;
-}
-
-:deep(.sensor-table .q-table__middle) {
-  min-height: 700px;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr) {
-  height: 48px;
-  border-bottom: 1px solid #ccc;
-  padding: 12px 16px;
-}
-
-:deep(.sensor-table tbody tr:hover) {
-  background: #e3f2fd;
-}
-
-:deep(.sensor-table .q-table__middle) {
-  overflow: auto;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr) {
-  height: 24px;
-  border-bottom: 1px solid #000;
-}
-
 /* ✅ Action buttons styling */
 :deep(.q-btn.q-btn--round) {
   width: 36px;
@@ -507,127 +469,59 @@ function formatDateThai(dateString: string | Date): string {
   background: #f0f0f0;
 }
 
-/* ✅ ซ่อน scrollbar ทั้งหมด */
-:deep(*) {
+/* ✅ ซ่อน scrollbar สำหรับหน้านี้เท่านั้น */
+:deep(.global-table *) {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* Internet Explorer 10+ */
 }
 
-:deep(*::-webkit-scrollbar) {
+:deep(.global-table *::-webkit-scrollbar) {
   width: 0px;
   background: transparent; /* Chrome/Safari/Webkit */
 }
 
-/* ✅ ซ่อน pagination เนื่องจากใช้ virtual scroll */
-:deep(.sensor-table .q-table__bottom) {
-  display: flex;
-  justify-content: flex-end;
-}
-
-:deep(.sensor-table .q-table__bottom .q-table__control) {
-  justify-content: flex-end;
-}
-
-/* ✅ ลบกรอบของ dropdown pagination */
-:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
-  border: none;
-}
-
-:deep(.sensor-table .q-table__bottom .q-field__control:before) {
-  border: none;
-}
-
-:deep(.sensor-table .q-table__bottom .q-field__control:after) {
-  border: none;
-}
-
-/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
-:deep(.sensor-table) {
-  border: 1px solid #000;
-  border-radius: 0;
-  width: 100%;
-  font-family: 'Sarabun', sans-serif;
-  min-height: 600px;
-}
-
-:deep(.sensor-table thead tr) {
-  background-color: #222d32;
-}
-
-:deep(.sensor-table thead th) {
-  color: white;
-  font-size: 16px;
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #000;
-  padding: 8px 12px;
-  text-align: center !important;
-  height: 50px !important;
-  vertical-align: middle;
-}
-
-:deep(.sensor-table thead th:first-child),
-:deep(.sensor-table tbody td:first-child) {
-  border-left: 1px solid #000;
-}
-
-:deep(.sensor-table tbody td) {
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #000;
-  padding: 8px 12px;
-  height: 50px !important;
-  vertical-align: middle;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr) {
-  height: 50px !important;
-  border-bottom: 1px solid #000;
-}
-
-/* ✅ เพิ่ม zebra striping - สลับสีเทา-ขาว */
-:deep(.sensor-table .q-table__middle tbody tr:nth-child(even)) {
-  background-color: #f5f5f5;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr:nth-child(odd)) {
-  background-color: #ffffff;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr:hover) {
-  background-color: #e3f2fd !important;
-}
-
-/* ✅ Pagination controls */
-:deep(.sensor-table .q-table__bottom) {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-}
-
-:deep(.sensor-table .q-table__bottom .q-table__control) {
-  justify-content: flex-end;
-}
-
-/* ✅ ลบกรอบของ dropdown pagination */
-:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
-  border: none;
-}
-
-:deep(.sensor-table .q-table__bottom .q-field__control:before) {
-  border: none;
-}
-
-:deep(.sensor-table .q-table__bottom .q-field__control:after) {
-  border: none;
-}
-
-/* ✅ จัดตัวอักษรให้อยู่ตรงกลางทุกคอลัมน์ */
-:deep(.sensor-table thead th) {
+/* ✅ บังคับให้ทุกข้อความในตารางอยู่ตรงกลาง - เฉพาะหน้า NotificationHistory */
+:deep(.global-table td),
+:deep(.global-table th),
+:deep(.global-table .q-td),
+:deep(.global-table .text-left),
+:deep(.global-table .text-right),
+:deep(.global-table .sortable) {
   text-align: center !important;
 }
 
-:deep(.sensor-table tbody td) {
+:deep(.global-table thead th) {
   text-align: center !important;
-  font-size: 14px !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  text-align: center !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+}
+
+/* ✅ Remove pagination border - NotificationHistory */
+:deep(.q-table__bottom) {
+  border: none !important;
+}
+
+/* ✅ Remove table container border - NotificationHistory */
+:deep(.q-table__container) {
+  border: none !important;
+}
+
+:deep(.q-table--bordered) {
+  border: none !important;
+}
+
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
 }
 </style>

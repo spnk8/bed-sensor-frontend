@@ -53,15 +53,17 @@
     </div>
 
     <!-- Table -->
-    <div class="q-pa-md">
+    <div>
       <q-table
         :rows="filteredBeds"
         :columns="columns"
         row-key="bed_id"
+        separator="cell"
+        class="global-table"
         flat
         bordered
-        class="bed-table"
-        :pagination="{ rowsPerPage: 10 }"
+        :rows-per-page-options="[5, 10, 13]"
+        :pagination="{ rowsPerPage: 13, page: 1 }"
         :pagination-label="getPaginationLabel"
         binary-state-sort
         rows-per-page-label="จำนวนต่อหน้า:"
@@ -266,7 +268,7 @@ const authStore = useAuthStore()
 
 // Computed properties สำหรับสิทธิ์
 const isAdmin = computed(() => {
-  return authStore.currentUser?.role_id === 2
+  return authStore.currentUser?.role_id === 2 || authStore.currentUser?.role_id === 3
 })
 const beds = ref<BedRow[]>([])
 
@@ -548,11 +550,21 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 
 onMounted(async () => {
   try {
-    // ดึงข้อมูลเตียงและผู้ป่วยพร้อมกัน
-    await Promise.all([
-      bedStore.fetchBeds(),
-      patientStore.fetchAllActivePatients()
-    ])
+    const userDepartmentId = authStore.currentUser?.department_id
+
+    if (userDepartmentId) {
+      // ดึงข้อมูลเฉพาะ department ของ user ที่ login
+      await Promise.all([
+        bedStore.fetchBedsByDepartment(userDepartmentId),
+        patientStore.fetchPatientsByDepartment(userDepartmentId)
+      ])
+    } else {
+      // ถ้าไม่มี department_id ให้ดึงข้อมูลทั้งหมด (สำหรับ Admin)
+      await Promise.all([
+        bedStore.fetchBeds(),
+        patientStore.fetchAllPatients()
+      ])
+    }
 
     beds.value = bedStore.beds.map((b: typeof bedStore.beds[0]) => ({
       bed_id: b.bed_id,
@@ -616,6 +628,103 @@ const columns: QTableProps['columns'] = [
 .form-title {
   font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
+}
+
+/* ✅ ULTIMATE FORCE - This WILL work */
+::v-deep(.q-table thead th) {
+  color: white !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  background-color: #222d32 !important;
+  text-align: center !important;
+}
+
+::v-deep(.q-table tbody td) {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  text-align: center !important;
+}
+
+/* ✅ Hide pagination border in this page */
+::v-deep(.q-table__bottom) {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* ✅ Remove table container border - BedManagement */
+::v-deep(.q-table__container) {
+  border: none !important;
+}
+
+::v-deep(.q-table--bordered) {
+  border: none !important;
+}
+
+::v-deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Hide the separator line completely */
+::v-deep(.q-table__separator) {
+  display: none !important;
+}
+
+/* ✅ Another approach with higher specificity */
+.q-table >>> thead th {
+  color: white !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  background-color: #222d32 !important;
+  text-align: center !important;
+}
+
+.q-table >>> tbody td {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  text-align: center !important;
+}
+
+/* ✅ Remove pagination border */
+.q-table >>> .q-table__bottom {
+  border: none !important;
+}
+
+/* ✅ Global table headers - force large bold text */
+:deep(.global-table thead th) {
+  color: white !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  background-color: #222d32 !important;
+  border-right: 1px solid #000 !important;
+  border-bottom: 1px solid #000 !important;
+  padding: 12px 16px !important;
+  text-align: center !important;
+  height: 50px !important;
+  vertical-align: middle !important;
+}
+
+/* ✅ Global table body content - normal weight */
+:deep(.global-table tbody td) {
+  border-right: 1px solid #000 !important;
+  border-bottom: 1px solid #000 !important;
+  padding: 8px 12px !important;
+  text-align: center !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  vertical-align: middle !important;
+}
+
+/* ✅ Override any Quasar header classes */
+:deep(.global-table .q-table__head th),
+:deep(.global-table .q-th),
+:deep(.global-table thead .q-th) {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+  color: white !important;
+  background-color: #222d32 !important;
 }
 
 :deep(.bed-table) {

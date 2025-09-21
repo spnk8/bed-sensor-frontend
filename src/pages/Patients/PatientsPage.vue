@@ -266,24 +266,35 @@ const loadPatients = async (force = false) => {
   }
 
   try {
+    // Debug ข้อมูล user ที่ login
+    console.log('🔍 Current user:', authStore.currentUser)
+    console.log('🔍 User role:', authStore.currentUser?.role_id)
+    console.log('🔍 User department_id:', authStore.currentUser?.department_id)
+
     // Clear store เฉพาะเมื่อ force refresh
     if (force) {
       patientStore.resetStore()
     }
     if (authStore.currentUser?.role_id === 3) {
-      // ถ้าเป็น role 3 (Superadmin)
+      // ถ้าเป็น role 3 (Superadmin) - แสดงผู้ป่วยทั้งหมด
       await patientStore.fetchAllActivePatients()
-    } else if (authStore.currentUser?.role_id === 1) {
-      // ใช้ department_id และ site_id ของ user ถ้าเป็น role 2 (Nurse)
-      await patientStore.fetchAllPatientsByBuilding_Department(
-        authStore.currentUser?.department_id ?? 0,
-        authStore.currentUser?.build_id ?? 0,
-      )
-      console.log('department_id:', authStore.currentUser?.department_id)
-      console.log('site_id:', authStore.currentUser?.build_id)
     } else {
-      // ใช้ floor_id ของ user ถ้าไม่ใช่ role 3
-      await patientStore.fetchAllPatientsByFloor(authStore.currentUser?.floor_id ?? 1)
+      // ✅ สำหรับ role อื่นๆ ให้กรองตาม department_id ของ user ที่ login
+      const departmentId = authStore.currentUser?.department_id
+      console.log('🔍 Checking department_id:', departmentId)
+      console.log('🔍 Is departmentId valid?', departmentId && departmentId > 0)
+
+      if (departmentId && departmentId > 0) {
+        console.log('📞 Calling fetchPatientsByDepartment with department_id:', departmentId)
+        await patientStore.fetchPatientsByDepartment(departmentId)
+        console.log('✅ Loaded patients for department:', departmentId, 'role:', authStore.currentUser?.role_id)
+        console.log('📊 Total patients loaded:', patientStore.patients.length)
+      } else {
+        console.warn('⚠️ User missing department_id or invalid department_id:', departmentId)
+        console.log('🔄 Trying to load all active patients as fallback...')
+        await patientStore.fetchAllActivePatients()
+        console.log('📊 Total fallback patients loaded:', patientStore.patients.length)
+      }
     }
   } catch (err) {
     console.error('Error loading patients:', err)
@@ -307,11 +318,22 @@ onActivated(async () => {
 })
 
 const filteredPatients = computed(() => {
-  return patientStore.patients.filter((patient) => {
+  console.log('🔍 Filtering patients - total:', patientStore.patients.length)
+  const filtered = patientStore.patients.filter((patient) => {
     const name = patient.name.toLowerCase()
     const searchTerm = search.value.toLowerCase()
-    return name.includes(searchTerm)
+    const nameMatches = name.includes(searchTerm)
+
+    // ✅ เช็คว่าผู้ป่วยมีเตียงโดยดูจาก bed_id (backend จะส่งมาให้แล้วถ้ามี bed)
+    const hasBed = patient.bed_id && patient.bed_id > 0
+
+    console.log(`👤 Patient: ${patient.name}, bed_id: ${patient.bed_id}, hasBed: ${hasBed}, nameMatches: ${nameMatches}`)
+
+    return nameMatches && hasBed
   })
+
+  console.log('✅ Filtered patients count:', filtered.length)
+  return filtered
 })
 
 const sortedPatients = computed(() => {

@@ -30,67 +30,59 @@
         </q-btn>
 
         <q-btn flat dense round icon="notifications" aria-label="Noti" class="noti-button-fixed">
-          <q-badge
-            v-if="nurseNotificationsCount > 0 && authStore.currentUser?.role_id !== 2"
-            color="red"
-            floating
-            >{{ nurseNotificationsCount }}</q-badge
-          >
-          <q-menu anchor="bottom right" self="top right">
-            <q-list style="min-width: 350px">
+          <q-badge v-if="nurseNotificationsCount > 0 && authStore.currentUser?.role_id !== 2 && authStore.currentUser?.role_id !== 4" color="red" floating>{{
+            nurseNotificationsCount
+          }}</q-badge>
+          <q-menu anchor="bottom right" self="top right" class="notification-dropdown">
+            <div class="notification-menu-container">
+              <!-- Sticky Header -->
               <q-item-label
                 header
-                class="text-bold text-white q-pa-sm row justify-between items-center"
+                class="text-bold text-white q-pa-sm row justify-between items-center notification-header-sticky"
                 style="background-color: #222d32"
               >
                 <span>การแจ้งเตือน</span>
 
-                <q-btn flat dense round icon="check" color="white" @click="confirmAll" />
+                <q-btn flat dense round icon="check" color="white" @click="confirmAll" v-close-popup />
               </q-item-label>
 
               <q-separator />
               <!-- แสดงข้อความสำหรับ Admin -->
               <div v-if="authStore.currentUser?.role_id === 2" class="q-pa-md text-center">
-                <q-icon name="info" size="md" color="primary" />
+                <q-icon name="info" size="md" color="primary"/>
                 <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือน</div>
               </div>
               <!-- แสดงข้อความเมื่อไม่มีแจ้งเตือนสำหรับ role อื่น -->
               <div v-else-if="notifications.length === 0" class="q-pa-md text-center">
-                <q-icon name="notifications_none" size="md" color="grey" />
+                <q-icon name="notifications_none" size="md" color="grey"/>
                 <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
               </div>
               <q-list v-else style="padding-bottom: 100px">
                 <q-item
                   v-for="(noti, index) in notifications"
                   :key="index"
-                  class="q-py-md full-width"
-                  style="
-                    border: 1px solid #ccc;
-                    border-left: 5px solid red;
-                    border-radius: 8px;
-                    min-height: 80px;
-                    width: 100%;
-                  "
+                  class="q-py-md full-width notification-item notification-item-square"
                   :style="{
                     borderLeft: `5px solid ${noti.notificationType === 3 ? 'red' : 'yellow'}`,
                   }"
                 >
                   <!-- ส่วนข้อมูลหลัก -->
                   <q-item-section>
-                    <div class="row justify-between">
+                    <div class="row justify-between items-start">
                       <!-- ข้อความหลัก -->
-                      <div>
-                        <q-item-label class="text-bold"
+                      <div class="notification-content-left">
+                        <q-item-label class="text-bold notification-title-large"
                           >{{ noti.notificationTitle }} {{ noti.notificationInfo }}</q-item-label
                         >
-                        <q-item-label caption>
-                          คุณ {{ noti.patientName }} (ID: {{ noti.patientId }})
-                          <span v-if="noti.bedStatus" class="q-ml-sm">- {{ noti.bedStatus }}</span>
+                        <q-item-label caption class="notification-patient-large">
+                          คุณ {{ noti.patientName }}
                         </q-item-label>
                       </div>
                       <!-- ข้อความ "ห้อง 402/เตียง 3" อยู่ทางขวา -->
-                      <div class="text-right text-bold">
-                        ห้อง {{ noti.patientroom_id }}/เตียง {{ noti.patientbed_id }}
+                      <div class="notification-room-container">
+                        <div class="notification-room-large">
+                          ห้อง {{ noti.patientroom_id }}/เตียง {{ noti.patientbed_id }}
+                        </div>
                       </div>
                     </div>
 
@@ -122,10 +114,10 @@
                     </div>
                   </q-item-section>
                 </q-item>
-
-                <div style="height: 40px"></div>
-              </q-list>
-            </q-list>
+                  </q-list>
+                </q-list>
+              </div>
+            </div>
           </q-menu>
         </q-btn>
       </q-toolbar>
@@ -266,6 +258,14 @@ async function fetchUserImageUrl() {
 }
 onMounted(async () => {
   await fetchUserImageUrl()
+
+  // 🎯 โหลดข้อมูล patients ตาม department ของ user ที่ login
+  const userDepartmentId = authStore.currentUser?.department_id
+  if (userDepartmentId) {
+    await patientStore.fetchPatientsByDepartment(userDepartmentId)
+    logger.log('📋 Loaded patients for department:', userDepartmentId)
+  }
+
   // ดึง notifications จาก backend เมื่อโหลดหน้า
   await notificationStore.fetchNotifications()
 
@@ -390,8 +390,8 @@ const linksList: EssentialLinkProps[] = [
   {
     title: 'Notification Management',
     icon: 'notifications',
-    link: '/sensorsmanagement-page',
-    role: [1, 2],
+    link: '/notificationmanagement-page',
+    role: [1, 2, 3],
     group: 'manage',
   },
   {
@@ -458,8 +458,8 @@ const filteredLinks = computed(() => {
 const notifications = computed(() => {
   const userRole = authStore.currentUser?.role_id
 
-  // ✅ Admin (role_id = 2) ไม่เห็นแจ้งเตือนเลย
-  if (userRole === 2) {
+  // ✅ Admin (role_id = 2) และ Reception (role_id = 4) ไม่เห็นแจ้งเตือนเลย
+  if (userRole === 2 || userRole === 4) {
     return []
   }
 
@@ -475,14 +475,19 @@ const notifications = computed(() => {
 
       // ถ้าเป็น nurse (role_id = 1)
       if (userRole === 1) {
-        // กรองเฉพาะผู้ป่วยที่ nurse สามารถเห็นได้ (ตาม department เท่านั้น)
-        const patientDetails = patientStore.getPatientDetails(noti.patientId)
-        if (!patientDetails) return false
-
         const userDepartmentId = authStore.currentUser?.department_id
 
-        // ตรวจสอบว่าผู้ป่วยอยู่ใน department เดียวกับ nurse หรือไม่
-        return patientDetails.department_id === userDepartmentId
+        // ✅ กรองตาม department โดยตรง
+        const patientDetails = patientStore.getPatientDetails(noti.patientId)
+
+        if (patientDetails) {
+          // ถ้ามีข้อมูล patient ใน store ให้เช็ค department
+          return patientDetails.department_id === userDepartmentId
+        }
+
+        // ✅ ถ้าไม่มีข้อมูล patient ใน store ให้แสดงไปก่อน
+        // (เพราะ backend ส่งเฉพาะ department นี้มาแล้ว)
+        return true
       }
 
       // สำหรับ role อื่น ๆ แสดงทั้งหมด (เดิม)
@@ -561,11 +566,11 @@ async function confirmAll() {
 const nurseNotificationsCount = computed(() => {
   const userRole = authStore.currentUser?.role_id
 
-  // ✅ Admin (role_id = 2) และ role อื่นนอกจาก nurse ไม่แสดง notification count
-  if (userRole !== 1) return 0 // แสดงเฉพาะสำหรับ nurse (role_id = 1)
+  // ✅ แสดง notification count สำหรับ nurse (role_id = 1) และ Super Admin (role_id = 3)
+  if (userRole !== 1 && userRole !== 3) return 0
 
-  // ✅ ถ้าปิดการแจ้งเตือน ไม่แสดง count
-  if (!notificationsEnabled.value) return 0
+  // ✅ ถ้าเป็น nurse และปิดการแจ้งเตือน ไม่แสดง count
+  if (userRole === 1 && !notificationsEnabled.value) return 0
 
   const userDepartmentId = authStore.currentUser?.department_id
 
@@ -666,6 +671,20 @@ function formatFullDateTime(dateString: string | Date): string {
 </script>
 
 <style scoped>
+/* ✅ Notification list styling */
+.notification-list {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.notification-item {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  min-height: 80px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
 /* ✅ Sidebar ทำงานตามปกติของ Quasar */
 .sidebar-drawer {
   background: #f3f7fe;
@@ -945,5 +964,196 @@ function formatFullDateTime(dateString: string | Date): string {
   background-color: rgba(0, 174, 214, 1) !important;
   transform: scale(1.05) !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+.noti-button-fixed .q-icon {
+  color: white !important;
+  font-size: 24px !important;
+}
+
+.noti-button-fixed .q-badge {
+  z-index: 1 !important;
+}
+
+/* ✅ Notification Content - ขนาดฟอนต์ใหญ่ขึ้น */
+.notification-title-large {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  color: #2c3e50 !important;
+  margin-bottom: 6px !important;
+}
+
+.notification-patient-large {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #495057 !important;
+  margin-bottom: 0 !important;
+}
+
+.notification-room-large {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #2c3e50 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  white-space: nowrap !important;
+  text-align: right !important;
+}
+
+/* ✅ จัดตำแหน่ง layout ให้แน่นอน */
+.notification-content-left {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding-right: 12px !important;
+}
+
+.notification-room-container {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  min-width: 140px !important;
+}
+
+/* ✅ ปรับขนาดปุ่มให้เหมาะสม */
+.notification-item .q-btn {
+  font-size: 14px !important;
+  padding: 6px 12px !important;
+  font-weight: 600 !important;
+}
+
+/* ✅ กรอบใหญ่ให้เป็นเหลี่ยมตรงและติดกัน */
+.notification-item-square {
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 16px !important;
+}
+
+.notification-list {
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.notification-list .q-item {
+  border-bottom: 1px solid #ddd !important;
+  margin: 0 !important;
+}
+
+.notification-list .q-item:last-child {
+  border-bottom: none !important;
+}
+
+/* ✅ เอา border-radius ออกจาก dropdown menu */
+:deep(.q-menu) {
+  border-radius: 0 !important;
+}
+
+:deep(.q-list) {
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+/* ✅ Sticky Header สำหรับ notification dropdown */
+.notification-menu-container {
+  max-height: 500px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.notification-header-sticky {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10 !important;
+  flex-shrink: 0 !important;
+  background-color: #222d32 !important;
+  border-bottom: 1px solid #ddd;
+}
+
+.notification-scrollable-content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 400px;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.notification-scrollable-content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ✅ ซ่อน scrollbar ใน notification dropdown - แรงขึ้น */
+.notification-dropdown {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.notification-dropdown::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.notification-list-container {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  overflow-y: auto !important;
+  max-height: 400px !important;
+}
+
+.notification-list-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.notification-list {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.notification-list::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ✅ Force hide ทุก scrollbar ใน dropdown */
+:deep(.q-menu) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+:deep(.q-menu::-webkit-scrollbar) {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+:deep(.q-menu .q-list) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+:deep(.q-menu .q-list::-webkit-scrollbar) {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+:deep(.q-menu *) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+:deep(.q-menu *::-webkit-scrollbar) {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 </style>

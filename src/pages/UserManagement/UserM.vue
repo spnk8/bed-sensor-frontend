@@ -59,7 +59,7 @@
         :columns="columns"
         row-key="id"
         separator="cell"
-        class="sensor-table"
+        class="global-table"
         flat
         bordered
         :rows-per-page-options="[5, 10, 13]"
@@ -338,102 +338,6 @@ function getRoleName(code: string) {
   border-radius: 2;
 }
 
-/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
-:deep(.sensor-table) {
-  border: 1px solid #000;
-  border-radius: 0;
-  width: 100%;
-  font-family: 'Sarabun', sans-serif;
-  min-height: 600px;
-}
-
-:deep(.sensor-table thead tr) {
-  background-color: #222d32;
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
-  box-sizing: border-box !important;
-}
-
-:deep(.sensor-table thead th) {
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #000;
-  padding: 8px 12px;
-  text-align: center !important;
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
-  box-sizing: border-box !important;
-  vertical-align: middle;
-}
-
-:deep(.sensor-table thead th:first-child),
-:deep(.sensor-table tbody td:first-child) {
-  border-left: 1px solid #000;
-}
-
-:deep(.sensor-table tbody td) {
-  border-right: 1px solid #000;
-  border-bottom: 1px solid #000;
-  padding: 8px 12px;
-  text-align: center !important;
-  font-size: 14px !important;
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
-  box-sizing: border-box !important;
-  vertical-align: middle;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr) {
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
-  box-sizing: border-box !important;
-  border-bottom: 1px solid #000;
-}
-
-/* ✅ เพิ่ม zebra striping - สลับสีเทา-ขาว */
-:deep(.sensor-table .q-table__middle tbody tr:nth-child(even)) {
-  background-color: #f5f5f5;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr:nth-child(odd)) {
-  background-color: #ffffff;
-}
-
-:deep(.sensor-table .q-table__middle tbody tr:hover) {
-  background-color: #e3f2fd !important;
-}
-
-/* ✅ Pagination controls */
-:deep(.sensor-table .q-table__bottom) {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-}
-
-:deep(.sensor-table .q-table__bottom .q-table__control) {
-  justify-content: flex-end;
-}
-
-/* ✅ ลบกรอบของ dropdown pagination */
-:deep(.sensor-table .q-table__bottom .q-field--outlined .q-field__control) {
-  border: none;
-}
-
-:deep(.sensor-table .q-table__bottom .q-field__control:before) {
-  border: none;
-}
-
-:deep(.sensor-table .q-table__bottom .q-field__control:after) {
-  border: none;
-}
-
 /* ✅ ซ่อน scrollbar ทั้งหมด */
 :deep(*) {
   scrollbar-width: none; /* Firefox */
@@ -443,5 +347,50 @@ function getRoleName(code: string) {
 :deep(*::-webkit-scrollbar) {
   width: 0px;
   background: transparent; /* Chrome/Safari/Webkit */
+}
+
+/* ✅ บังคับให้ทุกข้อความในตารางอยู่ตรงกลาง - เฉพาะหน้า UserManagement */
+:deep(.global-table td),
+:deep(.global-table th),
+:deep(.global-table .q-td),
+:deep(.global-table .text-left),
+:deep(.global-table .text-right),
+:deep(.global-table .sortable) {
+  text-align: center !important;
+}
+
+:deep(.global-table thead th) {
+  text-align: center !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  text-align: center !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+}
+
+/* ✅ Remove pagination border - UserManagement */
+:deep(.q-table__bottom) {
+  border: none !important;
+}
+
+/* ✅ Remove table container border - UserManagement */
+:deep(.q-table__container) {
+  border: none !important;
+}
+
+:deep(.q-table--bordered) {
+  border: none !important;
+}
+
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
 }
 </style>
