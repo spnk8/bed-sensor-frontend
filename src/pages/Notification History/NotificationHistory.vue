@@ -298,7 +298,7 @@ const rows = computed(() => {
 onMounted(async () => {
   await userStore.getUsers()
   await profileStore.fetchAllprofiles()
-  
+
   // ดึงผู้ป่วยตาม department ของ user ที่ login อยู่
   if (authStore.currentUser?.department_id) {
     console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
@@ -307,7 +307,7 @@ onMounted(async () => {
     console.log('⚠️ No department_id found, fetching all patients')
     await patientStore.fetchAllPatients()
   }
-  
+
   if (authStore.currentUser && authStore.currentUser.site_id && authStore.currentUser.role_id != 3) {
     await HisNotiStore.fetchHisNotiBySite(authStore.currentUser.site_id)
   } else {

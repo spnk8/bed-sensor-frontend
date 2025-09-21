@@ -47,7 +47,7 @@
               </q-item-label>
 
               <q-separator />
-              
+
               <!-- Scrollable Content -->
               <div class="notification-scrollable-content">
                 <q-list style="min-width: 350px" class="notification-list-container">
@@ -262,14 +262,14 @@ async function fetchUserImageUrl() {
 }
 onMounted(async () => {
   await fetchUserImageUrl()
-  
+
   // 🎯 โหลดข้อมูล patients ตาม department ของ user ที่ login
   const userDepartmentId = authStore.currentUser?.department_id
   if (userDepartmentId) {
     await patientStore.fetchPatientsByDepartment(userDepartmentId)
     logger.log('📋 Loaded patients for department:', userDepartmentId)
   }
-  
+
   // ดึง notifications จาก backend เมื่อโหลดหน้า
   await notificationStore.fetchNotifications()
 
@@ -480,15 +480,15 @@ const notifications = computed(() => {
       // ถ้าเป็น nurse (role_id = 1)
       if (userRole === 1) {
         const userDepartmentId = authStore.currentUser?.department_id
-        
+
         // ✅ กรองตาม department โดยตรง
         const patientDetails = patientStore.getPatientDetails(noti.patientId)
-        
+
         if (patientDetails) {
           // ถ้ามีข้อมูล patient ใน store ให้เช็ค department
           return patientDetails.department_id === userDepartmentId
         }
-        
+
         // ✅ ถ้าไม่มีข้อมูล patient ใน store ให้แสดงไปก่อน
         // (เพราะ backend ส่งเฉพาะ department นี้มาแล้ว)
         return true

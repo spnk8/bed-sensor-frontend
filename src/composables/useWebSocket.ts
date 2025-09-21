@@ -9,7 +9,7 @@ export function useWebSocket() {
   const patientVitals = ref<
     { id: number; oxygen: number; heartRate: number; position: number; status: number }[]
   >([])
-  
+
   // เพิ่ม state สำหรับตรวจสอบสถานะการเชื่อมต่อ
   const isConnected = ref(false)
   const isConnecting = ref(false)
@@ -23,21 +23,21 @@ export function useWebSocket() {
 
   onMounted(() => {
     isConnecting.value = true
-    
+
     socket = io(API_CONFIG.WEBSOCKET_URL, {
       // เพิ่ม options เพื่อให้เชื่อมต่อเร็วขึ้น
       transports: ['websocket', 'polling'],
       timeout: 5000,
       reconnection: true,
       reconnectionDelay: reconnectDelay,
-      reconnectionAttempts: reconnectAttempts
+      reconnectionAttempts: reconnectAttempts,
     })
 
     socket.on('connect', () => {
       isConnected.value = true
       isConnecting.value = false
       logger.log('🟢 WebSocket connected to:', API_CONFIG.WEBSOCKET_URL)
-      
+
       // แจ้งให้ทราบว่าพร้อมรับ real-time notifications
       logger.log('🔔 WebSocket ready to receive real-time notifications')
     })
@@ -73,11 +73,11 @@ export function useWebSocket() {
     // ฟังเมื่อมีการยืนยัน notification แล้วต้องตรวจสอบเงื่อนไขใหม่
     socket.on('recheckSensorCondition', (data) => {
       logger.log('🔄 ตรวจสอบเงื่อนไข sensor ใหม่หลังยืนยัน notification:', data)
-      
+
       // ดึง notifications ใหม่ทันที
       logger.log('📱 กำลังเรียก fetchNotifications() ทันทีหลังยืนยัน...')
       void notificationStore.fetchNotifications()
-      
+
       // เรียกอีกครั้งหลังจาก recheck เสร็จ (ลดเวลาจาก 1000ms เหลือ 300ms)
       setTimeout(() => {
         logger.log('📱 กำลังเรียก fetchNotifications() หลัง recheck...')
@@ -97,9 +97,9 @@ export function useWebSocket() {
     }
   })
 
-  return { 
+  return {
     patientVitals,
     isConnected,
-    isConnecting
+    isConnecting,
   }
 }

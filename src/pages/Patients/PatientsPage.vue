@@ -283,7 +283,7 @@ const loadPatients = async (force = false) => {
       const departmentId = authStore.currentUser?.department_id
       console.log('🔍 Checking department_id:', departmentId)
       console.log('🔍 Is departmentId valid?', departmentId && departmentId > 0)
-      
+
       if (departmentId && departmentId > 0) {
         console.log('📞 Calling fetchPatientsByDepartment with department_id:', departmentId)
         await patientStore.fetchPatientsByDepartment(departmentId)
@@ -323,15 +323,15 @@ const filteredPatients = computed(() => {
     const name = patient.name.toLowerCase()
     const searchTerm = search.value.toLowerCase()
     const nameMatches = name.includes(searchTerm)
-    
+
     // ✅ เช็คว่าผู้ป่วยมีเตียงโดยดูจาก bed_id (backend จะส่งมาให้แล้วถ้ามี bed)
     const hasBed = patient.bed_id && patient.bed_id > 0
-    
+
     console.log(`👤 Patient: ${patient.name}, bed_id: ${patient.bed_id}, hasBed: ${hasBed}, nameMatches: ${nameMatches}`)
-    
+
     return nameMatches && hasBed
   })
-  
+
   console.log('✅ Filtered patients count:', filtered.length)
   return filtered
 })

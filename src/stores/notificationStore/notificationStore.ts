@@ -31,19 +31,19 @@ export const useNotification = defineStore('notificationStore', () => {
   const fetchNotifications = async () => {
     try {
       logger.log('🔄 Fetching notifications from backend...')
-      
+
       // ✅ ใช้ department-specific API สำหรับ nurse
       const userRole = authStore.currentUser?.role_id
       const userDepartmentId = authStore.currentUser?.department_id
-      
+
       let apiEndpoint = `${apiUrl}?status=unread`
-      
+
       // ถ้าเป็น nurse และมี department_id ให้เรียก department-specific API
       if (userRole === 1 && userDepartmentId) {
         apiEndpoint = `${apiUrl}/department/${userDepartmentId}?status=unread`
         logger.log(`📋 Fetching notifications for department: ${userDepartmentId}`)
       }
-      
+
       const response = await axios.get(apiEndpoint)
       const backendNotifications = response.data
 

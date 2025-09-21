@@ -79,13 +79,13 @@ export const usePatientStore = defineStore('patient', () => {
       error.value = null
       console.log('🚀 Fetching patients for department:', department_id)
       console.log('🌐 API URL:', `${apiUrl}/department/${department_id}`)
-      
+
       const response = await axios.get<Patient[]>(`${apiUrl}/department/${department_id}`)
-      
+
       console.log('📡 API Response status:', response.status)
       console.log('📡 API Response data:', response.data)
       console.log('✅ Fetched Patients by department:', response.data.length, 'patients')
-      
+
       if (response.data.length > 0) {
         console.log('📋 Patient data sample:', response.data.slice(0, 3)) // แสดงข้อมูลตัวอย่าง 3 คน
         response.data.forEach((patient, index) => {
@@ -94,13 +94,13 @@ export const usePatientStore = defineStore('patient', () => {
             patient_id: patient.patient_id,
             department_id: patient.department_id,
             bed_id: patient.bed_id,
-            status: patient.status
+            status: patient.status,
           })
         })
       } else {
         console.log('⚠️ No patients found for department:', department_id)
       }
-      
+
       patients.value = response.data
       return response.data
     } catch (err) {

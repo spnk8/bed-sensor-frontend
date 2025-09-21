@@ -551,7 +551,7 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 onMounted(async () => {
   try {
     const userDepartmentId = authStore.currentUser?.department_id
-    
+
     if (userDepartmentId) {
       // ดึงข้อมูลเฉพาะ department ของ user ที่ login
       await Promise.all([

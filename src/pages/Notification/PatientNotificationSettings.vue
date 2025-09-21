@@ -81,9 +81,9 @@
       <div class="q-mb-md">
         <div class="row items-center justify-between">
           <h6 class="q-my-md">
-            {{ viewAllMode 
+            {{ viewAllMode
               ? 'การตั้งค่าแจ้งเตือนผู้ป่วยทั้งหมด (แผนก)'
-              : `การตั้งค่าแจ้งเตือนสำหรับ: ${selectedPatient?.name}` 
+              : `การตั้งค่าแจ้งเตือนสำหรับ: ${selectedPatient?.name}`
             }}
           </h6>
           <q-btn
@@ -400,7 +400,7 @@ const onPatientChange = async (patient: Patient | null) => {
 const fetchPatients = async () => {
   try {
     loading.value = true
-    
+
     console.log('🔍 authStore.currentUser:', authStore.currentUser)
     console.log('🔍 department_id:', authStore.currentUser?.department_id)
 
