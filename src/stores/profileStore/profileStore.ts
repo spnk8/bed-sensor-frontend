@@ -25,7 +25,7 @@ export const useProfileStore = defineStore('profileStore', () => {
   // Read One
   async function fetchprofileById(profile_id: number) {
     try {
-      console.log(profile_id)
+      // console.log(profile_id)
       const response = await axios.get<Profile>(`${apiUrl}/${profile_id}`)
       profileData.value = {
         ...response.data,

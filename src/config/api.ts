@@ -1,7 +1,7 @@
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000',
-  WEBSOCKET_URL: import.meta.env.VITE_WEBSOCKET_URL || 'http://localhost:3000',
+  BASE_URL: import.meta.env.VITE_API_BASE_URL || 'https://backendbedproject-production.up.railway.app',
+  WEBSOCKET_URL: import.meta.env.VITE_WEBSOCKET_URL || 'https://backendbedproject-production.up.railway.app',
   MQTT_BROKER_HOST: import.meta.env.VITE_MQTT_BROKER_HOST || 'localhost',
   MQTT_BROKER_PORT: parseInt(import.meta.env.VITE_MQTT_BROKER_PORT || '1883'),
   MQTT_WEBSOCKET_PORT: parseInt(import.meta.env.VITE_MQTT_WEBSOCKET_PORT || '8083'),

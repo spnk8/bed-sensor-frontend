@@ -344,8 +344,8 @@ const unpairFromBed = async (sensor: Sensor) => {
 }
 
 const openTransferDialog = (sensor: Sensor) => {
-  console.log('🔍 Sensor object for transfer:', sensor)
-  console.log('🔍 Sensor.bed:', sensor.bed)
+  // console.log('🔍 Sensor object for transfer:', sensor)
+  // console.log('🔍 Sensor.bed:', sensor.bed)
   selectedSensorForTransfer.value = sensor
   transferTargetBedId.value = null
   transferDialog.value = true
@@ -385,14 +385,14 @@ onMounted(async () => {
   await bedStore.fetchBeds() // เพิ่มการโหลดข้อมูลเตียง
   sensors.value = sensorStore.sensors
 
-  console.log('📊 Sensors data:', sensors.value)
-  console.log('🔍 First sensor:', sensors.value[0])
+  // console.log('📊 Sensors data:', sensors.value)
+  // console.log('🔍 First sensor:', sensors.value[0])
 
   // Check if sensors have bed relationships
   const sensorsWithBeds = sensors.value.filter(s => s.bed)
-  console.log('🏥 Sensors with beds:', sensorsWithBeds.length)
+  // console.log('🏥 Sensors with beds:', sensorsWithBeds.length)
   if (sensorsWithBeds.length > 0) {
-    console.log('🏥 Example sensor with bed:', sensorsWithBeds[0])
+    // console.log('🏥 Example sensor with bed:', sensorsWithBeds[0])
   }
 })
 

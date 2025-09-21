@@ -542,7 +542,7 @@ async function confirmNoti(id: number) {
 }
 
 async function confirmAll() {
-  console.log('[✅ ยืนยันทั้งหมด]')
+  // console.log('[✅ ยืนยันทั้งหมด]')
 
   const activeNotifications = notifications.value.filter((noti) => noti.isActive)
   const notificationIds = activeNotifications.map((noti) => noti.id)
@@ -554,11 +554,11 @@ async function confirmAll() {
   const result = await notificationStore.confirmNotificationsBulk(notificationIds)
 
   if (result.success) {
-    console.log('✅ ยืนยันทั้งหมดสำเร็จ')
+    // console.log('✅ ยืนยันทั้งหมดสำเร็จ')
     // รีเฟรช patient data หลังจากยืนยัน
     await patientStore.fetchAllPatients()
   } else {
-    console.error('❌ ยืนยันทั้งหมดไม่สำเร็จ:', result.message)
+    // console.error('❌ ยืนยันทั้งหมดไม่สำเร็จ:', result.message)
   }
 }
 

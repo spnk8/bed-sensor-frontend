@@ -301,10 +301,10 @@ onMounted(async () => {
 
   // ดึงผู้ป่วยตาม department ของ user ที่ login อยู่
   if (authStore.currentUser?.department_id) {
-    console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
+    // console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
     await patientStore.fetchPatientsByDepartment(authStore.currentUser.department_id)
   } else {
-    console.log('⚠️ No department_id found, fetching all patients')
+    // console.log('⚠️ No department_id found, fetching all patients')
     await patientStore.fetchAllPatients()
   }
 
@@ -317,7 +317,7 @@ onMounted(async () => {
     if (noti.Patient_Id === null || noti.Patient_Id === undefined) return false
     return patientStore.patients.some((p) => p.patient_id === Number(noti.Patient_Id))
   })
-    console.log('✅ Filtered patients for department:', patientStore.patients.length, 'patients')
+    // console.log('✅ Filtered patients for department:', patientStore.patients.length, 'patients')
 })
 
 // columns Table

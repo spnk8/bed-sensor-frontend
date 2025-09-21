@@ -197,9 +197,9 @@ export const useSensorStore = defineStore('sensor', () => {
       loading.value = true
       error.value = null
 
-      console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
-      const response = await axios.post(`${apiUrlSensor}/${sensorId}/assign-bed/${bedId}`)
-      console.log('✅ Assign sensor response:', response.data)
+      // console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
+      const response = await axios.post(assignUrl, { sensor_id: sensorId });
+      // console.log('✅ Assign sensor response:', response.data)
 
       // Update local state
       const sensor = sensors.value.find((s) => s.id === sensorId)
@@ -240,8 +240,8 @@ export const useSensorStore = defineStore('sensor', () => {
       error.value = null
 
       const response = await axios.get<Sensor[]>(apiUrlSensor)
-      console.log('🔍 Raw sensors API response:', response.data)
-      console.log('🔍 First sensor from API:', response.data[0])
+      // console.log('🔍 Raw sensors API response:', response.data)
+      // console.log('🔍 First sensor from API:', response.data[0])
 
       sensors.value = response.data
     } catch {

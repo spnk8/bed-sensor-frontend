@@ -340,7 +340,7 @@ const transferPatient = (bed: BedRow) => {
 const removePatient = async (bed: BedRow) => {
   isProcessing.value = true
   try {
-    console.log('Removing patient from bed', bed.bed_id)
+    // console.log('Removing patient from bed', bed.bed_id)
 
     // เรียก API เพื่อลบผู้ป่วยออกจากเตียง
     await bedStore.removePatientFromBed(bed.bed_id)
@@ -369,7 +369,7 @@ const availableBedsOptions = computed(() => {
     .filter(bed => {
       const isEmpty = !bed.patient?.name
       const isDifferentBed = bed.bed_id !== selectedBed.value?.bed_id
-      console.log(`Bed ${bed.bed_id}: isEmpty=${isEmpty}, isDifferentBed=${isDifferentBed}, patient:`, bed.patient?.name)
+      // console.log(`Bed ${bed.bed_id}: isEmpty=${isEmpty}, isDifferentBed=${isDifferentBed}, patient:`, bed.patient?.name)
       return isEmpty && isDifferentBed
     })
     .map(bed => ({
@@ -377,7 +377,7 @@ const availableBedsOptions = computed(() => {
       value: bed.bed_id
     }))
 
-  console.log('Available beds for transfer:', availableBeds)
+  // console.log('Available beds for transfer:', availableBeds)
   return availableBeds
 })
 
@@ -386,15 +386,15 @@ const confirmTransferPatient = async () => {
 
   isProcessing.value = true
   try {
-    console.log('Transfer - selectedBed:', selectedBed.value.bed_id)
-    console.log('Transfer - targetBedId:', targetBedId.value, typeof targetBedId.value)
+    // console.log('Transfer - selectedBed:', selectedBed.value.bed_id)
+    // console.log('Transfer - targetBedId:', targetBedId.value, typeof targetBedId.value)
 
     // ตรวจสอบ type ของ targetBedId.value
     const targetId = typeof targetBedId.value === 'object' && targetBedId.value !== null
       ? (targetBedId.value as { value: number }).value
       : targetBedId.value
 
-    console.log('Transfer - final targetId:', targetId)
+    // console.log('Transfer - final targetId:', targetId)
 
     // เก็บข้อมูลผู้ป่วยปัจจุบันก่อนย้าย
     const currentPatientInfo = selectedBed.value.patient
@@ -443,10 +443,10 @@ const confirmAssignPatient = async () => {
 
   isProcessing.value = true
   try {
-    console.log('selectedPatient.value:', selectedPatient.value)
-    console.log('patient_id to search:', selectedPatient.value.value)
-    console.log('bedStore methods:', Object.keys(bedStore))
-    console.log('assignPatientToBed exists:', typeof bedStore.assignPatientToBed)
+    // console.log('selectedPatient.value:', selectedPatient.value)
+    // console.log('patient_id to search:', selectedPatient.value.value)
+    // console.log('bedStore methods:', Object.keys(bedStore))
+    // console.log('assignPatientToBed exists:', typeof bedStore.assignPatientToBed)
 
     // หาข้อมูลผู้ป่วยจาก patient store
     const selectedPatientData = patientStore.patients.find(p => p.patient_id === selectedPatient.value!.value)
@@ -455,7 +455,7 @@ const confirmAssignPatient = async () => {
       return
     }
 
-    console.log('Assigning patient', selectedPatientData.name, 'to bed', selectedBed.value.bed_id)
+    // console.log('Assigning patient', selectedPatientData.name, 'to bed', selectedBed.value.bed_id)
 
     // เรียก API เพื่ออัปเดต database
     if (typeof bedStore.assignPatientToBed === 'function') {
@@ -466,7 +466,7 @@ const confirmAssignPatient = async () => {
       // await axios.patch(`/api/beds/${selectedBed.value.bed_id}/assign-patient`, {
       //   patient_id: selectedPatientData.patient_id
       // })
-      console.log('Would call API to assign patient', selectedPatientData.patient_id, 'to bed', selectedBed.value.bed_id)
+      // console.log('Would call API to assign patient', selectedPatientData.patient_id, 'to bed', selectedBed.value.bed_id)
     }
 
     // อัปเดตข้อมูลเตียงใน frontend
