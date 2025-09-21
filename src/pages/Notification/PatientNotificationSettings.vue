@@ -18,6 +18,13 @@
       </div>
 
       <div class="rowcol-2">
+        <q-btn
+          color="primary"
+          icon="list"
+          label="ดูทั้งหมด"
+          @click="viewAllNotifications"
+          class="q-mr-md"
+        />
         <q-input
           outlined
           dense
@@ -34,7 +41,7 @@
     </div>
 
     <!-- Patient Selection -->
-    <div class="q-mb-md">
+    <div class="q-mb-md" v-if="!viewAllMode">
       <q-select
         v-model="selectedPatient"
         :options="filteredPatients"
@@ -70,18 +77,33 @@
     </div>
 
     <!-- Patient Notification Settings Table -->
-    <div v-if="selectedPatient">
+    <div v-if="selectedPatient || viewAllMode">
       <div class="q-mb-md">
-        <h6 class="q-my-md">การตั้งค่าแจ้งเตือนสำหรับ: {{ selectedPatient.name }}</h6>
+        <div class="row items-center justify-between">
+          <h6 class="q-my-md">
+            {{ viewAllMode 
+              ? 'การตั้งค่าแจ้งเตือนผู้ป่วยทั้งหมด (แผนก)'
+              : `การตั้งค่าแจ้งเตือนสำหรับ: ${selectedPatient?.name}` 
+            }}
+          </h6>
+          <q-btn
+            v-if="viewAllMode"
+            flat
+            color="primary"
+            label="กลับไปเลือกผู้ป่วย"
+            @click="backToPatientMode"
+            class="q-mb-md"
+          />
+        </div>
         <q-separator />
       </div>
 
       <q-table
         :rows="notificationSettings"
-        :columns="notificationColumns"
+        :columns="viewAllMode ? allNotificationColumns : notificationColumns"
         row-key="id"
         separator="cell"
-        class="notification-table"
+        class="global-table"
         flat
         bordered
         :loading="loading"
@@ -120,7 +142,7 @@
     </div>
 
     <!-- No Patient Selected -->
-    <div v-else class="text-center q-py-xl">
+    <div v-else-if="!viewAllMode" class="text-center q-py-xl">
       <q-icon name="person_search" size="64px" color="grey-5" />
       <div class="text-h6 text-grey-6 q-mt-md">กรุณาเลือกผู้ป่วยเพื่อตั้งค่าแจ้งเตือน</div>
     </div>
@@ -227,6 +249,7 @@ import { api } from 'src/boot/axios'
 import { API_ENDPOINTS } from 'src/config/api'
 import { Notify } from 'quasar'
 import type { QTableProps } from 'quasar'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 
 // TypeScript interfaces
 interface Patient {
@@ -280,6 +303,7 @@ interface NotificationSetting {
   enabled: boolean
   config: SensorConfig
   sensorType?: SensorType
+  patient?: Patient
   created_at?: string
   updated_at?: string
 }
@@ -292,6 +316,7 @@ interface BedPositionOption {
 type UpdateFunction = (fn: () => void) => void
 
 // Reactive data
+const authStore = useAuthStore()
 const search = ref('')
 const selectedPatient = ref<Patient | null>(null)
 const patients = ref<Patient[]>([])
@@ -302,6 +327,7 @@ const loading = ref(false)
 const showConfigDialog = ref(false)
 const selectedNotification = ref<NotificationSetting | null>(null)
 const configData = ref<SensorConfig>({})
+const viewAllMode = ref(false)
 
 // Computed properties for safe threshold access
 const thresholdMin = computed({
@@ -374,11 +400,26 @@ const onPatientChange = async (patient: Patient | null) => {
 const fetchPatients = async () => {
   try {
     loading.value = true
-    const response = await api.get(API_ENDPOINTS.PATIENTS)
-    patients.value = response.data
-    filteredPatients.value = response.data
+    
+    console.log('🔍 authStore.currentUser:', authStore.currentUser)
+    console.log('🔍 department_id:', authStore.currentUser?.department_id)
+
+    if (authStore.currentUser?.department_id) {
+      // ดึงผู้ป่วยเฉพาะ department
+      console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
+      const response = await api.get(`${API_ENDPOINTS.PATIENTS}/department/${authStore.currentUser.department_id}`)
+      console.log('✅ Department patients response:', response.data.length, 'patients')
+      patients.value = response.data
+      filteredPatients.value = response.data    } else {
+      // ถ้าไม่มี department_id ให้ดึงทั้งหมด
+      console.log('⚠️ No department_id found, fetching all patients')
+      const response = await api.get(API_ENDPOINTS.PATIENTS)
+      console.log('✅ All patients response:', response.data.length, 'patients')
+      patients.value = response.data
+      filteredPatients.value = response.data
+    }
   } catch (error) {
-    console.error('Error fetching patients:', error)
+    console.error('❌ Error fetching patients:', error)
     Notify.create({
       type: 'negative',
       message: 'เกิดข้อผิดพลาดในการดึงข้อมูลผู้ป่วย'
@@ -396,6 +437,30 @@ const fetchNotificationSettings = async (patientId: string | number) => {
     notificationSettings.value = response.data
   } catch (error) {
     console.error('Error fetching notification settings:', error)
+    Notify.create({
+      type: 'negative',
+      message: 'เกิดข้อผิดพลาดในการดึงการตั้งค่าแจ้งเตือน'
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+// Fetch all notification settings for department
+const fetchAllNotificationSettings = async () => {
+  try {
+    loading.value = true
+    if (authStore.currentUser?.department_id) {
+      // ดึง notification settings เฉพาะ department
+      const response = await api.get(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/department/${authStore.currentUser.department_id}`)
+      notificationSettings.value = response.data
+    } else {
+      // ถ้าไม่มี department_id ให้ดึงทั้งหมด
+      const response = await api.get(API_ENDPOINTS.NOTIFICATION_SETTINGS)
+      notificationSettings.value = response.data
+    }
+  } catch (error) {
+    console.error('Error fetching all notification settings:', error)
     Notify.create({
       type: 'negative',
       message: 'เกิดข้อผิดพลาดในการดึงการตั้งค่าแจ้งเตือน'
@@ -480,6 +545,20 @@ const getSensorTypeName = (sensorTypeId: number | undefined) => {
   return sensorType ? sensorType.name : '-'
 }
 
+// View all notifications for department
+const viewAllNotifications = async () => {
+  viewAllMode.value = true
+  selectedPatient.value = null
+  await fetchAllNotificationSettings()
+}
+
+// Back to patient selection mode
+const backToPatientMode = () => {
+  viewAllMode.value = false
+  selectedPatient.value = null
+  notificationSettings.value = []
+}
+
 // Pagination label function
 function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRowsNumber: number) {
   return `${firstRowIndex}-${endRowIndex} จากทั้งหมด ${totalRowsNumber}`
@@ -500,6 +579,50 @@ const notificationColumns: QTableProps['columns'] = [
     field: 'enabled',
     align: 'center',
     sortable: true
+  },
+  {
+    name: 'config',
+    label: 'การตั้งค่า',
+    field: 'config',
+    align: 'center'
+  },
+  {
+    name: 'updated_at',
+    label: 'อัพเดตล่าสุด',
+    field: 'updated_at',
+    align: 'center',
+    format: (val: string) => val ? new Date(val).toLocaleDateString('th-TH') : '-'
+  }
+]
+
+// Table columns for all notification settings (includes patient name)
+const allNotificationColumns: QTableProps['columns'] = [
+  {
+    name: 'patientName',
+    label: 'ชื่อผู้ป่วย',
+    field: (row: NotificationSetting) => row.patient?.name || '-',
+    align: 'left',
+    sortable: true
+  },
+  {
+    name: 'patientId',
+    label: 'HN',
+    field: (row: NotificationSetting) => row.patient?.patient_id || '-',
+    align: 'center',
+    sortable: true
+  },
+  {
+    name: 'sensorType',
+    label: 'ประเภทเซนเซอร์',
+    field: (row: NotificationSetting) => getSensorTypeName(row.sensor_type_id),
+    align: 'left',
+    sortable: true
+  },
+  {
+    name: 'enabled',
+    label: 'เปิด/ปิดการแจ้งเตือน',
+    field: 'enabled',
+    align: 'center'
   },
   {
     name: 'config',
@@ -575,5 +698,39 @@ onMounted(async () => {
 
 :deep(.notification-table tbody tr:hover) {
   background-color: #e3f2fd !important;
+}
+
+/* ✅ Remove table container border - PatientNotificationSettings */
+:deep(.q-table__container) {
+  border: none !important;
+}
+
+:deep(.q-table--bordered) {
+  border: none !important;
+}
+
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Remove pagination border - PatientNotificationSettings */
+:deep(.q-table__bottom) {
+  border: none !important;
+}
+
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
+}
+
+/* ✅ Make headers larger and bolder */
+:deep(.global-table thead th) {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  font-size: 16px !important;
+  font-weight: 400 !important;
 }
 </style>

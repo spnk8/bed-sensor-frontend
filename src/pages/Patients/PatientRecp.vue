@@ -60,7 +60,7 @@
         :columns="filteredColumns"
         row-key="id"
         separator="cell"
-        class="sensor-table"
+        class="global-table"
         flat
         bordered
         :rows-per-page-options="[5, 10, 13]"
@@ -392,14 +392,7 @@ function showPatientHistory(row: Patient) {
   border-radius: 2;
 }
 
-/* ✅ เพิ่ม styling เหมือน sensor table - คัดลอกจาก NotificationHistory */
-:deep(.sensor-table) {
-  border: 1px solid #000;
-  border-radius: 0;
-  width: 100%;
-  font-family: 'Sarabun', sans-serif;
-  min-height: 600px;
-}
+/* ✅ บังคับให้ทุกข้อความในตารางอยู่ตรงกลาง - เฉพาะหน้า PatientRecp */
 
 :deep(.sensor-table thead tr) {
   background-color: #222d32;
@@ -497,5 +490,89 @@ function showPatientHistory(row: Patient) {
 :deep(*::-webkit-scrollbar) {
   width: 0px;
   background: transparent; /* Chrome/Safari/Webkit */
+}
+
+/* ✅ บังคับให้ทุกข้อความในตารางอยู่ตรงกลาง - เฉพาะหน้า PatientRecp */
+:deep(.global-table td),
+:deep(.global-table th),
+:deep(.global-table .q-td),
+:deep(.global-table .text-left),
+:deep(.global-table .text-right),
+:deep(.global-table .sortable) {
+  text-align: center !important;
+}
+
+:deep(.global-table thead th) {
+  text-align: center !important;
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  text-align: center !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+}
+
+/* ✅ Remove pagination border - PatientRecp - NUCLEAR METHOD */
+:deep(.q-table__bottom) {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ✅ Remove table container border - THIS IS THE MAIN CULPRIT */
+:deep(.q-table__container) {
+  border: none !important;
+}
+
+:deep(.q-table--bordered) {
+  border: none !important;
+}
+
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
+}
+
+/* ✅ Force remove all borders from pagination area and ALL child elements */
+:deep(.q-table .q-table__bottom *) {
+  border: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ✅ Target ALL specific classes in pagination */
+:deep(.q-table__bottom),
+:deep(.q-table__control),
+:deep(.q-table__separator),
+:deep(.q-table__bottom-item),
+:deep(.q-field--borderless),
+:deep(.q-select),
+:deep(.q-field),
+:deep(.q-field__inner),
+:deep(.q-field__control),
+:deep(.q-field__control-container),
+:deep(.q-field__native),
+:deep(.q-field__append),
+:deep(.q-select__focus-target) {
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
 }
 </style>

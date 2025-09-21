@@ -6,10 +6,10 @@
         <q-btn icon="close" flat round dense @click="closeDialog" class="close-button" />
       </q-card-section>
 
-      <q-card-section class="q-pt-none">
+      <q-card-section class="q-pt-none notification-details">
         <div v-for="(value, key) in details" :key="key" class="q-mb-sm row">
-          <div class="col-5 text-weight-bold">{{ key }} :</div>
-          <div class="col-7">{{ value }}</div>
+          <div class="col-5 text-weight-bold field-label">{{ key }}</div>
+          <div class="col-7 field-value">{{ value }}</div>
         </div>
       </q-card-section>
 
@@ -57,12 +57,32 @@ const closeDialog = () => {
   margin-bottom: 8px;
 }
 
+/* ✅ จัดตำแหน่งเครื่องหมาย : ให้เท่ากัน */
+.field-label {
+  text-align: left !important;
+  padding-right: 16px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.field-label::after {
+  content: " :";
+  position: absolute !important;
+  right: 16px !important;
+}
+
+.field-value {
+  padding-left: 8px !important;
+}
+
 .confirm-button {
-  background-color: rgb(46, 46, 46);
+  background-color: #222d32;
   color: white;
-  width: 120px;
-  font-size: 16px;
+  width: 450px;
+  font-size: 20px;
   font-weight: bold;
+  padding: 8px 20px;
 }
 
 .close-button {

@@ -137,11 +137,11 @@
         :columns="adminColumns"
         row-key="bed_id"
         separator="cell"
-        class="bed-table"
+        class="global-table"
         flat
         bordered
-        :rows-per-page-options="[5, 10, 15, 20]"
-        :pagination="{ rowsPerPage: 15, page: 1 }"
+        :rows-per-page-options="[5, 10, 13]"
+        :pagination="{ rowsPerPage: 13, page: 1 }"
         :pagination-label="getPaginationLabel"
         rows-per-page-label="จำนวนต่อหน้า:"
         selection="multiple"
@@ -521,34 +521,37 @@ onMounted(async () => {
   transform: translateY(-2px);
 }
 
-/* Table styles */
-:deep(.bed-table) {
-  background-color: white;
-  border-radius: 8px;
-  overflow: hidden;
+/* ✅ Remove table container border - BedAdmin */
+:deep(.q-table__container) {
+  border: none !important;
 }
 
-:deep(.bed-table .q-table__top) {
-  padding: 12px 16px;
-  background-color: #f5f5f5;
+:deep(.q-table--bordered) {
+  border: none !important;
 }
 
-:deep(.bed-table .q-table__middle) {
-  max-height: 400px;
-  overflow-y: auto;
+:deep(.global-table.q-table--bordered) {
+  border: none !important;
 }
 
-:deep(.bed-table .q-table__middle tbody tr) {
-  height: 50px !important;
-  max-height: 50px !important;
-  min-height: 50px !important;
+/* ✅ Remove pagination border - BedAdmin */
+:deep(.q-table__bottom) {
+  border: none !important;
 }
 
-:deep(.bed-table .q-table__middle tbody tr:nth-child(even)) {
-  background-color: #f9f9f9;
+/* ✅ Hide the separator line completely */
+:deep(.q-table__separator) {
+  display: none !important;
 }
 
-:deep(.bed-table .q-table__middle tbody tr:hover) {
-  background-color: #e3f2fd !important;
+/* ✅ Make headers larger and bolder */
+:deep(.global-table thead th) {
+  font-size: 20px !important;
+  font-weight: 900 !important;
+}
+
+:deep(.global-table tbody td) {
+  font-size: 16px !important;
+  font-weight: 400 !important;
 }
 </style>

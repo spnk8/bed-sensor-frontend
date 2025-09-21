@@ -31,7 +31,20 @@ export const useNotification = defineStore('notificationStore', () => {
   const fetchNotifications = async () => {
     try {
       logger.log('🔄 Fetching notifications from backend...')
-      const response = await axios.get(`${apiUrl}?status=unread`)
+      
+      // ✅ ใช้ department-specific API สำหรับ nurse
+      const userRole = authStore.currentUser?.role_id
+      const userDepartmentId = authStore.currentUser?.department_id
+      
+      let apiEndpoint = `${apiUrl}?status=unread`
+      
+      // ถ้าเป็น nurse และมี department_id ให้เรียก department-specific API
+      if (userRole === 1 && userDepartmentId) {
+        apiEndpoint = `${apiUrl}/department/${userDepartmentId}?status=unread`
+        logger.log(`📋 Fetching notifications for department: ${userDepartmentId}`)
+      }
+      
+      const response = await axios.get(apiEndpoint)
       const backendNotifications = response.data
 
       logger.log(`📥 Retrieved ${backendNotifications.length} notifications from backend`)
@@ -117,11 +130,15 @@ export const useNotification = defineStore('notificationStore', () => {
       if (response.data.success) {
         removeNotification(id)
 
-        // ✅ ดึงข้อมูล notifications ใหม่หลังยืนยันเพื่อแสดง notifications อื่นที่อาจเกิดขึ้น
+        // ✅ ดึงข้อมูล notifications ใหม่ทันทีหลังยืนยัน
+        logger.log('📱 กำลัง fetch notifications ทันทีหลังยืนยัน...')
+        void fetchNotifications()
+
+        // ✅ เรียกอีกครั้งหลังจาก backend ประมวลผล recheck (ลดเวลาจาก 1500ms เหลือ 400ms)
         setTimeout(() => {
           void fetchNotifications()
-          logger.log('🔄 Re-fetched notifications after confirmation')
-        }, 1500) // รอ 1.5 วินาทีให้ backend ประมวลผลเสร็จ
+          logger.log('🔄 Re-fetched notifications after backend recheck process')
+        }, 400) // ลดเวลาลงเพื่อความเร็ว
 
         return { success: true, message: response.data.message }
       } else {
