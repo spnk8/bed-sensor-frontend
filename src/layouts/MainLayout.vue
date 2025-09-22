@@ -62,7 +62,7 @@
               </q-item-label>
 
               <q-separator />
-
+              
               <!-- Scrollable Content -->
               <div class="notification-scrollable-content">
                 <!-- แสดงข้อความสำหรับ Admin -->
@@ -75,7 +75,7 @@
                   <q-icon name="notifications_none" size="md" color="grey" />
                   <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
                 </div>
-                <q-list v-else class="notification-list">
+                <q-list v-else style="padding-bottom: 100px">
                 <q-item
                   v-for="(noti, index) in notifications"
                   :key="index"
@@ -86,25 +86,24 @@
                 >
                   <!-- ส่วนข้อมูลหลัก -->
                   <q-item-section>
-                    <div class="row justify-between items-start">
-                      <!-- ข้อความหลัก -->
-                      <div class="notification-content-left">
-                        <q-item-label class="text-bold notification-title-large"
-                          >{{ noti.notificationTitle }} {{ noti.notificationInfo }}</q-item-label
-                        >
-                        <q-item-label caption class="notification-patient-large">
-                          คุณ {{ noti.patientName }}
-                        </q-item-label>
-                      </div>
-                      <!-- ข้อความ "ห้อง 402/เตียง 3" อยู่ทางขวา -->
-                      <div class="notification-room-container">
-                        <div class="notification-room-large">
-                          ห้อง {{ noti.patientroom_id }}/เตียง {{ noti.patientbed_id }}
-                        </div>
+                    <!-- แถวแรก: หัวข้อ + ห้อง/เตียง -->
+                    <div class="notification-first-row q-mb-xs">
+                      <q-item-label class="text-bold notification-title-large">
+                        {{ noti.notificationTitle }} {{ noti.notificationInfo }}
+                      </q-item-label>
+                      <div class="notification-room-large">
+                        ห้อง {{ noti.patientroom_id }}/เตียง {{ noti.patientbed_id }}
                       </div>
                     </div>
+                    
+                    <!-- แถวที่สอง: ชื่อผู้ป่วย -->
+                    <div class="row q-mb-sm">
+                      <q-item-label caption class="notification-patient-large">
+                        คุณ {{ noti.patientName }}
+                      </q-item-label>
+                    </div>
 
-                    <!-- แถวที่สอง: เวลา + ปุ่ม -->
+                    <!-- แถวที่สาม: เวลา + ปุ่ม -->
                     <div class="row justify-between items-center">
                       <q-item-label caption>{{
                         formatNotificationTime(noti.createdAt)
@@ -699,23 +698,16 @@ function formatFullDateTime(dateString: string | Date): string {
 <style scoped>
 /* ✅ Notification list styling */
 .notification-list {
-  padding: 0 !important;
-  margin: 0 !important;
-  border-radius: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 .notification-item {
-  border: none !important;
-  border-bottom: 1px solid #eee !important;
-  border-radius: 0 !important;
-  min-height: 80px !important;
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 16px !important;
-}
-
-.notification-item:last-child {
-  border-bottom: none !important;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  min-height: 80px;
+  width: 100%;
+  margin-bottom: 8px;
 }
 
 /* ✅ Sidebar ทำงานตามปกติของ Quasar */
@@ -1015,6 +1007,11 @@ function formatFullDateTime(dateString: string | Date): string {
   line-height: 1.3 !important;
   color: #2c3e50 !important;
   margin-bottom: 6px !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding-right: 12px !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
 }
 
 .notification-patient-large {
@@ -1033,6 +1030,10 @@ function formatFullDateTime(dateString: string | Date): string {
   border-radius: 0 !important;
   white-space: nowrap !important;
   text-align: right !important;
+  flex: 0 0 auto !important;
+  min-width: 120px !important;
+  margin-left: 8px !important;
+  align-self: flex-start !important;
 }
 
 /* ✅ จัดตำแหน่ง layout ให้แน่นอน */
@@ -1048,6 +1049,15 @@ function formatFullDateTime(dateString: string | Date): string {
   align-items: flex-start !important;
   justify-content: flex-end !important;
   min-width: 140px !important;
+}
+
+/* ✅ แถวแรกของ notification item */
+.notification-first-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  width: 100% !important;
+  gap: 8px !important;
 }
 
 /* ✅ ปรับขนาดปุ่มให้เหมาะสม */
@@ -1091,8 +1101,8 @@ function formatFullDateTime(dateString: string | Date): string {
 /* ✅ Sticky Header สำหรับ notification dropdown */
 .notification-menu-container {
   max-height: 500px;
-  max-width: 350px;
-  min-width: 300px;
+  max-width: 450px;
+  min-width: 400px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1114,25 +1124,14 @@ function formatFullDateTime(dateString: string | Date): string {
   max-height: 400px !important;
   padding: 0 !important;
   /* ซ่อน scrollbar แต่ยังให้เลื่อนได้ */
-  scrollbar-width: thin !important;
-  scrollbar-color: rgba(0,0,0,0.2) transparent !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 .notification-scrollable-content::-webkit-scrollbar {
-  width: 4px !important;
-}
-
-.notification-scrollable-content::-webkit-scrollbar-track {
-  background: transparent !important;
-}
-
-.notification-scrollable-content::-webkit-scrollbar-thumb {
-  background: rgba(0,0,0,0.2) !important;
-  border-radius: 2px !important;
-}
-
-.notification-scrollable-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(0,0,0,0.4) !important;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* ✅ ซ่อน scrollbar ใน notification dropdown - เฉพาะส่วนที่จำเป็น */
