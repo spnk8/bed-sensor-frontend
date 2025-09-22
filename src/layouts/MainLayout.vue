@@ -62,7 +62,7 @@
               </q-item-label>
 
               <q-separator />
-              
+
               <!-- Scrollable Content -->
               <div class="notification-scrollable-content">
                 <!-- แสดงข้อความสำหรับ Admin -->
@@ -1141,37 +1141,13 @@ function formatFullDateTime(dateString: string | Date): string {
   box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
 }
 
-/* ✅ Force hide ทุก scrollbar ใน dropdown */
+/* ✅ เมนู dropdown styling */
 :deep(.q-menu) {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
+  border-radius: 8px !important;
 }
 
-:deep(.q-menu::-webkit-scrollbar) {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-:deep(.q-menu .q-list) {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-:deep(.q-menu .q-list::-webkit-scrollbar) {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-:deep(.q-menu *) {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-:deep(.q-menu *::-webkit-scrollbar) {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+:deep(.q-list) {
+  border-radius: 0 !important;
+  padding: 0 !important;
 }
 </style>
