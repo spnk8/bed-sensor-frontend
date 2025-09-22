@@ -62,17 +62,20 @@
               </q-item-label>
 
               <q-separator />
-              <!-- แสดงข้อความสำหรับ Admin -->
-              <div v-if="authStore.currentUser?.role_id === 2" class="q-pa-md text-center">
-                <q-icon name="info" size="md" color="primary" />
-                <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือน</div>
-              </div>
-              <!-- แสดงข้อความเมื่อไม่มีแจ้งเตือนสำหรับ role อื่น -->
-              <div v-else-if="notifications.length === 0" class="q-pa-md text-center">
-                <q-icon name="notifications_none" size="md" color="grey" />
-                <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
-              </div>
-              <q-list v-else style="padding-bottom: 100px">
+              
+              <!-- Scrollable Content -->
+              <div class="notification-scrollable-content">
+                <!-- แสดงข้อความสำหรับ Admin -->
+                <div v-if="authStore.currentUser?.role_id === 2" class="q-pa-md text-center">
+                  <q-icon name="info" size="md" color="primary" />
+                  <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือน</div>
+                </div>
+                <!-- แสดงข้อความเมื่อไม่มีแจ้งเตือนสำหรับ role อื่น -->
+                <div v-else-if="notifications.length === 0" class="q-pa-md text-center">
+                  <q-icon name="notifications_none" size="md" color="grey" />
+                  <div class="text-body2 q-mt-sm">ไม่มีแจ้งเตือนใหม่</div>
+                </div>
+                <q-list v-else class="notification-list">
                 <q-item
                   v-for="(noti, index) in notifications"
                   :key="index"
@@ -129,7 +132,8 @@
                     </div>
                   </q-item-section>
                 </q-item>
-              </q-list>
+                </q-list>
+              </div>
             </div>
           </q-menu>
         </q-btn>
@@ -695,16 +699,23 @@ function formatFullDateTime(dateString: string | Date): string {
 <style scoped>
 /* ✅ Notification list styling */
 .notification-list {
-  padding-bottom: 0 !important;
-  margin-bottom: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
 }
 
 .notification-item {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  min-height: 80px;
-  width: 100%;
-  margin-bottom: 8px;
+  border: none !important;
+  border-bottom: 1px solid #eee !important;
+  border-radius: 0 !important;
+  min-height: 80px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 16px !important;
+}
+
+.notification-item:last-child {
+  border-bottom: none !important;
 }
 
 /* ✅ Sidebar ทำงานตามปกติของ Quasar */
@@ -1080,6 +1091,8 @@ function formatFullDateTime(dateString: string | Date): string {
 /* ✅ Sticky Header สำหรับ notification dropdown */
 .notification-menu-container {
   max-height: 500px;
+  max-width: 350px;
+  min-width: 300px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1096,53 +1109,36 @@ function formatFullDateTime(dateString: string | Date): string {
 
 .notification-scrollable-content {
   flex: 1 1 auto;
-  overflow-y: auto;
-  overflow-x: hidden;
-  max-height: 400px;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  max-height: 400px !important;
+  padding: 0 !important;
+  /* ซ่อน scrollbar แต่ยังให้เลื่อนได้ */
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(0,0,0,0.2) transparent !important;
 }
 
 .notification-scrollable-content::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+  width: 4px !important;
 }
 
-/* ✅ ซ่อน scrollbar ใน notification dropdown - แรงขึ้น */
+.notification-scrollable-content::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.notification-scrollable-content::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.2) !important;
+  border-radius: 2px !important;
+}
+
+.notification-scrollable-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.4) !important;
+}
+
+/* ✅ ซ่อน scrollbar ใน notification dropdown - เฉพาะส่วนที่จำเป็น */
 .notification-dropdown {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-.notification-dropdown::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.notification-list-container {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  overflow-y: auto !important;
-  max-height: 400px !important;
-}
-
-.notification-list-container::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.notification-list {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-.notification-list::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
 }
 
 /* ✅ Force hide ทุก scrollbar ใน dropdown */
