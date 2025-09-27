@@ -256,6 +256,18 @@ export interface DepartmentBuildingDTO {
   floor: { id: number; floor_name: string }
 }
 
+export interface DepartmentBuildingMappingResponse {
+  id: number
+  department_id: number
+  building_id: number
+  floor_id: number
+  created_at?: string
+  updated_at?: string
+  department?: Department
+  building?: { id?: number; build_name?: string }
+  floor?: { id?: number; floor_name?: string }
+}
+
 export interface DepartmentDTO {
   id: number
   department_name: string
