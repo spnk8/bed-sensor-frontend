@@ -196,7 +196,7 @@ export const useSensorStore = defineStore('sensor', () => {
     console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
     try {
       // console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
-      const assignUrl = `${apiUrlSensor}/${sensorId}/assign-to-bed/${bedId}`
+  const assignUrl = `${apiUrlSensor}/${sensorId}/assign-bed/${bedId}`
       await axios.post(assignUrl, { bed_id: bedId });
       // console.log('✅ Assign sensor response:', response.data)
 
