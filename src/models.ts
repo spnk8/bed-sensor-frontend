@@ -141,6 +141,7 @@ export interface Sensor {
   patient?: Patient | null
   bed?: Bed | null
   bed_id?: number | null
+  site_Id?: number | null
 }
 
 export interface SensorType {

@@ -115,9 +115,9 @@ import { type SensorType } from 'src/models'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { nextTick, onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-
+import { useAuthStore } from 'src/stores/authStore/authStore'
 const sensorStore = useSensorStore()
-
+const authStore = useAuthStore()
 const route = useRoute()
 const name = ref('')
 const mac = ref('')
@@ -147,6 +147,7 @@ const submitForm = async () => {
     mac: mac.value.trim(),
     desc: desc.value?.trim(),
     sensorType_Id: sensorsType.value.id,
+    site_Id: authStore.currentUser?.site_id ?? null // เพิ่ม site_Id ที่นี่
   }
 
   try {

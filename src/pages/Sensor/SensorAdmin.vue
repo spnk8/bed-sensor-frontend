@@ -217,7 +217,9 @@ import { useRouter } from 'vue-router'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
 import { useBedStore } from 'src/stores/bedStore/bedStore'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 
+const authStore = useAuthStore()
 const pairSensorBedDialog = ref(false)
 const transferDialog = ref(false)
 const showDialog = ref(false)
@@ -304,7 +306,7 @@ const confirmDelete = async (id: number) => {
   )
   if (isConfirmed) {
     await sensorStore.deleteSensor(id)
-    await sensorStore.getSensors()
+    await sensorStore.getSensorsBySite(authStore.currentUser?.site_id || 0)
     sensors.value = sensorStore.sensors
   }
 }
@@ -322,7 +324,7 @@ const confirmPair = async () => {
     const success = await sensorStore.assignToBed(selectedSensorForPair.value.id, pairTargetBedId.value)
 
     if (success) {
-      await sensorStore.getSensors()
+    await sensorStore.getSensorsBySite(authStore.currentUser?.site_id || 0)
       sensors.value = sensorStore.sensors
       pairSensorBedDialog.value = false
       pairTargetBedId.value = null
@@ -336,7 +338,7 @@ const confirmPair = async () => {
 const unpairFromBed = async (sensor: Sensor) => {
   try {
     await sensorStore.removeFromBed(sensor.id)
-    await sensorStore.getSensors()
+    await sensorStore.getSensorsBySite(authStore.currentUser?.site_id || 0)
     sensors.value = sensorStore.sensors
   } catch (error) {
     console.error('Error unpairing sensor from bed:', error)
@@ -365,7 +367,7 @@ const confirmTransfer = async () => {
     const success = await sensorStore.assignToBed(selectedSensorForTransfer.value.id, transferTargetBedId.value)
 
     if (success) {
-      await sensorStore.getSensors()
+      await  sensorStore.getSensorsBySite(authStore.currentUser?.site_id || 0)
       sensors.value = sensorStore.sensors
       closeTransferDialog()
     }
@@ -380,7 +382,7 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 }
 
 onMounted(async () => {
-  await sensorStore.getSensors()
+    await sensorStore.getSensorsBySite(authStore.currentUser?.site_id || 0)
   await sensorStore.getSensorType()
   await bedStore.fetchBeds() // เพิ่มการโหลดข้อมูลเตียง
   sensors.value = sensorStore.sensors
