@@ -384,12 +384,14 @@ const birthDateModel = computed({
 
 const admitDateModel = computed({
   get: () => {
-    if (patientFormData.value?.admitDate) {
-      return new Date(patientFormData.value.admitDate).toISOString().split('T')[0]
-    } else {
-      // Default to today if not set
-      return new Date().toISOString().split('T')[0]
+    // ถ้าเป็นโหมด admit
+    if (route.query.mode === 'admit') {
+      return new Date().toISOString().split('T')[0] //Today
     }
+    if (patientFormData.value && patientFormData.value.admitDate) {
+      return new Date(patientFormData.value.admitDate).toISOString().split('T')[0]
+    }
+    return new Date().toISOString().split('T')[0] //Today Default
   },
   set: (value) => {
     if (patientFormData.value) {
