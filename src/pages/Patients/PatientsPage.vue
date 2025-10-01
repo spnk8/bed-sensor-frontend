@@ -36,7 +36,7 @@
         </q-input>
 
         <q-btn
-          v-if="authStore.currentUser?.role_id !== 2"
+          v-if="authStore.currentUser?.role_id === 3"
           class="q-px-md bg-white text-black"
           flat
           style="border: 1px solid #ccc"

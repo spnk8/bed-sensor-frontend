@@ -71,7 +71,14 @@
               <label style="font-size: large; margin-top: 15px">วันเดือนปีเกิด</label>
             </div>
             <div class="col-6" style="margin-top: 15px">
-              <q-input :disable="isRemarkOnly" filled v-model="birthDateModel" type="date" dense />
+              <q-input
+                :disable="isRemarkOnly"
+                filled
+                v-model="birthDateModel"
+                type="date"
+                dense
+                :max="todayString"
+              />
             </div>
           </div>
 
@@ -84,7 +91,6 @@
                 :disable="isRemarkOnly"
                 filled
                 v-model="departmentModel"
-                label="แผนก"
                 :options="departmentStore.departments"
                 option-value="id"
                 option-label="department_name"
@@ -138,7 +144,14 @@
               <label style="font-size: large; margin-top: 15px">วันที่เข้ารักษา</label>
             </div>
             <div class="col-6" style="margin-top: 15px">
-              <q-input :disable="isRemarkOnly" filled v-model="admitDateModel" type="date" dense />
+              <q-input
+                :disable="isRemarkOnly"
+                filled
+                v-model="admitDateModel"
+                :max="todayString"
+                type="date"
+                dense
+              />
             </div>
           </div>
         </div>
@@ -223,6 +236,9 @@ import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { getPatientImageUrl } from 'src/utils/imageUtils'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
+
+// Helper for max date (today)
+const todayString = new Date().toISOString().split('T')[0]
 
 const patientStore = usePatientStore()
 const imagePatientStore = useImagePatientStore()
@@ -367,10 +383,16 @@ const birthDateModel = computed({
 })
 
 const admitDateModel = computed({
-  get: () =>
-    patientFormData.value?.admitDate
-      ? new Date(patientFormData.value.admitDate).toISOString().split('T')[0]
-      : '',
+  get: () => {
+    // ถ้าเป็นโหมด admit
+    if (route.query.mode === 'admit') {
+      return new Date().toISOString().split('T')[0] //Today
+    }
+    if (patientFormData.value && patientFormData.value.admitDate) {
+      return new Date(patientFormData.value.admitDate).toISOString().split('T')[0]
+    }
+    return new Date().toISOString().split('T')[0] //Today Default
+  },
   set: (value) => {
     if (patientFormData.value) {
       patientFormData.value.admitDate = value ? new Date(value) : null
