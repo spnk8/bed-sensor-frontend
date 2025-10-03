@@ -54,6 +54,23 @@ export const useSensorStore = defineStore('sensor', () => {
     }
   }
 
+  async function getSensorsBySite(site_Id:number ): Promise<void> {
+    try {
+      loading.value = true
+      error.value = null
+
+      const response = await axios.get<Sensor[]>(`${apiUrlSensor}/site/${site_Id}`)
+      // console.log('🔍 Raw sensors API response:', response.data)
+      // console.log('🔍 First sensor from API:', response.data[0])
+
+      sensors.value = response.data
+    } catch {
+      error.value = 'Failed to fetch sensors'
+    } finally {
+      loading.value = false
+    }
+  }
+
   // UPDATE Sensor
   async function updateSensor(id: number, updateSensor: Partial<Sensor>): Promise<boolean> {
     try {
@@ -484,6 +501,7 @@ export const useSensorStore = defineStore('sensor', () => {
     templateCount,
 
     // Actions
+    getSensorsBySite,
     addSensor,
     updateSensor,
     deleteSensor,

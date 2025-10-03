@@ -159,72 +159,76 @@
             </div>
           </div>
 
-          <div class="row q-mb-md">
-            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
-              <label style="font-size: large">แผนก</label>
-            </div>
-            <div class="col-6">
-              <q-select
-                filled
-                v-model="departmentModel"
-                label="แผนก"
-                :options="floorOptions"
-                option-value="value"
-                option-label="label"
-                emit-value
-                map-options
-                dense
-                class="q-mb-md"
-                :error="!!departmentError"
-                :error-message="departmentError"
-              />
-            </div>
-          </div>
-
-          <div class="row q-mb-md">
+            <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
               <label style="font-size: large">สถานที่</label>
             </div>
             <div class="col-6">
-              <q-select
-                filled
-                v-model="siteModel"
-                label="สถานที่"
-                :options="sitesOptions"
-                option-value="value"
-                option-label="label"
-                emit-value
-                map-options
-                dense
-                class="q-mb-md"
-                :error="!!siteError"
-                :error-message="siteError"
-              />
+<q-select
+  filled
+  v-model="siteModel"
+  label="สถานที่"
+  :options="sitesOptions"
+  option-value="value"
+  option-label="label"
+  emit-value
+  map-options
+  dense
+  class="q-mb-md"
+  :error="!!siteError"
+  :error-message="siteError"
+  :readonly="isSiteReadonly"
+/>
             </div>
           </div>
-
           <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
               <label style="font-size: large">อาคาร</label>
             </div>
             <div class="col-6">
               <q-select
-                filled
-                v-model="buildingModel"
-                label="อาคาร"
-                :options="buildingOptions"
-                option-value="value"
-                option-label="label"
-                emit-value
-                map-options
-                dense
-                class="q-mb-md"
-                :error="!!buildingError"
-                :error-message="buildingError"
-                :disable="!siteModel"
-              />
+  filled
+  v-model="buildingModel"
+  label="อาคาร"
+  :options="buildingOptions"
+  option-value="value"
+  option-label="label"
+  emit-value
+  map-options
+  dense
+  class="q-mb-md"
+  :error="!!buildingError"
+  :error-message="buildingError"
+  :disable="isBuildingDisabled"
+/>
             </div>
           </div>
+          <div class="row q-mb-md">
+            <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
+              <label style="font-size: large">แผนก</label>
+            </div>
+            <div class="col-6">
+              <q-select
+  filled
+  v-model="departmentModel"
+  label="แผนก"
+  :options="departmentOptions"
+  option-value="value"
+  option-label="label"
+  emit-value
+  map-options
+  dense
+  class="q-mb-md"
+  :error="!!departmentError"
+  :error-message="departmentError"
+  :disable="isDepartmentDisabled"
+/>
+            </div>
+          </div>
+
+
+
+
 
           <!-- <div class="row q-mb-md">
             <div class="col-2 text-left q-pr-md" style="display: flex; align-items: center">
@@ -332,10 +336,14 @@ import { useSiteStore } from 'src/stores/locationStore/siteStore'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore' // Add this import if you have a building store
 import { useProfileStore } from 'stores/profileStore/profileStore'
 import { useImageprofileStore } from 'src/stores/profileStore/ImageProfileStore'
-import { useFloorStore } from 'src/stores/locationStore/floorStore'
 import { getProfileImageUrl } from 'src/utils/imageUtils'
+import { useDepartmentBuildingStore } from 'src/stores/departmentBuildingStore/departmentBuildingStore'
+import {useDepartmentStore} from 'src/stores/departmentStore/departmentStore'
+import { useAuthStore } from 'src/stores/authStore/authStore'
 
-const floorStore = useFloorStore() // Add this if you have a floor store
+const authStore = useAuthStore()
+const departmentBuildingStore = useDepartmentBuildingStore()
+const departmentStore = useDepartmentStore()
 const profileStore = useProfileStore()
 const imageProfileStore = useImageprofileStore()
 const buildingStore = useBuildingStore() // Add this if you have a building store
@@ -344,7 +352,6 @@ const roleStore = useRoleStore()
 const siteStore = useSiteStore()
 const rolesOptions = ref<Array<{ label: string; value: number }>>([])
 const sitesOptions = ref<Array<{ label: string; value: number }>>([])
-const floorOptions = ref<Array<{ label: string; value: number }>>([])
 const userStore = useUserStore()
 const imagePatientStore = useImagePatientStore()
 const dialogStore = useDialogStore()
@@ -362,68 +369,129 @@ const fileInput = ref<InstanceType<typeof QFile> | null>(null)
 const previewUrl = ref<string | null>(null)
 const file = ref<File | null>(null)
 const UserId = ref<number | null>(null)
+const siteModel = ref<number | null>(null)
+const isDepartmentDisabled = computed(() => !buildingModel.value)
+const buildingModel = ref<number | null>(null)
+const isFirstSiteWatch = ref(true)
 
 const triggerUpload = () => {
   if (!fileInput.value || !fileInput.value.$el) return
   fileInput.value.$el.click()
 }
-
+/* Removed duplicate departmentOptions declaration to fix redeclaration error */
 const uploadedImage = ref('')
 const ProfileFormData = ref<Profile | null>(null)
 
 //ref model
 const UserFormData = ref<User | null>(null)
-
+const departmentModel = computed({
+  get: () => UserFormData.value?.department_id ?? null,
+  set: (value: number | null) => {
+    if (UserFormData.value) {
+      UserFormData.value.department_id = value
+    }
+  },
+})
 //load data Edit Mode or Create Mode
 onMounted(async () => {
+  await siteStore.getsites()
+  await roleStore.getRoles()
+  rolesOptions.value = roleStore.roles
+    .filter(role => role.id !== 3 || authStore.currentUser?.role_id === 3)
+    .map((role) => ({
+      label: role.roles_name,
+      value: role.id,
+    }))
+  sitesOptions.value = siteStore.sites.map((site) => ({
+    label: site.sites_name,
+    value: site.id,
+  }))
+  await Promise.all([
+    buildingStore.fetchBuildings(),
+    departmentStore.fetchDepartments(),
+    departmentBuildingStore.fetchAllDepartmentBuildings(),
+  ])
   if (isEditMode.value) {
     UserId.value = Number(route.params.id)
     await userStore.fetchUserById(UserId.value)
     if (userStore.userData) {
       UserFormData.value = { ...userStore.userData }
-      // 🔒 ไม่แสดงรหัสผ่านที่ถูก hash แล้ว - ให้เป็นค่าว่าง
       UserFormData.value.user_password = ''
       await profileStore.getProfileById(UserFormData.value.profile_id)
       ProfileFormData.value = profileStore.profileData
       uploadedImage.value = ''
-      // 👉 Fetch buildings for the selected site in edit mode
-      if (UserFormData.value.site_id) {
-        await buildingStore.getbuildingsBySiteId(UserFormData.value.site_id)
+      siteModel.value = UserFormData.value.site_id ?? null
+      if (siteModel.value) {
+        await buildingStore.fetchBuildingsBySiteId(siteModel.value)
         buildingOptions.value = buildingStore.buildings.map((bui) => ({
           label: bui.build_name,
           value: bui.id,
         }))
-        // Set buildingModel to user's building
-        buildingModel.value = userStore.userData.build_id
+      }
+      buildingModel.value = UserFormData.value.build_id ?? null
+      departmentModel.value = UserFormData.value.department_id ?? null
+      if (ProfileFormData.value && ProfileFormData.value.photo) {
+        uploadedImage.value = getProfileImageUrl(ProfileFormData.value.photo) || ''
+      } else {
+        uploadedImage.value = ''
       }
     }
   } else {
     UserFormData.value = userStore.getEmptyUser()
     ProfileFormData.value = await profileStore.getEmptyprofile()
-  }
-})
+    siteModel.value = authStore.currentUser?.site_id || 1
+    await buildingStore.fetchBuildingsBySiteId(siteModel.value)
+    buildingOptions.value = buildingStore.buildings.map((bui) => ({
+      label: bui.build_name,
+      value: bui.id,
+    }))
+    buildingModel.value = null
+      watch(
+    siteModel,
+    async (siteId) => {
+      if (isFirstSiteWatch.value && isEditMode.value) {
+        isFirstSiteWatch.value = false
+        if (siteId) {
+          await buildingStore.fetchBuildingsBySiteId(siteId)
+          buildingOptions.value = buildingStore.buildings.map((bui) => ({
+            label: bui.build_name,
+            value: bui.id,
+          }))
+        }
+        return
+      }
+      if (UserFormData.value) {
+        UserFormData.value.site_id = siteId
+      }
+      if (siteId) {
+        await buildingStore.fetchBuildingsBySiteId(siteId)
+        buildingOptions.value = buildingStore.buildings.map((bui) => ({
+          label: bui.build_name,
+          value: bui.id,
+        }))
+        buildingModel.value = null
+        departmentModel.value = null
+      } else {
+        buildingOptions.value = []
+        buildingModel.value = null
+        departmentModel.value = null
+      }
+    },
+    { immediate: true }
+  )
+  }})
+
+
+
+const isSiteReadonly = computed(() => authStore.currentUser?.role_id !== 3)
 
 onUnmounted(async () => {
   await imagePatientStore.deleteTempImage()
 })
 
-onMounted(async () => {
-  await roleStore.getRoles()
-  rolesOptions.value = roleStore.roles.map((role) => ({
-    label: role.roles_name,
-    value: role.id,
-  }))
-  await siteStore.getsites()
-  sitesOptions.value = siteStore.sites.map((site) => ({
-    label: site.sites_name,
-    value: site.id,
-  }))
-  await floorStore.fetchFloors()
-  floorOptions.value = floorStore.floors.map((floor) => ({
-    label: floor.floor_name,
-    value: floor.id,
-  }))
-})
+
+
+
 
 const rolesModel = computed({
   get: () => UserFormData.value?.role_id ?? null,
@@ -433,50 +501,78 @@ const rolesModel = computed({
     }
   },
 })
-
-const buildingModel = computed({
-  get: () => UserFormData.value?.build_id ?? null,
-  set: (value: number | null) => {
-    if (UserFormData.value) {
-      UserFormData.value.build_id = value
-    }
-  },
+const departmentOptions = computed(() => {
+  const links = departmentBuildingStore.departmentBuildings ?? []
+  // Debug: log the links and buildingModel
+  console.log('links:', links, 'buildingModel:', buildingModel.value)
+  if (!buildingModel.value) return []
+  const relatedDeptIds = new Set(
+    links
+      .filter(link => link.building_id === buildingModel.value)
+      .map(link => link.department_id)
+  )
+  // Debug: log the related department IDs
+  console.log('relatedDeptIds:', Array.from(relatedDeptIds))
+  // Debug: log all departments
+  console.log('departments:', departmentStore.departments)
+  return departmentStore.departments
+    .filter(d => relatedDeptIds.has(d.id))
+    .map(d => ({ label: d.department_name, value: d.id }))
 })
+// const siteModel = computed({
+//   get: () => UserFormData.value?.site_id ?? null,
+//   set: (value: number) => {
+//     if (UserFormData.value) {
+//       UserFormData.value.site_id = value
+//     }
+//   },
+// })
 
-const siteModel = computed({
-  get: () => UserFormData.value?.site_id ?? null,
-  set: (value: number) => {
-    if (UserFormData.value) {
-      UserFormData.value.site_id = value
-    }
-  },
+// watch(siteModel, (val) => {
+//   if (UserFormData.value) {
+//     UserFormData.value.site_id = val
+//   }
+// })
+
+
+
+
+
+// // ถ้าเปลี่ยน site แล้วค่าแผนกเดิมไม่ถูกต้อง ให้เคลียร์
+// watch(siteModel, () => {
+//   const allowed = new Set(departmentOptions.value.map(o => o.value))
+//   if (departmentModel.value && !allowed.has(departmentModel.value)) {
+//     departmentModel.value = null
+//   }
+// })
+
+
+const isBuildingDisabled = computed(() => !siteModel.value)
+
+
+
+
+watch(buildingModel, (val) => {
+  if (UserFormData.value) {
+    UserFormData.value.build_id = val
+  }
 })
-
-const departmentModel = computed({
-  get: () => UserFormData.value?.floor_id ?? null,
-  set: (value: number | null) => {
-    if (UserFormData.value) {
-      UserFormData.value.floor_id = value
-    }
-  },
-})
-
 watch(
-  () => siteModel.value,
-  async (siteId) => {
-    if (siteId) {
-      await buildingStore.getbuildingsBySiteId(siteId)
-      buildingOptions.value = buildingStore.buildings.map((bui) => ({
-        label: bui.build_name,
-        value: bui.id,
-      }))
-      buildingModel.value = null // Always reset building when site changes
-    } else {
-      buildingOptions.value = []
-      buildingModel.value = null
+  () => UserFormData.value?.build_id,
+  (val) => {
+    if (val !== buildingModel.value) {
+      buildingModel.value = val ?? null
     }
-  },
+  }
 )
+
+// Watch buildingModel: clear department if not valid for selected building
+watch(buildingModel, () => {
+  const allowed = new Set(departmentOptions.value.map(o => o.value))
+  if (departmentModel.value && !allowed.has(departmentModel.value)) {
+    departmentModel.value = null
+  }
+})
 
 const submitForm = async () => {
   if (!UserFormData.value) return
