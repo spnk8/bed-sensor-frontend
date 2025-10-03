@@ -36,7 +36,7 @@
           style="border: 1px solid #ccc"
           @click="router.push('/sensorsform-page')"
         >
-          <span class="q-mr-sm">เพิ่มเซนเซอร์</span>
+          <span class="q-mr-sm">เพิ่ม</span>
           <q-btn
             round
             icon="add"
@@ -111,13 +111,7 @@
             >
               <q-tooltip>แก้ไข</q-tooltip>
             </q-btn>
-            <q-btn
-              round
-              dense
-              color="negative"
-              icon="delete"
-              @click="confirmDelete(props.row.id)"
-            >
+            <q-btn round dense color="negative" icon="delete" @click="confirmDelete(props.row.id)">
               <q-tooltip>ลบ</q-tooltip>
             </q-btn>
           </q-td>
@@ -137,9 +131,7 @@
             <div class="q-mb-md" v-if="selectedSensorForPair">
               <strong>เซนเซอร์:</strong> {{ selectedSensorForPair.name }}
             </div>
-            <div class="q-mb-md text-body2 text-grey-7">
-              เลือกเตียงที่จะเชื่อมกับเซนเซอร์นี้:
-            </div>
+            <div class="q-mb-md text-body2 text-grey-7">เลือกเตียงที่จะเชื่อมกับเซนเซอร์นี้:</div>
             <q-select
               v-model="pairTargetBedId"
               :options="availableBedsForPair"
@@ -236,21 +228,22 @@ const availableBedsForTransfer = computed(() => {
   if (!selectedSensorForTransfer.value) return []
 
   return bedStore.beds
-    .filter(bed => {
+    .filter((bed) => {
       // ไม่แสดงเตียงปัจจุบันที่เซนเซอร์เชื่อมอยู่
       if (bed.bed_id === selectedSensorForTransfer.value?.bed?.bed_id) return false
 
       // ตรวจสอบว่าเตียงนั้นมี sensor type เดียวกันแล้วหรือไม่
-      const existingSensorsOfSameType = sensors.value.filter(sensor =>
-        sensor.bed?.bed_id === bed.bed_id &&
-        sensor.sensorType_Id === selectedSensorForTransfer.value?.sensorType_Id
+      const existingSensorsOfSameType = sensors.value.filter(
+        (sensor) =>
+          sensor.bed?.bed_id === bed.bed_id &&
+          sensor.sensorType_Id === selectedSensorForTransfer.value?.sensorType_Id,
       )
 
       return existingSensorsOfSameType.length === 0
     })
-    .map(bed => ({
+    .map((bed) => ({
       label: `เตียง ${bed.bed_id} - ${bed.departmentBuilding?.department?.name || 'ไม่มีแผนก'}`,
-      value: bed.bed_id
+      value: bed.bed_id,
     }))
 })
 
@@ -259,18 +252,19 @@ const availableBedsForPair = computed(() => {
   if (!selectedSensorForPair.value) return []
 
   return bedStore.beds
-    .filter(bed => {
+    .filter((bed) => {
       // ตรวจสอบว่าเตียงนั้นมี sensor type เดียวกันแล้วหรือไม่
-      const existingSensorsOfSameType = sensors.value.filter(sensor =>
-        sensor.bed?.bed_id === bed.bed_id &&
-        sensor.sensorType_Id === selectedSensorForPair.value?.sensorType_Id
+      const existingSensorsOfSameType = sensors.value.filter(
+        (sensor) =>
+          sensor.bed?.bed_id === bed.bed_id &&
+          sensor.sensorType_Id === selectedSensorForPair.value?.sensorType_Id,
       )
 
       return existingSensorsOfSameType.length === 0
     })
-    .map(bed => ({
+    .map((bed) => ({
       label: `เตียง ${bed.bed_id} - ${bed.departmentBuilding?.department?.name || 'ไม่มีแผนก'}`,
-      value: bed.bed_id
+      value: bed.bed_id,
     }))
 })
 
@@ -319,7 +313,10 @@ const confirmPair = async () => {
   if (!selectedSensorForPair.value || !pairTargetBedId.value) return
 
   try {
-    const success = await sensorStore.assignToBed(selectedSensorForPair.value.id, pairTargetBedId.value)
+    const success = await sensorStore.assignToBed(
+      selectedSensorForPair.value.id,
+      pairTargetBedId.value,
+    )
 
     if (success) {
       await sensorStore.getSensors()
@@ -362,7 +359,10 @@ const confirmTransfer = async () => {
 
   try {
     // ใช้ API assignToBed เพื่อย้ายไปเตียงใหม่
-    const success = await sensorStore.assignToBed(selectedSensorForTransfer.value.id, transferTargetBedId.value)
+    const success = await sensorStore.assignToBed(
+      selectedSensorForTransfer.value.id,
+      transferTargetBedId.value,
+    )
 
     if (success) {
       await sensorStore.getSensors()
@@ -389,7 +389,7 @@ onMounted(async () => {
   // console.log('🔍 First sensor:', sensors.value[0])
 
   // Check if sensors have bed relationships
-  const sensorsWithBeds = sensors.value.filter(s => s.bed)
+  const sensorsWithBeds = sensors.value.filter((s) => s.bed)
   // console.log('🏥 Sensors with beds:', sensorsWithBeds.length)
   if (sensorsWithBeds.length > 0) {
     // console.log('🏥 Example sensor with bed:', sensorsWithBeds[0])

@@ -1,16 +1,12 @@
 <template>
   <div>
-    <!-- ปุ่ม -->
-    <q-btn
-      round
-      color="primary"
-      icon="chat"
-      class="fixed-bottom-right q-mr-md q-mb-md"
-      @click="toggleChat"
-    />
+    <!-- แท็บขอบขวา -->
+    <div class="chat-tab" @click="toggleChat">
+      <q-icon :name="open ? 'chevron_right' : 'chat'" size="18px" color="white" />
+    </div>
 
     <!-- กล่องแชท -->
-    <transition name="slide-up">
+    <transition name="slide-chat">
       <div v-if="open" class="chatbox">
         <q-card
           style="
@@ -23,7 +19,6 @@
           <q-card-section class="row items-center q-pb-none" style="background-color: #00aed6">
             <div class="text-h6 q-mb-md" style="color: white">HealthMate</div>
             <q-space />
-            <!-- ปิดได้จากปุ่มเดิม ไม่ต้องมีปุ่ม close ตรงนี้ -->
           </q-card-section>
           <q-separator />
           <q-card-section style="height: 380px; overflow-y: auto">
@@ -42,7 +37,6 @@
               @keyup.enter="send"
               style="flex: 1"
             />
-            <!-- กรอบ input มนๆ -->
             <q-btn class="q-ml-xs" icon="arrow_forward_ios" color="primary" round @click="send" />
           </q-card-actions>
         </q-card>
@@ -83,18 +77,24 @@ async function send() {
 </script>
 
 <style scoped>
-.fixed-bottom-right {
+.chat-tab {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  top: 92%;
+  right: 0;
+  transform: translateY(-50%);
+  background-color: #222d32;
+  padding: 10px;
+  border-radius: 8px 0 0 8px;
+  cursor: pointer;
   z-index: 5000;
 }
 
 .chatbox {
   position: fixed;
-  bottom: 80px; /* ให้ลอยขึ้นจากปุ่ม */
-  right: 30px;
-  z-index: 4999; /* น้อยกว่าปุ่ม */
+  bottom: 0px; /* อยู่เหนือ tab นิดหน่อย */
+  right: 3px; /* ระยะห่างพอดีกับ tab */
+  transform: translateY(-20%);
+  z-index: 4999;
 }
 
 /* Animation slide */
@@ -104,7 +104,7 @@ async function send() {
 }
 .slide-chat-enter-from,
 .slide-chat-leave-to {
-  transform: translateX(100%);
+  transform: translateX(120%);
   opacity: 0;
 }
 </style>

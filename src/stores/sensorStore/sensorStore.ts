@@ -196,12 +196,12 @@ export const useSensorStore = defineStore('sensor', () => {
     console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
     try {
       // console.log(`🔄 Assigning sensor ${sensorId} to bed ${bedId}`)
-  const assignUrl = `${apiUrlSensor}/${sensorId}/assign-bed/${bedId}`
-      await axios.post(assignUrl, { bed_id: bedId });
+      const assignUrl = `${apiUrlSensor}/${sensorId}/assign-bed/${bedId}`
+      await axios.post(assignUrl, { bed_id: bedId })
       // console.log('✅ Assign sensor response:', response.data)
 
       // อัปเดต sensor ใน store
-      const sensor = sensors.value.find(s => s.id === sensorId)
+      const sensor = sensors.value.find((s) => s.id === sensorId)
       if (sensor) {
         sensor.bed_id = bedId
       }
@@ -369,6 +369,24 @@ export const useSensorStore = defineStore('sensor', () => {
     }
   }
 
+  async function isMacUnique(mac: string): Promise<boolean | undefined> {
+    try {
+      loading.value = true
+      error.value = null
+
+      console.log('Checking MAC address uniqueness for:', mac)
+      const response = await axios.get(`${apiUrlSensor}/check/${mac}`)
+
+      console.log(response.data.exists)
+      return response.data.exists
+    } catch (e) {
+      console.error(e)
+      error.value = 'Failed to validate MAC address'
+    } finally {
+      loading.value = false
+    }
+  }
+
   function applyTemplate(): void {
     // Clear selected sensor type
     selectedSensorType.value = null
@@ -493,6 +511,7 @@ export const useSensorStore = defineStore('sensor', () => {
     assignToBed,
     clearError,
     resetStore,
+    isMacUnique,
 
     // Legacy compatibility
     getSensorType,
