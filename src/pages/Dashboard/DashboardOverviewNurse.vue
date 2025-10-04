@@ -24,25 +24,6 @@
           dense
           style="min-width: 300px"
         />
-        <q-card class="q-ml-md"
-          ><div>
-            <q-icon
-              v-for="size in ['md']"
-              :key="size"
-              :size="size"
-              name="info"
-              class="text-h5 q-mr-sm"
-              style="display: inline-block; vertical-align: middle"
-            />
-            <q-icon
-              v-for="size in ['md']"
-              :key="size"
-              :size="size"
-              name="info"
-              class="text-h5 q-mr-sm"
-              style="display: inline-block; vertical-align: middle"
-            /></div
-        ></q-card>
       </div>
     </div>
 
@@ -74,14 +55,14 @@
       <q-card class="col-6 q-pa-md card-chart">
         <div class="text-subtitle1 text-bold q-mb-sm">เพศผู้ป่วย</div>
         <div class="chart-container">
-          <PieChart :chart-data="charts.gender" />
+          <PieChart :chart-data="genderChart" />
         </div>
       </q-card>
 
       <q-card class="col-6 q-pa-md card-chart">
         <div class="text-subtitle1 text-bold q-mb-sm">อายุผู้ป่วย</div>
         <div class="chart-container">
-          <BarChart :chart-data="charts.ageGroups" />
+          <BarChart :chart-data="ageBarChart" />
         </div>
       </q-card>
     </div>
@@ -91,7 +72,7 @@
       <q-card class="col q-pa-md card-chart">
         <div class="text-subtitle1 text-bold q-mb-sm">แนวโน้มการ Admit</div>
         <div class="chart-container">
-          <LineChart :chart-data="charts.admitTrend" />
+          <LineChart :chart-data="admitLineChart" />
         </div>
       </q-card>
     </div>
@@ -99,37 +80,109 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useAuthStore } from 'src/stores/authStore/authStore.ts'
+import api from '../../services/api.ts'
 import PieChart from 'components/charts/PieChart.vue'
 import BarChart from 'components/charts/BarChart.vue'
 import LineChart from 'components/charts/LineChart.vue'
 
-// mock dropdown
-const selectedTopic = ref('หัวข้อที่ 1')
+// --- State ---
+const selectedTopic = ref('Overview')
 const topicOptions = ['หัวข้อที่ 1', 'หัวข้อที่ 2', 'หัวข้อที่ 3']
 
-// mock ข้อมูล
-const stats = {
-  patientCount: 421,
-  availableBeds: 10,
-  totalBeds: 431,
-  notifications: 421,
-  completedPatients: 120,
+const authStore = useAuthStore()
+authStore.loadLocalStorage() // โหลด user จาก localStorage หาก reload หน้า
+const username = ref(authStore.currentUser?.user_name || 'nurse2')
+
+const stats = ref({
+  patientCount: 0,
+  availableBeds: 0,
+  totalBeds: 0,
+  notifications: 0,
+  completedPatients: 0,
+})
+
+// --- Charts ---
+const genderChart = ref<{ male: number; female: number }>({ male: 0, female: 0 })
+const ageBarChart = ref<{
+  '0-17': number
+  '18-29': number
+  '30-44': number
+  '45-59': number
+  '60-74': number
+  '75+': number
+}>({
+  '0-17': 0,
+  '18-29': 0,
+  '30-44': 0,
+  '45-59': 0,
+  '60-74': 0,
+  '75+': 0,
+})
+const admitLineChart = ref<{ labels: string[]; values: number[] }>({
+  labels: [],
+  values: [],
+})
+
+// --- Mapping functions ---
+function mapGenderToChart(rows: { gender_label: string; patient: number }[]) {
+  const obj = { male: 0, female: 0 }
+  rows.forEach((r) => {
+    const gender = (r.gender_label || '').trim()
+    const patients = Number(r.patient) || 0
+    if (gender === 'ชาย') obj.male = patients
+    if (gender === 'หญิง') obj.female = patients
+  })
+  genderChart.value = { ...obj }
 }
 
-const charts = {
-  gender: { male: 143, female: 278 },
-  ageGroups: { '0-12': 30, '13-18': 50, '19-39': 200, '40-59': 100, '60+': 41 },
-  admitTrend: {
-    '2025-09-01': 5,
-    '2025-09-02': 12,
-    '2025-09-03': 9,
-    '2025-09-04': 15,
-    '2025-09-05': 8,
-    '2025-09-06': 20,
-    '2025-09-07': 17,
-  },
+function mapAgeGroupsToBar(rows: { age_band: string; patients: number }[]) {
+  const obj = { '0-17': 0, '18-29': 0, '30-44': 0, '45-59': 0, '60-74': 0, '75+': 0 }
+  rows.forEach((r) => {
+    const key = (r.age_band || '').trim().replace('–', '-')
+    const val = Number(r.patients ?? 0)
+    if (key in obj && !isNaN(val)) obj[key as keyof typeof obj] += val
+  })
+  ageBarChart.value = obj
 }
+
+function mapAdmitToLine(rows: { date: string; cnt?: number }[]) {
+  const obj: Record<string, number> = {}
+  rows.forEach((r: { date: string; cnt?: number }) => {
+    obj[r.date] = r.cnt ?? 0
+  })
+  return obj
+}
+
+// --- Fetch all data ---
+async function fetchAll() {
+  try {
+    if (!username.value) return
+
+    const [statsRes, genderRes, ageRes, trendRes] = await Promise.all([
+      api.getDashboardStats(username.value),
+      api.getDashboardGender(username.value),
+      api.getDashboardAgeGroups(username.value),
+      api.getDashboardAdmitTrend(username.value, 14),
+    ])
+
+    Object.assign(stats.value, statsRes.data)
+    mapGenderToChart(genderRes.data)
+    mapAgeGroupsToBar(ageRes.data)
+
+    // เปลี่ยนจาก Record<string, number> เป็น array labels + values
+    const mapped = mapAdmitToLine(trendRes.data)
+    admitLineChart.value = {
+      labels: Object.keys(mapped),
+      values: Object.values(mapped),
+    }
+  } catch (err) {
+    console.error('fetchAll error', err)
+  }
+}
+
+onMounted(fetchAll)
 </script>
 
 <style scoped>
@@ -153,6 +206,6 @@ const charts = {
 }
 
 .chart-container {
-  height: 240px; /* คุมขนาด chart */
+  height: 240px;
 }
 </style>

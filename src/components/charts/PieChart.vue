@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { Pie } from 'vue-chartjs'
 import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement } from 'chart.js'
+import { computed } from 'vue'
 
 ChartJS.register(Title, Tooltip, Legend, ArcElement)
 
@@ -22,7 +23,8 @@ const options = {
   },
 }
 
-const pieData = {
+// ใช้ computed ให้ pieData ติดตาม props.chartData
+const pieData = computed(() => ({
   labels: ['ชาย', 'หญิง'],
   datasets: [
     {
@@ -30,7 +32,7 @@ const pieData = {
       data: [props.chartData.male, props.chartData.female],
     },
   ],
-}
+}))
 </script>
 
 <style scoped>

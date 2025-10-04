@@ -5,9 +5,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, watch, nextTick } from 'vue'
 import { Line } from 'vue-chartjs'
-import type { ChartData, ChartDataset } from 'chart.js'
+import type { ChartData } from 'chart.js'
 import {
   Chart as ChartJS,
   Title,
@@ -17,56 +17,72 @@ import {
   PointElement,
   CategoryScale,
   LinearScale,
+  Filler,
 } from 'chart.js'
 
-ChartJS.register(Title, Tooltip, Legend, LineElement, PointElement, CategoryScale, LinearScale)
+ChartJS.register(
+  Title,
+  Tooltip,
+  Legend,
+  LineElement,
+  PointElement,
+  CategoryScale,
+  LinearScale,
+  Filler,
+)
 
-const props = defineProps<{
-  chartData: Record<string, number>
-}>()
+const props = defineProps<{ chartData: { labels: string[]; values: number[] } }>()
 
 const options = {
   responsive: true,
   maintainAspectRatio: false,
-  plugins: {
-    legend: { display: false },
-    title: { display: true, text: 'แนวโน้มการ Admit' },
-  },
+  plugins: { legend: { display: false }, title: { display: true, text: 'แนวโน้มการ Admit' } },
 }
 
-const labels = Object.keys(props.chartData)
 const lineData = ref<ChartData<'line', number[], string>>({
-  labels,
+  labels: [],
   datasets: [
     {
       label: 'จำนวน Admit',
+      data: [],
       borderColor: '#42A5F5',
-      backgroundColor: '#42A5F5', // placeholder ก่อน
       fill: true,
       tension: 0.4,
-      data: labels.map((date) => props.chartData[date] as number),
       pointBackgroundColor: '#42A5F5',
       pointBorderColor: '#fff',
       pointRadius: 4,
+      backgroundColor: '#42A5F5',
     },
   ],
 })
-onMounted(() => {
-  const chartCanvas = document.querySelector<HTMLCanvasElement>('.chart-wrapper canvas')
-  if (!chartCanvas) return
-  const ctx = chartCanvas.getContext('2d')
-  if (!ctx) return
 
-  const gradient = ctx.createLinearGradient(0, 0, 0, chartCanvas.height)
-  gradient.addColorStop(0, 'rgba(66, 165, 245, 0.5)')
-  gradient.addColorStop(1, 'rgba(66, 165, 245, 0)')
+// Watch prop and update chart
+watch(
+  () => props.chartData,
+  async (newData) => {
+    if (!newData) return
 
-  const dataset: ChartDataset<'line', number[]> | undefined = lineData.value.datasets?.[0]
-  if (dataset) {
-    dataset.backgroundColor = gradient as unknown as string // type-safe workaround
-  }
-})
+    if (lineData.value.datasets?.[0]) {
+      lineData.value.labels = newData.labels
+      lineData.value.datasets[0].data = newData.values
+    }
 
+    await nextTick()
+
+    const canvas = document.querySelector<HTMLCanvasElement>('.chart-wrapper canvas')
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height)
+    gradient.addColorStop(0, 'rgba(66, 165, 245, 0.5)')
+    gradient.addColorStop(1, 'rgba(66, 165, 245, 0)')
+    if (lineData.value.datasets?.[0]) {
+      lineData.value.datasets[0].backgroundColor = gradient as unknown as string
+    }
+  },
+  { deep: true, immediate: true },
+)
 </script>
 
 <style scoped>

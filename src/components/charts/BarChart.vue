@@ -5,6 +5,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -19,7 +20,14 @@ import {
 ChartJS.register(Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement)
 
 const props = defineProps<{
-  chartData: { '0-12': number; '13-18': number; '19-39': number; '40-59': number; '60+': number }
+  chartData: {
+    '0-17': number
+    '18-29': number
+    '30-44': number
+    '45-59': number
+    '60-74': number
+    '75+': number
+  }
 }>()
 
 const options = {
@@ -31,27 +39,24 @@ const options = {
   },
 }
 
-const barData = {
-  labels: ['0-12', '13-18', '19-39', '40-59', '60+'],
+// ✅ ใช้ computed ให้ reactive ต่อ props.chartData
+const barData = computed(() => ({
+  labels: ['0-17', '18-29', '30-44', '45-59', '60-74', '75+'],
   datasets: [
     {
       label: 'จำนวนผู้ป่วย',
-      backgroundColor: ['#42A5F5', // 0-12
-        '#66BB6A', // 13-18
-        '#FFA726', // 19-39
-        '#AB47BC', // 40-59
-        '#EF5350', // 60+
-        ],
+      backgroundColor: ['#42A5F5', '#66BB6A', '#FFA726', '#AB47BC', '#EF5350', '#29B6F6'],
       data: [
-        props.chartData['0-12'],
-        props.chartData['13-18'],
-        props.chartData['19-39'],
-        props.chartData['40-59'],
-        props.chartData['60+'],
+        props.chartData['0-17'],
+        props.chartData['18-29'],
+        props.chartData['30-44'],
+        props.chartData['45-59'],
+        props.chartData['60-74'],
+        props.chartData['75+'],
       ],
     },
   ],
-}
+}))
 </script>
 
 <style scoped>
