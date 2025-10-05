@@ -177,6 +177,7 @@ async function fetchAll() {
       labels: Object.keys(mapped),
       values: Object.values(mapped),
     }
+    console.log('LineChart data', admitLineChart.value)
   } catch (err) {
     console.error('fetchAll error', err)
   }

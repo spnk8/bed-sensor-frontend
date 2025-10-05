@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch } from 'vue'
 import { Line } from 'vue-chartjs'
 import type { ChartData } from 'chart.js'
 import {
@@ -31,54 +31,56 @@ ChartJS.register(
   Filler,
 )
 
+// Props
 const props = defineProps<{ chartData: { labels: string[]; values: number[] } }>()
 
+// Chart options
 const options = {
   responsive: true,
   maintainAspectRatio: false,
-  plugins: { legend: { display: false }, title: { display: true, text: 'แนวโน้มการ Admit' } },
+  plugins: {
+    legend: { display: false },
+    title: { display: true, text: 'แนวโน้มการ Admit' },
+  },
+  scales: {
+    x: { title: { display: true, text: 'วันที่' } },
+    y: { beginAtZero: true, title: { display: true, text: 'จำนวนผู้ป่วย' } },
+  },
 }
 
-const lineData = ref<ChartData<'line', number[], string>>({
+// Reactive chart data
+const lineData = ref<ChartData<'line'>>({
   labels: [],
   datasets: [
     {
       label: 'จำนวน Admit',
       data: [],
       borderColor: '#42A5F5',
+      backgroundColor: 'rgba(66,165,245,0.3)',
       fill: true,
       tension: 0.4,
       pointBackgroundColor: '#42A5F5',
       pointBorderColor: '#fff',
       pointRadius: 4,
-      backgroundColor: '#42A5F5',
     },
   ],
 })
 
-// Watch prop and update chart
+// Watch changes in chartData prop
 watch(
   () => props.chartData,
-  async (newData) => {
+  (newData) => {
     if (!newData) return
 
-    if (lineData.value.datasets?.[0]) {
-      lineData.value.labels = newData.labels
-      lineData.value.datasets[0].data = newData.values
-    }
-
-    await nextTick()
-
-    const canvas = document.querySelector<HTMLCanvasElement>('.chart-wrapper canvas')
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height)
-    gradient.addColorStop(0, 'rgba(66, 165, 245, 0.5)')
-    gradient.addColorStop(1, 'rgba(66, 165, 245, 0)')
-    if (lineData.value.datasets?.[0]) {
-      lineData.value.datasets[0].backgroundColor = gradient as unknown as string
+    // ✅ อัปเดต labels และ data แบบ reactive
+    lineData.value = {
+      labels: [...newData.labels],
+      datasets: [
+        {
+          ...lineData.value.datasets[0],
+          data: [...newData.values],
+        },
+      ],
     }
   },
   { deep: true, immediate: true },
