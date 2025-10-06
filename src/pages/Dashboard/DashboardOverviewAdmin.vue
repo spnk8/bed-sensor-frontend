@@ -70,8 +70,8 @@
     <!-- Charts Row 2 -->
     <div class="row q-col-gutter-md">
       <q-card class="col q-pa-md card-chart">
-        <div class="text-subtitle1 text-bold q-mb-sm">แนวโน้มการ Admit</div>
-        <div class="chart-container">
+        <div class="text-subtitle1 text-bold q-mb-sm">แนวโน้มการ Admit (30 วัน)</div>
+        <div class="chart-container" style="height: 300px">
           <LineChart :chart-data="admitLineChart" />
         </div>
       </q-card>
@@ -82,7 +82,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useAuthStore } from 'src/stores/authStore/authStore.ts'
-import api from '../../services/api.ts'
+import api from 'src/services/api.ts'
 import PieChart from 'components/charts/PieChart.vue'
 import BarChart from 'components/charts/BarChart.vue'
 import LineChart from 'components/charts/LineChart.vue'
@@ -90,10 +90,6 @@ import LineChart from 'components/charts/LineChart.vue'
 // --- State ---
 const selectedTopic = ref('Overview')
 const topicOptions = ['หัวข้อที่ 1', 'หัวข้อที่ 2', 'หัวข้อที่ 3']
-
-const authStore = useAuthStore()
-authStore.loadLocalStorage() // โหลด user จาก localStorage หาก reload หน้า
-const username = ref(authStore.currentUser?.user_name || 'nurse2')
 
 const stats = ref({
   patientCount: 0,
@@ -103,7 +99,6 @@ const stats = ref({
   completedPatients: 0,
 })
 
-// --- Charts ---
 const genderChart = ref<{ male: number; female: number }>({ male: 0, female: 0 })
 const ageBarChart = ref<{
   '0-17': number
@@ -120,10 +115,16 @@ const ageBarChart = ref<{
   '60-74': 0,
   '75+': 0,
 })
+
 const admitLineChart = ref<{ labels: string[]; values: number[] }>({
   labels: [],
   values: [],
 })
+
+// --- Auth ---
+const authStore = useAuthStore()
+authStore.loadLocalStorage()
+const username = ref(authStore.currentUser?.user_name || 'nurse2')
 
 // --- Mapping functions ---
 function mapGenderToChart(rows: { gender_label: string; patient: number }[]) {
@@ -148,35 +149,29 @@ function mapAgeGroupsToBar(rows: { age_band: string; patients: number }[]) {
 }
 
 function mapAdmitToLine(rows: { date: string; cnt?: number }[]) {
-  const obj: Record<string, number> = {}
-  rows.forEach((r: { date: string; cnt?: number }) => {
-    obj[r.date] = r.cnt ?? 0
-  })
-  return obj
+  return {
+    labels: rows.map((r) => r.date),
+    values: rows.map((r) => r.cnt ?? 0),
+  }
 }
 
 // --- Fetch all data ---
 async function fetchAll() {
-  try {
-    if (!username.value) return
+  if (!username.value) return
 
+  try {
     const [statsRes, genderRes, ageRes, trendRes] = await Promise.all([
       api.getDashboardStats(username.value),
       api.getDashboardGender(username.value),
       api.getDashboardAgeGroups(username.value),
-      api.getDashboardAdmitTrend(username.value, 14),
+      api.getDashboardAdmitTrend(username.value, 30),
     ])
 
     Object.assign(stats.value, statsRes.data)
     mapGenderToChart(genderRes.data)
     mapAgeGroupsToBar(ageRes.data)
 
-    // เปลี่ยนจาก Record<string, number> เป็น array labels + values
-    const mapped = mapAdmitToLine(trendRes.data)
-    admitLineChart.value = {
-      labels: Object.keys(mapped),
-      values: Object.values(mapped),
-    }
+    admitLineChart.value = mapAdmitToLine(trendRes.data)
   } catch (err) {
     console.error('fetchAll error', err)
   }

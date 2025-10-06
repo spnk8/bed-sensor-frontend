@@ -38,10 +38,7 @@ const props = defineProps<{ chartData: { labels: string[]; values: number[] } }>
 const options = {
   responsive: true,
   maintainAspectRatio: false,
-  plugins: {
-    legend: { display: false },
-    title: { display: true, text: 'แนวโน้มการ Admit' },
-  },
+  plugins: { legend: { display: false }, title: { display: true, text: 'แนวโน้มการ Admit' } },
   scales: {
     x: { title: { display: true, text: 'วันที่' } },
     y: { beginAtZero: true, title: { display: true, text: 'จำนวนผู้ป่วย' } },
@@ -66,19 +63,24 @@ const lineData = ref<ChartData<'line'>>({
   ],
 })
 
-// Watch changes in chartData prop
+// Watch for prop changes
 watch(
   () => props.chartData,
   (newData) => {
     if (!newData) return
-
-    // ✅ อัปเดต labels และ data แบบ reactive
     lineData.value = {
       labels: [...newData.labels],
       datasets: [
         {
-          ...lineData.value.datasets[0],
+          label: 'จำนวน Admit',
           data: [...newData.values],
+          borderColor: '#42A5F5',
+          backgroundColor: 'rgba(66,165,245,0.3)',
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#42A5F5',
+          pointBorderColor: '#fff',
+          pointRadius: 4,
         },
       ],
     }

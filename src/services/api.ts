@@ -13,14 +13,16 @@ http.interceptors.request.use((cfg) => {
 })
 
 export const api = {
-  getDashboardStats: (username: string) =>
-    http.get(buildApiUrl('/dashboard/stats'), { params: { username } }),
-  getDashboardGender: (username: string) =>
-    http.get(buildApiUrl('/dashboard/charts/gender'), { params: { username } }),
-  getDashboardAgeGroups: (username: string) =>
-    http.get(buildApiUrl('/dashboard/charts/age-groups'), { params: { username } }),
-  getDashboardAdmitTrend: (username: string, days = 7) =>
-    http.get(buildApiUrl('/dashboard/charts/admit-trend'), { params: { username, days } }),
+  getDashboardStats: (username: string, siteWide = false) =>
+    http.get(buildApiUrl('/dashboard/stats'), { params: { username, siteWide } }),
+  getDashboardGender: (username: string, siteWide = false) =>
+    http.get(buildApiUrl('/dashboard/charts/gender'), { params: { username, siteWide } }),
+  getDashboardAgeGroups: (username: string, siteWide = false) =>
+    http.get(buildApiUrl('/dashboard/charts/age-groups'), { params: { username, siteWide } }),
+  getDashboardAdmitTrend: (username: string, days = 7, siteWide = false) =>
+    http.get(buildApiUrl('/dashboard/charts/admit-trend'), {
+      params: { username, days, siteWide },
+    }),
 }
 
 export default api
