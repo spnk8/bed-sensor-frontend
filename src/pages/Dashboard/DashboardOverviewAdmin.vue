@@ -82,9 +82,9 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import api from 'src/services/api.ts'
-import PieChartAdmin from 'components/charts/PieChartAdmin.vue'
-import BarChartAdmin from 'components/charts/BarChartAdmin.vue'
-import LineChartAdmin from 'components/charts/LineChartAdmin.vue'
+import PieChartAdmin from 'components/charts/admin/PieChartAdmin.vue'
+import BarChartAdmin from 'components/charts/admin/BarChartAdmin.vue'
+import LineChartAdmin from 'components/charts/admin/LineChartAdmin.vue'
 
 const selectedTopic = ref('ภาพรวมทั้งหมด')
 const topicOptions = ['ภาพรวมทั้งหมด']

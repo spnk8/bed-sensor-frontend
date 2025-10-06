@@ -6,13 +6,16 @@ const http = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+// ✅ ใส่ token อัตโนมัติ
 http.interceptors.request.use((cfg) => {
   const token = localStorage.getItem('token')
   if (token) cfg.headers.Authorization = `Bearer ${token}`
   return cfg
 })
 
+// ✅ รวมทุก API ที่ใช้ในระบบ Dashboard
 export const api = {
+  // 🔹 Dashboard พยาบาล
   getDashboardStats: (username: string, siteWide?: boolean) =>
     http.get(buildApiUrl('/dashboard/stats'), { params: { username, siteWide } }),
 
@@ -27,6 +30,12 @@ export const api = {
       params: { username, days, siteWide },
     }),
 
+  getDashboardInOutTrend: (username: string, deptBuildingId: number, siteWide?: boolean) =>
+    http.get(buildApiUrl('/dashboard/inout-trend'), {
+      params: { username, dept_building_id: deptBuildingId, siteWide },
+    }),
+
+  // 🔹 Dashboard แอดมิน
   getAdminDashboardStats: () => http.get(buildApiUrl('/admin-dashboard/stats')),
   getAdminSensorPie: () => http.get(buildApiUrl('/admin-dashboard/sensors/pie')),
   getAdminNotificationsPerDay: () => http.get(buildApiUrl('/admin-dashboard/notifications/daily')),

@@ -2,17 +2,17 @@
   <q-page class="q-pa-md bg-page" style="font-family: 'Sarabun', sans-serif">
     <!-- Header -->
     <div class="row items-center justify-between q-mb-lg">
-      <div class="row items-center">
+      <div>
         <q-icon
-          name="local_hospital"
-          size="md"
-          color="primary"
-          class="q-mr-sm"
-          style="vertical-align: middle"
+          v-for="size in ['md']"
+          :key="size"
+          :size="size"
+          name="info"
+          class="text-h5 q-mr-sm"
+          style="display: inline-block; vertical-align: middle"
         />
-        <q-toolbar-title class="form-title text-primary">แดชบอร์ดสำหรับพยาบาล</q-toolbar-title>
       </div>
-
+      <q-toolbar-title class="form-title text-primary">แดชบอร์ดสำหรับพยาบาล</q-toolbar-title>
       <div class="row items-center">
         <q-toolbar-title class="q-mr-sm text-grey-8">เลือกหัวข้อ:</q-toolbar-title>
         <q-select
@@ -22,6 +22,7 @@
           dense
           color="primary"
           style="min-width: 250px"
+          @update:model-value="handleTopicChange"
         />
 
         <q-btn
@@ -53,46 +54,65 @@
       </q-card>
     </div>
 
-    <!-- Charts Row 1 -->
-    <div class="row q-col-gutter-md q-mb-lg">
-      <q-card class="col-6 q-pa-md card-chart">
-        <div class="text-subtitle1 text-bold q-mb-sm text-primary">เพศผู้ป่วย</div>
-        <div class="chart-container">
-          <PieChart :chart-data="genderChart" />
-        </div>
-      </q-card>
+    <!-- Charts Section -->
+    <div v-if="selectedTopic === 'ภาพรวม'">
+      <div class="row q-col-gutter-md q-mb-lg">
+        <q-card class="col-6 q-pa-md card-chart">
+          <div class="text-subtitle1 text-bold q-mb-sm text-primary">เพศผู้ป่วย</div>
+          <div class="chart-container">
+            <PieChart :chart-data="genderChart" />
+          </div>
+        </q-card>
 
-      <q-card class="col-6 q-pa-md card-chart">
-        <div class="text-subtitle1 text-bold q-mb-sm text-primary">อายุผู้ป่วย</div>
-        <div class="chart-container">
-          <BarChart :chart-data="ageBarChart" />
-        </div>
-      </q-card>
+        <q-card class="col-6 q-pa-md card-chart">
+          <div class="text-subtitle1 text-bold q-mb-sm text-primary">อายุผู้ป่วย</div>
+          <div class="chart-container">
+            <BarChart :chart-data="ageBarChart" />
+          </div>
+        </q-card>
+      </div>
+
+      <div class="row q-col-gutter-md">
+        <q-card class="col q-pa-md card-chart">
+          <div class="text-subtitle1 text-bold q-mb-sm text-primary">แนวโน้มการ Admit (30 วัน)</div>
+          <div class="chart-container" style="height: 300px">
+            <LineChart :chart-data="admitLineChart" />
+          </div>
+        </q-card>
+      </div>
     </div>
 
-    <!-- Charts Row 2 -->
-    <div class="row q-col-gutter-md">
-      <q-card class="col q-pa-md card-chart">
-        <div class="text-subtitle1 text-bold q-mb-sm text-primary">แนวโน้มการ Admit (30 วัน)</div>
-        <div class="chart-container" style="height: 300px">
-          <LineChart :chart-data="admitLineChart" />
-        </div>
-      </q-card>
+    <!-- ✅ แสดงกราฟเข้า-ออกผู้ป่วย -->
+    <div v-else-if="selectedTopic === 'แนวโน้มการเข้า-ออกผู้ป่วย'">
+      <div class="row q-col-gutter-md">
+        <q-card class="col q-pa-md card-chart">
+          <div class="text-subtitle1 text-bold q-mb-sm text-primary">
+            แนวโน้มการเข้า-ออกผู้ป่วย (30 วัน)
+          </div>
+          <div class="chart-container" style="height: 320px">
+            <LineChartInOut :chart-data="inOutChart" />
+          </div>
+        </q-card>
+      </div>
     </div>
   </q-page>
+  <q-inner-loading :showing="isLoading">
+    <q-spinner color="primary" size="40px" />
+  </q-inner-loading>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { useAuthStore } from 'src/stores/authStore/authStore.ts'
 import api from 'src/services/api.ts'
-import PieChart from 'components/charts/PieChart.vue'
-import BarChart from 'components/charts/BarChart.vue'
-import LineChart from 'components/charts/LineChart.vue'
+import PieChart from 'components/charts/nurse/PieChart.vue'
+import BarChart from 'components/charts/nurse/BarChart.vue'
+import LineChart from 'components/charts/nurse/LineChart.vue'
+import LineChartInOut from 'components/charts/nurse/InOutLineChart.vue'
 
 // --- State ---
 const selectedTopic = ref('ภาพรวม')
-const topicOptions = ['ภาพรวม', 'หัวข้อที่ 1', 'หัวข้อที่ 2']
+const topicOptions = ['ภาพรวม', 'แนวโน้มการเข้า-ออกผู้ป่วย']
 const isSiteMode = ref(false)
 
 const stats = ref({
@@ -103,7 +123,7 @@ const stats = ref({
   completedPatients: 0,
 })
 
-const genderChart = ref<{ male: number; female: number }>({ male: 0, female: 0 })
+const genderChart = ref({ male: 0, female: 0 })
 const ageBarChart = ref({
   '0-17': 0,
   '18-29': 0,
@@ -114,10 +134,24 @@ const ageBarChart = ref({
 })
 const admitLineChart = ref<{ labels: string[]; values: number[] }>({ labels: [], values: [] })
 
+interface LineDataset {
+  label: string
+  data: number[]
+  borderColor: string
+  backgroundColor: string
+  tension?: number
+}
+
+const inOutChart = ref<{ labels: string[]; datasets: LineDataset[] }>({
+  labels: [],
+  datasets: [],
+})
+
 // --- Auth ---
 const authStore = useAuthStore()
 authStore.loadLocalStorage()
 const username = ref(authStore.currentUser?.user_name || 'nurse')
+const deptBuildingId = ref(1)
 
 // --- Summary Cards ---
 const summaryCards = computed(() => [
@@ -129,21 +163,21 @@ const summaryCards = computed(() => [
   {
     title: 'เตียงที่ว่าง',
     value: `${stats.value.availableBeds} / ${stats.value.totalBeds}`,
-    gradient: 'linear-gradient(135deg, #66BB6A, #43A047)',
+    gradient: 'linear-gradient(135deg, #42A5F5, #1E88E5)',
   },
   {
     title: 'จำนวนการแจ้งเตือน',
     value: stats.value.notifications,
-    gradient: 'linear-gradient(135deg, #FFA726, #FB8C00)',
+    gradient: 'linear-gradient(135deg, #42A5F5, #1E88E5)',
   },
   {
     title: 'ผู้ป่วยที่รักษาเสร็จ',
     value: stats.value.completedPatients,
-    gradient: 'linear-gradient(135deg, #AB47BC, #8E24AA)',
+    gradient: 'linear-gradient(135deg, #42A5F5, #1E88E5)',
   },
 ])
 
-// --- Mapping functions ---
+// --- Mapping ---
 function mapGenderToChart(rows: { gender_label: string; patient: number }[]) {
   const obj = { male: 0, female: 0 }
   rows.forEach((r) => {
@@ -169,7 +203,34 @@ function mapAdmitToLine(rows: { date: string; cnt?: number }[]) {
   }
 }
 
-// --- Fetch all data ---
+function mapInOutToChart(data: {
+  labels: string[]
+  series: { Admit: string[]; Discharge: string[] }
+}) {
+  return {
+    labels: data.labels.map((d) =>
+      new Date(d).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' }),
+    ), // แปลงวันที่ให้อ่านง่าย
+    datasets: [
+      {
+        label: 'เข้า (Admit)',
+        data: data.series.Admit.map((v) => Number(v)),
+        borderColor: '#42A5F5',
+        backgroundColor: 'rgba(66,165,245,0.2)',
+        tension: 0.4,
+      },
+      {
+        label: 'ออก (Discharge)',
+        data: data.series.Discharge.map((v) => Number(v)),
+        borderColor: '#EF5350',
+        backgroundColor: 'rgba(239,83,80,0.2)',
+        tension: 0.4,
+      },
+    ],
+  } as { labels: string[]; datasets: LineDataset[] }
+}
+
+// --- Fetch Data ---
 async function fetchAll() {
   if (!username.value) return
   try {
@@ -178,19 +239,58 @@ async function fetchAll() {
       api.getDashboardGender(username.value, isSiteMode.value),
       api.getDashboardAgeGroups(username.value, isSiteMode.value),
       api.getDashboardAdmitTrend(username.value, 30, isSiteMode.value),
+      api.getDashboardInOutTrend(username.value, deptBuildingId.value, isSiteMode.value),
     ])
     Object.assign(stats.value, statsRes.data)
     mapGenderToChart(genderRes.data)
     mapAgeGroupsToBar(ageRes.data)
     admitLineChart.value = mapAdmitToLine(trendRes.data)
+    admitLineChart.value = {
+      labels: trendRes.data.map((r: { date: string; cnt?: number }) => r.date),
+      values: trendRes.data.map((r: { date: string; cnt?: number }) => r.cnt ?? 0),
+    }
   } catch (err) {
     console.error('fetchAll error', err)
   }
 }
 
+const isLoading = ref(false)
+
+async function fetchInOut() {
+  if (!username.value || !deptBuildingId.value) return
+  try {
+    isLoading.value = true
+    const res = await api.getDashboardInOutTrend(
+      username.value,
+      deptBuildingId.value,
+      isSiteMode.value,
+    )
+    if (res.data?.labels && res.data?.series) {
+      inOutChart.value = mapInOutToChart(res.data)
+    }
+  } catch (err) {
+    console.error('fetchInOut error', err)
+  } finally {
+    isLoading.value = false
+  }
+}
+
+function handleTopicChange() {
+  if (selectedTopic.value === 'แนวโน้มการเข้า-ออกผู้ป่วย') {
+    inOutChart.value = { labels: [], datasets: [] } // clear ก่อนโหลด
+    void fetchInOut()
+  } else {
+    void fetchAll()
+  }
+}
+
 function toggleSiteMode() {
   isSiteMode.value = !isSiteMode.value
-  void fetchAll()
+  if (selectedTopic.value === 'แนวโน้มการเข้า-ออกผู้ป่วย') {
+    void fetchInOut()
+  } else {
+    void fetchAll()
+  }
 }
 
 onMounted(fetchAll)
@@ -201,7 +301,6 @@ onMounted(fetchAll)
   font-size: 2rem;
   font-family: 'Sarabun', 'Prompt', Arial, sans-serif;
 }
-
 .card-summary {
   color: white;
   padding: 16px;
@@ -216,20 +315,16 @@ onMounted(fetchAll)
   transform: translateY(-5px);
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
 }
-
 .card-chart {
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
-
 .chart-container {
   height: 240px;
 }
-
 .text-h4 {
   font-size: 1.75rem;
 }
-
 .text-h6 {
   font-size: 1.1rem;
 }
