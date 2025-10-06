@@ -1,6 +1,7 @@
 <template>
   <div class="chart-wrapper">
-    <Bar :data="barData" :options="options" />
+    <!-- ✅ ต้องใส่ :plugins="[ChartDataLabels]" -->
+    <Bar :data="barData" :options="options" :plugins="[ChartDataLabels]" />
   </div>
 </template>
 
@@ -16,44 +17,62 @@ import {
   LinearScale,
   BarElement,
 } from 'chart.js'
+import ChartDataLabels from 'chartjs-plugin-datalabels'
+import type { ChartOptions } from 'chart.js'
 
-ChartJS.register(Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement)
+// ✅ Register plugins globally
+ChartJS.register(Title, Tooltip, Legend, CategoryScale, LinearScale, BarElement, ChartDataLabels)
 
-const props = defineProps<{
-  chartData: {
-    '0-17': number
-    '18-29': number
-    '30-44': number
-    '45-59': number
-    '60-74': number
-    '75+': number
-  }
-}>()
+const props = defineProps<{ chartData: Record<string, number> }>()
 
-const options = {
+// ✅ Chart options
+const options: ChartOptions<'bar'> = {
   responsive: true,
   maintainAspectRatio: false,
   plugins: {
     legend: { display: false },
-    title: { display: true, text: 'กลุ่มอายุผู้ป่วย' },
+    tooltip: {
+      backgroundColor: 'rgba(50,50,50,0.8)',
+      titleFont: { size: 14, weight: 'bold' as const },
+      bodyFont: { size: 13, weight: 'normal' as const },
+    },
+    // ✅ ตั้งค่า DataLabels
+    datalabels: {
+      anchor: 'center' as const,
+      align: 'center' as const,
+      color: '#fff',
+      font: { weight: 'bold' as const, size: 12 },
+      formatter: (value: number) => value.toString(),
+      clamp: true,
+    },
+  },
+  animation: {
+    duration: 800,
+    easing: 'easeOutCubic',
+  },
+  scales: {
+    x: {
+      grid: { display: false },
+      ticks: { color: '#444', font: { family: 'Sarabun' } },
+    },
+    y: {
+      beginAtZero: true,
+      grid: { color: 'rgba(0,0,0,0.05)' },
+      ticks: { color: '#444', font: { family: 'Sarabun' } },
+    },
   },
 }
 
-// ✅ ใช้ computed ให้ reactive ต่อ props.chartData
+// ✅ Reactive Chart Data
 const barData = computed(() => ({
-  labels: ['0-17', '18-29', '30-44', '45-59', '60-74', '75+'],
+  labels: Object.keys(props.chartData),
   datasets: [
     {
       label: 'จำนวนผู้ป่วย',
-      backgroundColor: ['#42A5F5', '#66BB6A', '#FFA726', '#AB47BC', '#EF5350', '#29B6F6'],
-      data: [
-        props.chartData['0-17'],
-        props.chartData['18-29'],
-        props.chartData['30-44'],
-        props.chartData['45-59'],
-        props.chartData['60-74'],
-        props.chartData['75+'],
-      ],
+      data: Object.values(props.chartData),
+      backgroundColor: ['#64B5F6', '#81C784', '#FFD54F', '#BA68C8', '#E57373', '#4FC3F7'],
+      borderRadius: 6,
+      borderSkipped: false,
     },
   ],
 }))
@@ -62,6 +81,6 @@ const barData = computed(() => ({
 <style scoped>
 .chart-wrapper {
   width: 100%;
-  height: 100%;
+  height: 240px;
 }
 </style>
