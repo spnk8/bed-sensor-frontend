@@ -3,8 +3,9 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { useAuthStore } from 'src/stores/authStore/authStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
-import type { Notification } from 'src/models'
+import type { Notification, NotificationSetting } from 'src/models'
 import { API_ENDPOINTS, buildApiUrl } from 'src/config/api'
+import { api } from 'src/boot/axios'
 import { logger } from 'src/config/env'
 
 const getNotificationTitle = (notificationType: number, sensorTypeName?: string): string => {
@@ -23,6 +24,7 @@ const getNotificationTitle = (notificationType: number, sensorTypeName?: string)
 
 export const useNotification = defineStore('notificationStore', () => {
   const notifications = ref<Notification[]>([])
+  const notificationSettings = ref<NotificationSetting[]>([])
   const authStore = useAuthStore()
   const patientStore = usePatientStore()
   const apiUrl = buildApiUrl(API_ENDPOINTS.NOTIFICATIONS)
@@ -187,14 +189,27 @@ export const useNotification = defineStore('notificationStore', () => {
     }
   }
 
+  const fetchNotificationSettings = async (patientId: string | number) => {
+    try {
+      console.log(patientId)
+      const response = await api.get(`${API_ENDPOINTS.NOTIFICATION_SETTINGS}/patient/${patientId}`)
+      notificationSettings.value = response.data
+      console.log(notificationSettings.value)
+    } catch (error) {
+      console.error('Error fetching notification settings:', error)
+    }
+  }
+
   return {
     notifications,
+    notificationSettings,
     fetchNotifications,
     removeNotification,
     removeNotificationsByPatientId,
     confirmNotification,
     confirmNotificationsBulk,
     getUnreadCount,
+    fetchNotificationSettings,
   }
 })
 
