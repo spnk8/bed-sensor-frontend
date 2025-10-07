@@ -75,7 +75,7 @@
               class="q-mr-xs"
               icon="link"
               @click="openPairDialog(props.row)"
-              v-if="!props.row.bed && !props.row.patientId"
+              v-if="!props.row.bed_id"
             >
               <q-tooltip>เชื่อมต่อกับเตียง</q-tooltip>
             </q-btn>
@@ -86,7 +86,7 @@
               class="q-mr-xs"
               icon="swap_horiz"
               @click="openTransferDialog(props.row)"
-              v-if="props.row.bed || props.row.patientId"
+              v-if="props.row.bed_id"
             >
               <q-tooltip>ย้ายไปเตียงอื่น</q-tooltip>
             </q-btn>
@@ -97,7 +97,7 @@
               class="q-mr-xs"
               icon="link_off"
               @click="unpairFromBed(props.row)"
-              v-if="props.row.bed || props.row.patientId"
+              v-if="props.row.bed_id"
             >
               <q-tooltip>ถอนการเชื่อมต่อ</q-tooltip>
             </q-btn>
@@ -436,14 +436,15 @@ const columns: QTableProps['columns'] = [
     name: 'bedInfo',
     label: 'เตียงที่เชื่อมต่อ',
     field: (row) => {
-      if (row.bed && row.bed.bed_id) {
-        const deptName = row.bed.departmentBuilding?.department?.name || 'ไม่มีแผนก'
-        const buildingName = row.bed.departmentBuilding?.building?.build_name || ''
-        const floorName = row.bed.departmentBuilding?.floor?.floor_name || ''
-        return `เตียง ${row.bed.bed_id} - ${deptName} ${buildingName} ${floorName}`
-      } else if (row.patientId) {
-        // หากใช้ patientId เป็นตัวแทนของ bed_id
-        return `เตียง ${row.patientId} - กำลังโหลดข้อมูล`
+      // ตรวจสอบจาก bed_id ก่อน
+      if (row.bed_id) {
+        // ถ้ามี bed relation object
+        if (row.bed && row.bed.bed_id) {
+          const deptName = row.bed.departmentBuilding?.department?.name || 'ไม่มีแผนก'
+          return `เตียง ${row.bed.bed_id} - ${deptName}`
+        }
+        // ถ้ามีแค่ bed_id
+        return `เตียง ${row.bed_id}`
       }
       return 'ยังไม่ได้เชื่อมต่อ'
     },
