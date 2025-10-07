@@ -100,11 +100,12 @@ const options: ChartOptions<'line'> = {
       beginAtZero: true,
       grid: { color: 'rgba(0,0,0,0.05)' },
       ticks: {
-        stepSize: 1, // ✅ เพิ่มทีละ 1
         precision: 0, // ป้องกันทศนิยม
         color: '#424242',
         font: { family: 'Sarabun', size: 12 },
-        callback: (val) => `${val} คน`,
+        callback: function (value) {
+          return Number.isInteger(value) ? value : null
+        },
       },
     },
   },

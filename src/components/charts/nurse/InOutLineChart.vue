@@ -78,8 +78,13 @@ const options: ChartOptions<'line'> = {
     },
     y: {
       beginAtZero: true,
-      ticks: { color: '#444', font: { family: 'Sarabun' } },
       grid: { color: 'rgba(0,0,0,0.05)' },
+      ticks: {
+        color: '#444',
+        font: { family: 'Sarabun' },
+        precision: 0, // ✅ ไม่มีทศนิยม
+        callback: (value) => (Number.isInteger(value) ? `${value}` : null), // ✅ แสดงเฉพาะเลขเต็ม
+      },
     },
   },
 }

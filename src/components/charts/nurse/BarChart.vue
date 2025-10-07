@@ -58,7 +58,14 @@ const options: ChartOptions<'bar'> = {
     y: {
       beginAtZero: true,
       grid: { color: 'rgba(0,0,0,0.05)' },
-      ticks: { color: '#444', font: { family: 'Sarabun' } },
+      ticks: {
+        color: '#444',
+        font: { family: 'Sarabun' },
+        precision: 0,
+        callback: function (value) {
+          return Number.isInteger(value) ? value : null
+        },
+      },
     },
   },
 }
