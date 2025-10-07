@@ -115,12 +115,11 @@ const chartOptions = computed(() => {
 
         return `
           <div style="font-size:13px;line-height:1.6;">
-            <b style="color:#1565C0">${bed}</b><br/>
-            📅 <b>${displayDate}</b><br/>
-            🔔 แจ้งเตือนทั้งหมด: <b>${data[2]}</b><br/>
-            ⚙️ Sensor เด่น: <b>${match?.top_sensor || '-'}</b>
-          </div>
-        `
+          <b style="color:#1565C0">${bed}</b><br/>
+          📅 <b>${displayDate}</b><br/>
+          🔔 แจ้งเตือนทั้งหมด: <b>${data[2]}</b><br/>
+          ⚙️ TopSensorAlert: <b>${match?.top_sensor || '-'}</b><b> ${match?.top_sensor_alerts || 0} ครั้ง</b>
+          </div>`
       },
     },
     grid: {
