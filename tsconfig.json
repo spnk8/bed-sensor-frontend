@@ -44,6 +44,13 @@
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue", "index.html"],
+  "include": [
+  "src/**/*.ts",
+  "src/**/*.d.ts",
+  "src/**/*.tsx",
+  "src/**/*.vue",
+  "src/types/**/*.d.ts",
+  "index.html"
+],
   "exclude": ["node_modules", "dist", ".quasar"]
 }

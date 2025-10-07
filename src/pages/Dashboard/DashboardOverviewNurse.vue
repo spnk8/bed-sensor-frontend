@@ -95,6 +95,20 @@
         </q-card>
       </div>
     </div>
+
+    <!-- ✅ Heatmap การแจ้งเตือน -->
+    <div v-else-if="selectedTopic === 'แนวโน้มการแจ้งเตือน'">
+      <div class="row q-col-gutter-md">
+        <q-card class="col q-pa-md card-chart">
+          <div class="text-subtitle1 text-bold q-mb-sm text-primary">
+            แนวโน้มการแจ้งเตือนในแต่ละเตียง (30 วัน)
+          </div>
+          <div class="chart-container" style="height: 420px">
+            <AlertHeatmap :chartData="alertHeatmapData" />
+          </div>
+        </q-card>
+      </div>
+    </div>
   </q-page>
   <q-inner-loading :showing="isLoading">
     <q-spinner color="primary" size="40px" />
@@ -109,10 +123,12 @@ import PieChart from 'components/charts/nurse/PieChart.vue'
 import BarChart from 'components/charts/nurse/BarChart.vue'
 import LineChart from 'components/charts/nurse/LineChart.vue'
 import LineChartInOut from 'components/charts/nurse/InOutLineChart.vue'
+import AlertHeatmap from 'components/charts/nurse/AlertHeatmap.vue'
 
 // --- State ---
 const selectedTopic = ref('ภาพรวม')
-const topicOptions = ['ภาพรวม', 'แนวโน้มการเข้า-ออกผู้ป่วย']
+const topicOptions = ['ภาพรวม', 'แนวโน้มการเข้า-ออกผู้ป่วย', 'แนวโน้มการแจ้งเตือน']
+
 const isSiteMode = ref(false)
 
 const stats = ref({
@@ -146,6 +162,8 @@ const inOutChart = ref<{ labels: string[]; datasets: LineDataset[] }>({
   labels: [],
   datasets: [],
 })
+
+const alertHeatmapData = ref([])
 
 // --- Auth ---
 const authStore = useAuthStore()
@@ -274,12 +292,27 @@ async function fetchInOut() {
     isLoading.value = false
   }
 }
+async function fetchAlertHeatmap() {
+  if (!username.value) return
+  try {
+    isLoading.value = true
+    const res = await api.getDashboardAlertHeatmap(username.value, isSiteMode.value)
+    alertHeatmapData.value = res.data
+  } catch (err) {
+    console.error('fetchAlertHeatmap error', err)
+  } finally {
+    isLoading.value = false
+  }
+}
 
 function handleTopicChange() {
   if (selectedTopic.value === 'แนวโน้มการเข้า-ออกผู้ป่วย') {
     inOutChart.value = { labels: [], datasets: [] }
     void fetchInOut()
     void fetchAll()
+  } else if (selectedTopic.value === 'แนวโน้มการแจ้งเตือน') {
+    alertHeatmapData.value = []
+    void fetchAlertHeatmap()
   } else {
     void fetchAll()
   }
@@ -289,6 +322,9 @@ function toggleSiteMode() {
   isSiteMode.value = !isSiteMode.value
   if (selectedTopic.value === 'แนวโน้มการเข้า-ออกผู้ป่วย') {
     void fetchInOut()
+    void fetchAll()
+  } else if (selectedTopic.value === 'แนวโน้มการแจ้งเตือน') {
+    void fetchAlertHeatmap()
     void fetchAll()
   } else {
     void fetchAll()

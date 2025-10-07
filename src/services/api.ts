@@ -31,8 +31,13 @@ export const api = {
     }),
 
   getDashboardInOutTrend: (username: string, deptBuildingId: number, siteWide?: boolean) =>
-    http.get(buildApiUrl('/dashboard/inout-trend'), {
+    http.get(buildApiUrl('/dashboard/charts/inout-trend'), {
       params: { username, dept_building_id: deptBuildingId, siteWide },
+    }),
+
+  getDashboardAlertHeatmap: (username: string, siteWide?: boolean) =>
+    http.get(buildApiUrl('/dashboard/charts/alert-trend'), {
+      params: { username, siteWide },
     }),
 
   // 🔹 Dashboard แอดมิน
