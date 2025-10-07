@@ -41,7 +41,6 @@
               />
             </div>
           </div>
-
           <div class="row q-mb-md">
             <div class="col-3 text-left q-pr-md" style="display: flex; align-items: center">
               <label style="font-size: large">Mac Address</label>
@@ -51,8 +50,13 @@
                 filled
                 v-model="mac"
                 lazy-rules
-                :rules="[(val) => !!val || 'กรุณาใส่ Mac Address']"
                 dense
+                :rules="[
+                  (val) => !!val || 'กรุณาใส่ Mac Address',
+                  (val) =>
+                    /^([0-9A-Fa-f]{2}([-:])){5}([0-9A-Fa-f]{2})$/.test(val) || 'รูปแบบไม่ถูกต้อง',
+                  (val) => checkMacUnique(val), // rule เช็คซ้ำ
+                ]"
                 style="margin-top: 15px"
               />
             </div>
@@ -115,9 +119,9 @@ import { type SensorType } from 'src/models'
 import { useSensorStore } from 'src/stores/sensorStore/sensorStore'
 import { nextTick, onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-
+import { useAuthStore } from 'src/stores/authStore/authStore'
 const sensorStore = useSensorStore()
-
+const authStore = useAuthStore()
 const route = useRoute()
 const name = ref('')
 const mac = ref('')
@@ -147,6 +151,7 @@ const submitForm = async () => {
     mac: mac.value.trim(),
     desc: desc.value?.trim(),
     sensorType_Id: sensorsType.value.id,
+    site_Id: authStore.currentUser?.site_id ?? null // เพิ่ม site_Id ที่นี่
   }
 
   try {
@@ -180,6 +185,12 @@ onMounted(async () => {
     }
   }
 })
+
+async function checkMacUnique(val: string) {
+  if (!val) return true
+  const isUnique = await sensorStore.isMacUnique(val)
+  return isUnique || 'Mac Address นี้ถูกใช้แล้ว'
+}
 </script>
 
 <style scoped>

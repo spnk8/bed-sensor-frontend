@@ -141,6 +141,7 @@ export interface Sensor {
   patient?: Patient | null
   bed?: Bed | null
   bed_id?: number | null
+  site_Id?: number | null
 }
 
 export interface SensorType {
@@ -254,6 +255,18 @@ export interface DepartmentBuildingDTO {
   id: number
   building: { id: number; build_name: string }
   floor: { id: number; floor_name: string }
+}
+
+export interface DepartmentBuildingMappingResponse {
+  id: number
+  department_id: number
+  building_id: number
+  floor_id: number
+  created_at?: string
+  updated_at?: string
+  department?: Department
+  building?: { id?: number; build_name?: string }
+  floor?: { id?: number; floor_name?: string }
 }
 
 export interface DepartmentDTO {

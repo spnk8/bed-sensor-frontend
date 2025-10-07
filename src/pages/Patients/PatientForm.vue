@@ -230,7 +230,7 @@ import { QFile } from 'quasar'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useImagePatientStore } from 'src/stores/patientStore/ImagePatientStore'
 import { useRouter, useRoute } from 'vue-router'
-import { computed, onMounted, onActivated, ref, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onActivated, ref, watch } from 'vue'
 import { type Patient } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 import { getPatientImageUrl } from 'src/utils/imageUtils'
@@ -355,7 +355,7 @@ watch(
   },
 )
 
-onUnmounted(async () => {
+onMounted(async () => {
   await imagePatientStore.deleteTempImage()
   await departmentStore.fetchDepartments()
 })

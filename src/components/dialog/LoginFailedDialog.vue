@@ -6,14 +6,12 @@
       </div>
       <q-card-section align="center">
         <div v-if="errorType === '403'" class="text-h6">
-          บัญชีผู้ใช้นี้ถูกปิดใช้งาน<br>กรุณาติดต่อผู้ดูแลระบบ
+          บัญชีผู้ใช้นี้ถูกปิดใช้งาน<br />กรุณาติดต่อผู้ดูแลระบบ
         </div>
         <div v-else-if="errorType === '401'" class="text-h6">
-          รหัสผ่านไม่ถูกต้อง<br>กรุณาตรวจสอบและลองใหม่อีกครั้ง
+          รหัสผ่านไม่ถูกต้อง<br />กรุณาตรวจสอบและลองใหม่อีกครั้ง
         </div>
-        <div v-else class="text-h6">
-          กรุณากรอกบัญชีผู้ใช้ หรือ รหัสผ่าน ให้ถูกต้อง
-        </div>
+        <div v-else class="text-h6">กรุณากรอกบัญชีผู้ใช้ หรือ รหัสผ่าน ให้ถูกต้อง</div>
       </q-card-section>
       <q-card-actions align="center" style="margin-top: 5%">
         <q-btn

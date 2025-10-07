@@ -261,10 +261,13 @@ import type { BedRow, Patient } from 'src/models'
 import { useBedStore } from 'src/stores/bedStore/bedStore'
 import { usePatientStore } from 'src/stores/patientStore/patientStore'
 import { useAuthStore } from 'src/stores/authStore/authStore'
+import { useDialogStore } from 'src/stores/dialogStore/dialogStore'
+import { Notify } from 'quasar'
 
 const bedStore = useBedStore()
 const patientStore = usePatientStore()
 const authStore = useAuthStore()
+const dialogStore = useDialogStore()
 
 // Computed properties สำหรับสิทธิ์
 const isAdmin = computed(() => {
@@ -520,12 +523,20 @@ const confirmAssignPatient = async () => {
 }
 
 const deleteBed = async (bed: BedRow) => {
-  if (!confirm(`ต้องการลบเตียง ${bed.bed_id} หรือไม่?`)) return
-
   if (bed.patient?.name) {
-    alert('ไม่สามารถลบเตียงที่มีผู้ป่วยอยู่ได้ กรุณาย้ายผู้ป่วยออกก่อน')
+    Notify.create({
+      type: 'warning',
+      message: 'ไม่สามารถลบเตียงที่มีผู้ป่วยอยู่ได้ กรุณาย้ายผู้ป่วยออกก่อน'
+    })
     return
   }
+
+  const isConfirmed = await dialogStore.openDialog(
+    `ต้องการลบเตียง ${bed.bed_id} หรือไม่?`,
+    'confirm-cancel'
+  )
+
+  if (!isConfirmed) return
 
   isProcessing.value = true
   try {
@@ -536,9 +547,17 @@ const deleteBed = async (bed: BedRow) => {
     if (bedIndex !== -1) {
       beds.value.splice(bedIndex, 1)
     }
+
+    Notify.create({
+      type: 'positive',
+      message: `ลบเตียง ${bed.bed_id} เรียบร้อยแล้ว`
+    })
   } catch (error) {
     console.error('Error deleting bed:', error)
-    alert('เกิดข้อผิดพลาดในการลบเตียง')
+    Notify.create({
+      type: 'negative',
+      message: 'เกิดข้อผิดพลาดในการลบเตียง'
+    })
   } finally {
     isProcessing.value = false
   }

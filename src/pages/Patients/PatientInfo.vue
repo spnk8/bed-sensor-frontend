@@ -101,7 +101,11 @@
           </q-card-section>
           <q-card-section class="flex flex-center column">
             <img src="/bedicon/heart-rate.png" alt="Heart Rate Icon" class="icon-image" />
-            <div class="text-h5 q-mt-sm">
+            <div class="text-h5 q-mt-sm" v-if="patientInfo?.status === 0">
+              {{ 'N/A' }}
+            </div>
+
+            <div class="text-h5 q-mt-sm" v-if="patientInfo?.status === 1">
               {{ patientStore.getHeartRateDisplay(patientInfo?.heartRate || 0) }}
               <span v-if="(patientInfo?.heartRate || 0) >= 0"> bpm</span>
             </div>
@@ -118,8 +122,22 @@
           <q-card-section class="text-white q-pa-sm text-center" style="background: #222d32">
             <strong>ตำแหน่งผู้ป่วย</strong>
           </q-card-section>
-          <q-card-section class="flex flex-center column">
-            <div class="text-subtitle1 q-mb-sm">{{ patientInfo?.positionLabel }}</div>
+          <q-card-section class="flex flex-center column" v-if="patientInfo?.status === 0">
+            <div class="text-subtitle1 q-mb-sm">
+              <strong>{{ 'Offline' }}</strong>
+            </div>
+            <q-img
+              :src="'offline-5.png'"
+              class="image-position"
+              style="max-width: 150px; max-height: 150px; border-radius: 6px"
+              contain
+            />
+          </q-card-section>
+          <!-- สำหรับรักษาอยู่ -->
+          <q-card-section class="flex flex-center column" v-if="patientInfo?.status === 1">
+            <div class="text-subtitle1 q-mb-sm">
+              <strong>{{ patientInfo?.positionLabel }}</strong>
+            </div>
             <q-img
               :src="patientInfo?.positionImage"
               class="image-position"
@@ -145,14 +163,21 @@
           <q-card-section class="text-white q-pa-sm text-center" style="background: #222d32">
             <strong>สถานะ</strong>
           </q-card-section>
-          <q-card-section class="flex flex-center column">
+          <q-card-section class="flex flex-center column" v-if="patientInfo?.status === 0">
+            <img :src="'do-not-disturb-5.png'" alt="Status Icon" style="max-width: 40px" />
+            <div class="text-subtitle1 q-mt-sm">
+              <strong> {{ 'N/A' }}</strong>
+            </div>
+          </q-card-section>
+          <!-- สำหรับรักษาอยู่ -->
+          <q-card-section class="flex flex-center column" v-if="patientInfo?.status === 1">
             <img
-              :src="patientInfo?.status === 1 ? '/bedicon/mark.png' : '/bedicon/check.png'"
+              :src="AnalyserStatus === 1 ? '/bedicon/mark.png' : '/bedicon/check.png'"
               alt="Status Icon"
               style="max-width: 40px"
             />
             <div class="text-subtitle1 q-mt-sm">
-              <strong> {{ patientInfo?.status === 1 ? 'อยู่ในเกณฑ์อันตราย' : 'ปกติ' }}</strong>
+              <strong> {{ AnalyserStatus === 1 ? 'อยู่ในเกณฑ์อันตราย' : 'ปกติ' }}</strong>
             </div>
           </q-card-section>
         </q-card>
@@ -164,7 +189,11 @@
           <q-card-section class="flex flex-center column">
             <div class="text-subtitle2"><strong>%SpO2</strong></div>
             <div class="text-h5">
-              <strong> {{ patientStore.getOxygenDisplay(patientInfo?.oxygen || 0) }}</strong>
+              <strong v-if="patientInfo?.status === 0"> {{ 'N/A' }}</strong>
+
+              <strong v-if="patientInfo?.status === 1">
+                {{ patientStore.getOxygenDisplay(patientInfo?.oxygen || 0) }}</strong
+              >
             </div>
           </q-card-section>
         </q-card>
@@ -224,13 +253,17 @@ import { useWebSocket } from 'src/composables/useWebSocket'
 import { Chart, registerables } from 'chart.js'
 import { getPatientImageUrl } from 'src/utils/imageUtils'
 import { useAuthStore } from 'src/stores/authStore/authStore'
+import type { NotificationSetting } from 'src/models'
+import { useNotification } from 'src/stores/notificationStore/notificationStore'
 
 const dialogStore = useDialogStore()
 const patientStore = usePatientStore()
+const notisettingStore = useNotification()
 const authStore = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const { patientVitals } = useWebSocket()
+const Setting = ref<NotificationSetting>()
 const JSChart = ref<HTMLCanvasElement | null>(null)
 Chart.register(...registerables)
 
@@ -243,6 +276,26 @@ const loadPatientData = async () => {
     console.error('Error loading patient data:', err)
   }
 }
+
+const AnalyserStatus = computed(() => {
+  if (!Setting.value || !patientInfo.value) return 1
+
+  const heartRate = patientInfo.value.heartRate
+  const oxygen = patientInfo.value.oxygen
+  const position = patientStore.patientData!.position
+
+  const danger =
+    heartRate < Setting.value.heartRate.minValue || // ต่ำ
+    heartRate > Setting.value.heartRate.maxValue || // สูง
+    oxygen < Setting.value.oxygen.minValue || // ต่ำ
+    oxygen > Setting.value.oxygen.maxValue || // สูง
+    patientInfo.value.positionLabel === 'ขาดการเชื่อมต่อ' ||
+    !Setting.value.position.allowedValues.includes(position) // ท่าไม่อยู่ในค่าที่เลือก
+
+  // const danger = patientInfo.value.positionLabel === 'ปลอดภัย'
+
+  return danger ? 1 : 0
+})
 
 // ฟังก์ชันสำหรับสร้างกราф
 const initializeChart = () => {
@@ -278,6 +331,10 @@ const initializeChart = () => {
 onMounted(async () => {
   patientStore.forceResetLoading()
   await loadPatientData()
+  await notisettingStore.fetchNotificationSettings(Number(route.params.patient_id))
+  Setting.value = Array.isArray(notisettingStore.notificationSettings)
+    ? notisettingStore.notificationSettings[0]
+    : notisettingStore.notificationSettings
   initializeChart()
 })
 
@@ -324,6 +381,7 @@ const patientInfo = computed(() => {
 const editData = (id: number) => router.push(`/patientform-page/${id}`)
 
 const dischargePatient = async (id: number) => {
+  console.log(Setting.value)
   const isConfirmed = await dialogStore.openDialog(
     'ทำการรักษาเสร็จสิ้นใช่หรือไม่?',
     'confirm-cancel',
