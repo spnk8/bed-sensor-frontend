@@ -35,7 +35,16 @@ const options: ChartOptions<'bar'> = {
   maintainAspectRatio: false,
   plugins: {
     legend: { position: 'bottom' },
+    datalabels: {
+      anchor: 'center' as const,
+      align: 'center' as const,
+      color: '#000',
+      font: { weight: 'bold' as const, size: 12 },
+      formatter: (value: number) => value.toString(),
+      clamp: true,
+    },
   },
+
   animation: {
     duration: 800,
     easing: 'easeOutCubic',

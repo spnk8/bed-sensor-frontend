@@ -48,7 +48,7 @@
     <div class="row q-col-gutter-md q-mb-lg">
       <q-card class="col-6 q-pa-md card-chart">
         <div class="text-subtitle1 text-bold q-mb-sm text-primary">
-          เซ็นเซอร์ที่ใช้งานแล้ว vs ว่าง
+          เซ็นเซอร์ที่ใช้งานแล้ว
         </div>
         <div class="chart-container">
           <PieChartAdmin :chart-data="pieChart" />

@@ -35,7 +35,7 @@
           @click="toggleSiteMode"
         >
           <q-tooltip :offset="[0, 10]">
-            {{ isSiteMode ? 'แสดงทั้งหมด' : 'แผนกของฉัน' }}
+            {{ isSiteMode ? 'แผนกของฉัน' : 'แสดงทั้งหมด' }}
           </q-tooltip>
         </q-btn>
       </div>
@@ -277,8 +277,9 @@ async function fetchInOut() {
 
 function handleTopicChange() {
   if (selectedTopic.value === 'แนวโน้มการเข้า-ออกผู้ป่วย') {
-    inOutChart.value = { labels: [], datasets: [] } // clear ก่อนโหลด
+    inOutChart.value = { labels: [], datasets: [] }
     void fetchInOut()
+    void fetchAll()
   } else {
     void fetchAll()
   }
@@ -288,6 +289,7 @@ function toggleSiteMode() {
   isSiteMode.value = !isSiteMode.value
   if (selectedTopic.value === 'แนวโน้มการเข้า-ออกผู้ป่วย') {
     void fetchInOut()
+    void fetchAll()
   } else {
     void fetchAll()
   }
