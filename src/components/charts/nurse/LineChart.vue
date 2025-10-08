@@ -168,7 +168,7 @@ watch(
 <style scoped>
 .chart-wrapper {
   width: 100%;
-  height: 300px;
+  height: 100%;
   padding: 10px;
   background: #ffffff;
   border-radius: 16px;

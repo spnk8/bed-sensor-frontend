@@ -40,6 +40,11 @@ export const api = {
       params: { username, siteWide },
     }),
 
+  getAvgStayTrend: (username: string, siteWide?: boolean) =>
+    http.get(buildApiUrl('/dashboard/charts/avg-stay-trend'), {
+      params: { username, siteWide },
+    }),
+
   // 🔹 Dashboard แอดมิน
   getAdminDashboardStats: () => http.get(buildApiUrl('/admin-dashboard/stats')),
   getAdminSensorPie: () => http.get(buildApiUrl('/admin-dashboard/sensors/pie')),
