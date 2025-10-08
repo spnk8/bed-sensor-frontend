@@ -306,6 +306,83 @@
         </q-card>
       </div>
     </q-slide-transition>
+
+    <q-slide-transition>
+      <div v-if="showSensorUsageSection" class="row q-col-gutter-md q-mt-lg">
+        <q-card class="col-12 card-chart filter-card">
+          <q-card-section class="card-header row items-center justify-between">
+            <div>
+              <div class="text-subtitle1 text-bold text-primary">
+                แนวโน้มการใช้งานเซ็นเซอร์
+              </div>
+              <div class="text-caption text-grey-7">
+                ติดตามจำนวนการติดตั้ง การบำรุงรักษา และการพบปัญหาของเซ็นเซอร์ในแต่ละเดือน
+              </div>
+            </div>
+            <div class="chip-stack">
+              <q-chip
+                v-for="item in sensorUsageTotalsList"
+                :key="item.key"
+                :color="item.color"
+                text-color="white"
+              >
+                {{ item.label }} {{ item.total }} ชิ้น
+              </q-chip>
+            </div>
+          </q-card-section>
+
+          <q-separator spaced inset />
+
+          <q-card-section class="card-filters">
+            <div class="row q-col-gutter-sm">
+              <div class="col-12 col-md-6">
+                <q-select
+                  v-model="selectedSensorUsageDept"
+                  :options="departmentBuildingOptions"
+                  label="เลือกอาคาร / แผนก"
+                  outlined
+                  dense
+                  color="primary"
+                  emit-value
+                  map-options
+                  clearable
+                  use-chips
+                />
+              </div>
+              <div class="col-12 col-md-6">
+                <q-select
+                  v-model="selectedSensorUsageMonths"
+                  :options="sensorUsageMonthsOptions"
+                  label="ช่วงเวลา"
+                  outlined
+                  dense
+                  color="primary"
+                  emit-value
+                  map-options
+                />
+              </div>
+            </div>
+          </q-card-section>
+
+          <q-card-section class="chart-section">
+            <div class="chart-container tall">
+              <q-inner-loading :showing="sensorUsageLoading">
+                <q-spinner color="primary" size="2.5em" />
+              </q-inner-loading>
+
+              <SensorUsageTrendChartAdmin
+                v-if="!sensorUsageLoading && sensorUsageTrendChart.labels.length"
+                :chart-data="sensorUsageTrendChart"
+              />
+
+              <div v-else-if="!sensorUsageLoading" class="no-data text-caption">
+                ไม่มีข้อมูลในช่วงที่เลือก
+              </div>
+            </div>
+          </q-card-section>
+        </q-card>
+      </div>
+    </q-slide-transition>
   </q-page>
 </template>
 
@@ -317,10 +394,12 @@ import BarChartAdmin from 'components/charts/admin/BarChartAdmin.vue'
 import LineChartAdmin from 'components/charts/admin/LineChartAdmin.vue'
 import AlertCategoryChartAdmin from 'components/charts/admin/AlertCategoryChartAdmin.vue'
 import AlertSignalVolumeChartAdmin from 'components/charts/admin/AlertSignalVolumeChartAdmin.vue'
+import SensorUsageTrendChartAdmin from 'components/charts/admin/SensorUsageTrendChartAdmin.vue'
 
 const TOPIC_OVERVIEW = 'ภาพรวมทั้งหมด'
 const TOPIC_ALERT_COMPARISON = 'เทียบการแจ้งเตือนตามประเภท'
 const TOPIC_SIGNAL_VOLUME = 'ปริมาณแจ้งเตือนตามสัญญาณ'
+const TOPIC_SENSOR_USAGE = 'แนวโน้มการใช้งานเซ็นเซอร์'
 
 type SignalMeta = { label: string; color: string; icon: string }
 
@@ -338,7 +417,12 @@ const SIGNAL_METADATA: Record<string, SignalMeta> = {
 }
 
 const selectedTopic = ref(TOPIC_OVERVIEW)
-const topicOptions = [TOPIC_OVERVIEW, TOPIC_ALERT_COMPARISON, TOPIC_SIGNAL_VOLUME]
+const topicOptions = [
+  TOPIC_OVERVIEW,
+  TOPIC_ALERT_COMPARISON,
+  TOPIC_SIGNAL_VOLUME,
+  TOPIC_SENSOR_USAGE,
+]
 const signalGranularityOptions = [
   { label: 'รายชั่วโมง', value: 'hour' as const },
   { label: 'รายวัน', value: 'day' as const },
@@ -500,6 +584,59 @@ const signalGranularityLabel = computed(() => {
   return 'รายวัน'
 })
 
+const showSensorUsageSection = computed(
+  () => selectedTopic.value === TOPIC_SENSOR_USAGE,
+)
+
+type SensorUsageTotals = {
+  Installations: number
+  Maintenances: number
+  Issues: number
+}
+
+const sensorUsageTrendChart = ref<{
+  labels: string[]
+  series: Record<string, number[]>
+  totals: SensorUsageTotals
+}>({
+  labels: [],
+  series: {},
+  totals: { Installations: 0, Maintenances: 0, Issues: 0 },
+})
+
+const sensorUsageLoading = ref(false)
+const selectedSensorUsageDept = ref<number | null>(null)
+const sensorUsageMonthsOptions = [
+  { label: '6 เดือน', value: 6 },
+  { label: '12 เดือน', value: 12 },
+  { label: '18 เดือน', value: 18 },
+  { label: '24 เดือน', value: 24 },
+]
+const selectedSensorUsageMonths = ref(12)
+
+const sensorUsageTotals = computed(() => sensorUsageTrendChart.value.totals)
+
+const sensorUsageTotalsList = computed(() => [
+  {
+    key: 'Installations',
+    label: 'ติดตั้ง',
+    color: 'blue-5',
+    total: sensorUsageTotals.value.Installations,
+  },
+  {
+    key: 'Maintenances',
+    label: 'บำรุงรักษา',
+    color: 'green-6',
+    total: sensorUsageTotals.value.Maintenances,
+  },
+  {
+    key: 'Issues',
+    label: 'พบปัญหา',
+    color: 'red-5',
+    total: sensorUsageTotals.value.Issues,
+  },
+])
+
 // --- Summary Cards ---
 const summaryCards = computed(() => [
   {
@@ -658,6 +795,47 @@ async function fetchSignalVolumeChart() {
   }
 }
 
+async function fetchSensorUsageTrend() {
+  if (!showSensorUsageSection.value) return
+
+  const params: Record<string, number> = {
+    months: selectedSensorUsageMonths.value,
+  }
+
+  if (selectedSensorUsageDept.value !== null) {
+    params.dept_building_id = selectedSensorUsageDept.value
+  }
+
+  sensorUsageLoading.value = true
+  try {
+    const res = await api.getAdminSensorUsageTrend(params)
+    const payload = res.data ?? {}
+    const rawTotals =
+      payload.totals && typeof payload.totals === 'object' ? payload.totals : {}
+    sensorUsageTrendChart.value = {
+      labels: Array.isArray(payload.labels) ? payload.labels : [],
+      series:
+        payload.series && typeof payload.series === 'object'
+          ? (payload.series as Record<string, number[]>)
+          : {},
+      totals: {
+        Installations: Number(rawTotals.Installations ?? 0),
+        Maintenances: Number(rawTotals.Maintenances ?? 0),
+        Issues: Number(rawTotals.Issues ?? 0),
+      },
+    }
+  } catch (err) {
+    console.error('fetchSensorUsageTrend error', err)
+    sensorUsageTrendChart.value = {
+      labels: [],
+      series: {},
+      totals: { Installations: 0, Maintenances: 0, Issues: 0 },
+    }
+  } finally {
+    sensorUsageLoading.value = false
+  }
+}
+
 watch(
   [selectedDeptBuilding, () => alertDateRange.value.start, () => alertDateRange.value.end],
   async () => {
@@ -677,6 +855,15 @@ watch(
   async () => {
     if (showSignalVolumeSection.value && !signalRangeInvalid.value) {
       await fetchSignalVolumeChart()
+    }
+  },
+)
+
+watch(
+  [selectedSensorUsageDept, () => selectedSensorUsageMonths.value],
+  async () => {
+    if (showSensorUsageSection.value) {
+      await fetchSensorUsageTrend()
     }
   },
 )
@@ -705,6 +892,15 @@ watch(
     } else if (prevTopic === TOPIC_SIGNAL_VOLUME) {
       selectedSignalDept.value = null
     }
+
+    if (topic === TOPIC_SENSOR_USAGE) {
+      if (departmentBuildingOptions.value.length <= 1) {
+        await fetchDepartmentBuildings()
+      }
+      await fetchSensorUsageTrend()
+    } else if (prevTopic === TOPIC_SENSOR_USAGE) {
+      selectedSensorUsageDept.value = null
+    }
   },
 )
 
@@ -715,6 +911,9 @@ onMounted(async () => {
   }
   if (showSignalVolumeSection.value && !signalRangeInvalid.value) {
     await fetchSignalVolumeChart()
+  }
+  if (showSensorUsageSection.value) {
+    await fetchSensorUsageTrend()
   }
 })
 </script>

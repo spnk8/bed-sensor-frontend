@@ -64,6 +64,10 @@ export const api = {
     granularity?: 'hour' | 'day' | 'month' | 'year'
   }) =>
     http.get(buildApiUrl('/admin-dashboard/notifications/signals'), { params }),
+  getAdminSensorUsageTrend: (params?: {
+    months?: number
+    dept_building_id?: number | null
+  }) => http.get(buildApiUrl('/admin-dashboard/sensors/usage-trend'), { params }),
 
   // 🔹 Shared
   getDepartmentBuildings: () => http.get(buildApiUrl(API_ENDPOINTS.DEPARTMENT_BUILDINGS)),
