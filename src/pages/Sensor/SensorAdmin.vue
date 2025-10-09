@@ -84,22 +84,11 @@
               dense
               color="orange"
               class="q-mr-xs"
-              icon="swap_horiz"
+              icon="sync_alt"
               @click="openTransferDialog(props.row)"
               v-if="props.row.bed_id"
             >
               <q-tooltip>ย้ายไปเตียงอื่น</q-tooltip>
-            </q-btn>
-            <q-btn
-              round
-              dense
-              color="negative"
-              class="q-mr-xs"
-              icon="link_off"
-              @click="unpairFromBed(props.row)"
-              v-if="props.row.bed_id"
-            >
-              <q-tooltip>ถอนการเชื่อมต่อ</q-tooltip>
             </q-btn>
             <q-btn
               round
@@ -180,7 +169,15 @@
               dense
               emit-value
               map-options
+              class="q-mb-md"
             />
+            <div>
+              <q-btn
+                label="ยกเลิกการเชื่อมต่อ"
+                color="negative"
+                @click="unpairFromTransferDialog"
+              />
+            </div>
           </q-card-section>
 
           <q-card-actions align="right">
@@ -333,6 +330,13 @@ const confirmPair = async () => {
 }
 
 const unpairFromBed = async (sensor: Sensor) => {
+  const isConfirmed = await dialogStore.openDialog(
+    `ต้องการยกเลิกการเชื่อมต่อเซนเซอร์ "${sensor.name}" กับเตียงหรือไม่?`,
+    'confirm-cancel',
+  )
+
+  if (!isConfirmed) return
+
   try {
     await sensorStore.removeFromBed(sensor.id)
     await sensorStore.getSensorsBySite(authStore.currentUser?.site_id || 0)
@@ -340,6 +344,16 @@ const unpairFromBed = async (sensor: Sensor) => {
   } catch (error) {
     console.error('Error unpairing sensor from bed:', error)
   }
+}
+
+const unpairFromTransferDialog = async () => {
+  if (!selectedSensorForTransfer.value) return
+
+  // ปิด transfer dialog ก่อน
+  transferDialog.value = false
+
+  // เรียกใช้ function unpairFromBed (มี confirmation dialog อยู่ในนั้นแล้ว)
+  await unpairFromBed(selectedSensorForTransfer.value)
 }
 
 const openTransferDialog = (sensor: Sensor) => {

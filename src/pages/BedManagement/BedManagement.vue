@@ -102,25 +102,12 @@
               round
               dense
               color="orange"
-              icon="transfer_within_a_station"
+              icon="sync_alt"
               @click="transferPatient(props.row)"
               class="q-mr-xs"
               v-if="props.row.patient?.name"
             >
               <q-tooltip>ย้ายผู้ป่วยไปเตียงอื่น</q-tooltip>
-            </q-btn>
-
-            <!-- ปุ่มเอาผู้ป่วยออก -->
-            <q-btn
-              round
-              dense
-              color="negative"
-              icon="person_remove"
-              @click="removePatient(props.row)"
-              class="q-mr-xs"
-              v-if="props.row.patient?.name"
-            >
-              <q-tooltip>เอาผู้ป่วยออกจากเตียง</q-tooltip>
             </q-btn>
 
             <!-- ปุ่มแก้ไขเตียง (Admin เท่านั้น) -->
@@ -236,7 +223,15 @@
             label="เลือกเตียงปลายทาง"
             outlined
             dense
+            class="q-mb-md"
           />
+          <div>
+            <q-btn
+              label="เอาผู้ป่วยออก"
+              color="negative"
+              @click="removePatientFromTransferDialog"
+            />
+          </div>
         </q-card-section>
 
         <q-card-actions align="right">
@@ -341,6 +336,14 @@ const transferPatient = (bed: BedRow) => {
 }
 
 const removePatient = async (bed: BedRow) => {
+  // แสดง confirmation dialog
+  const isConfirmed = await dialogStore.openDialog(
+    `ต้องการเอาผู้ป่วย "${bed.patient?.name}" ออกจากเตียง ${bed.bed_id} หรือไม่?`,
+    'confirm-cancel'
+  )
+
+  if (!isConfirmed) return
+
   isProcessing.value = true
   try {
     // console.log('Removing patient from bed', bed.bed_id)
@@ -359,11 +362,31 @@ const removePatient = async (bed: BedRow) => {
         beds.value[bedIndex] = bedWithoutPatient as BedRow
       }
     }
+
+    // แสดง notification สำเร็จ
+    Notify.create({
+      type: 'positive',
+      message: `เอาผู้ป่วยออกจากเตียง ${bed.bed_id} เรียบร้อยแล้ว`
+    })
   } catch (error) {
     console.error('Error removing patient:', error)
+    Notify.create({
+      type: 'negative',
+      message: 'เกิดข้อผิดพลาดในการเอาผู้ป่วยออก'
+    })
   } finally {
     isProcessing.value = false
   }
+}
+
+const removePatientFromTransferDialog = async () => {
+  if (!selectedBed.value) return
+
+  // ปิด transfer dialog ก่อน
+  showTransferDialog.value = false
+
+  // เรียกใช้ function removePatient (มี confirmation dialog อยู่ในนั้นแล้ว)
+  await removePatient(selectedBed.value)
 }
 
 // Computed สำหรับตัวเลือกเตียงที่ว่าง
@@ -570,15 +593,22 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 onMounted(async () => {
   try {
     const userDepartmentId = authStore.currentUser?.department_id
+    const userRoleId = authStore.currentUser?.role_id
 
-    if (userDepartmentId) {
+    // ถ้าเป็น Admin (role_id 2 หรือ 3) ให้ดึงข้อมูลทั้งหมด
+    if (userRoleId === 2 || userRoleId === 3) {
+      await Promise.all([
+        bedStore.fetchBeds(),
+        patientStore.fetchAllPatients()
+      ])
+    } else if (userDepartmentId) {
       // ดึงข้อมูลเฉพาะ department ของ user ที่ login
       await Promise.all([
         bedStore.fetchBedsByDepartment(userDepartmentId),
         patientStore.fetchPatientsByDepartment(userDepartmentId)
       ])
     } else {
-      // ถ้าไม่มี department_id ให้ดึงข้อมูลทั้งหมด (สำหรับ Admin)
+      // ถ้าไม่มี department_id และไม่ใช่ Admin ให้ดึงข้อมูลทั้งหมด
       await Promise.all([
         bedStore.fetchBeds(),
         patientStore.fetchAllPatients()
