@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { API_CONFIG, buildApiUrl } from '../config/api'
+import { API_CONFIG, buildApiUrl, API_ENDPOINTS } from '../config/api'
 
 const http = axios.create({
   baseURL: API_CONFIG.BASE_URL,
@@ -40,12 +40,37 @@ export const api = {
       params: { username, siteWide },
     }),
 
+  getAvgStayTrend: (username: string, siteWide?: boolean) =>
+    http.get(buildApiUrl('/dashboard/charts/avg-stay-trend'), {
+      params: { username, siteWide },
+    }),
+
   // 🔹 Dashboard แอดมิน
   getAdminDashboardStats: () => http.get(buildApiUrl('/admin-dashboard/stats')),
   getAdminSensorPie: () => http.get(buildApiUrl('/admin-dashboard/sensors/pie')),
   getAdminNotificationsPerDay: () => http.get(buildApiUrl('/admin-dashboard/notifications/daily')),
   getAdminNotificationsPerHour: () =>
     http.get(buildApiUrl('/admin-dashboard/notifications/hourly')),
+  getAdminNotificationCategories: (params?: {
+    dept_building_id?: number | null
+    start_date?: string
+    end_date?: string
+      }) =>
+    http.get(buildApiUrl('/admin-dashboard/notifications/categories'), { params }),
+  getAdminNotificationSignalVolume: (params?: {
+    dept_building_id?: number | null
+    start_date?: string
+    end_date?: string
+    granularity?: 'hour' | 'day' | 'month' | 'year'
+  }) =>
+    http.get(buildApiUrl('/admin-dashboard/notifications/signals'), { params }),
+  getAdminSensorUsageTrend: (params?: {
+    months?: number
+    dept_building_id?: number | null
+  }) => http.get(buildApiUrl('/admin-dashboard/sensors/usage-trend'), { params }),
+
+  // 🔹 Shared
+  getDepartmentBuildings: () => http.get(buildApiUrl(API_ENDPOINTS.DEPARTMENT_BUILDINGS)),
 }
 
 export default api

@@ -192,7 +192,7 @@ const chartOptions = computed(() => {
 <style scoped>
 .chart-container {
   width: 100%;
-  height: 420px;
+  height: auto;
   border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(145deg, #ffffff, #f3f8ff);

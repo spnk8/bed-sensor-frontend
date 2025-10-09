@@ -75,7 +75,7 @@
       <div class="row q-col-gutter-md">
         <q-card class="col q-pa-md card-chart">
           <div class="text-subtitle1 text-bold q-mb-sm text-primary">แนวโน้มการ Admit (30 วัน)</div>
-          <div class="chart-container" style="height: 300px">
+          <div class="chart-container">
             <LineChart :chart-data="admitLineChart" />
           </div>
         </q-card>
@@ -103,8 +103,21 @@
           <div class="text-subtitle1 text-bold q-mb-sm text-primary">
             แนวโน้มการแจ้งเตือนในแต่ละเตียง (30 วัน)
           </div>
-          <div class="chart-container" style="height: 420px">
+          <div class="chart-container" style="height: 100%">
             <AlertHeatmap :chartData="alertHeatmapData" />
+          </div>
+        </q-card>
+      </div>
+    </div>
+    <!-- ✅ แนวโน้มระยะเวลาพักรักษาเฉลี่ย -->
+    <div v-else-if="selectedTopic === 'แนวโน้มระยะเวลาพักรักษาเฉลี่ย'">
+      <div class="row q-col-gutter-md">
+        <q-card class="col q-pa-md card-chart">
+          <div class="text-subtitle1 text-bold q-mb-sm text-primary">
+            แนวโน้มระยะเวลาพักรักษาเฉลี่ย (รายเดือน)
+          </div>
+          <div class="chart-container" style="height: 320px">
+            <AvgStayLineChart :chart-data="avgStayTrendData" />
           </div>
         </q-card>
       </div>
@@ -124,10 +137,16 @@ import BarChart from 'components/charts/nurse/BarChart.vue'
 import LineChart from 'components/charts/nurse/LineChart.vue'
 import LineChartInOut from 'components/charts/nurse/InOutLineChart.vue'
 import AlertHeatmap from 'components/charts/nurse/AlertHeatmap.vue'
+import AvgStayLineChart from 'components/charts/nurse/AvgStayLineChart.vue'
 
 // --- State ---
 const selectedTopic = ref('ภาพรวม')
-const topicOptions = ['ภาพรวม', 'แนวโน้มการเข้า-ออกผู้ป่วย', 'แนวโน้มการแจ้งเตือน']
+const topicOptions = [
+  'ภาพรวม',
+  'แนวโน้มการเข้า-ออกผู้ป่วย',
+  'แนวโน้มการแจ้งเตือน',
+  'แนวโน้มระยะเวลาพักรักษาเฉลี่ย',
+]
 
 const isSiteMode = ref(false)
 
@@ -162,8 +181,8 @@ const inOutChart = ref<{ labels: string[]; datasets: LineDataset[] }>({
   labels: [],
   datasets: [],
 })
-
 const alertHeatmapData = ref([])
+const avgStayTrendData = ref<{ month: string; avgStayDays: number }[]>([])
 
 // --- Auth ---
 const authStore = useAuthStore()
@@ -292,6 +311,7 @@ async function fetchInOut() {
     isLoading.value = false
   }
 }
+
 async function fetchAlertHeatmap() {
   if (!username.value) return
   try {
@@ -305,6 +325,19 @@ async function fetchAlertHeatmap() {
   }
 }
 
+async function fetchAvgStayTrend() {
+  if (!username.value) return
+  try {
+    isLoading.value = true
+    const res = await api.getAvgStayTrend(username.value, isSiteMode.value)
+    avgStayTrendData.value = res.data
+  } catch (err) {
+    console.error('fetchAvgStayTrend error', err)
+  } finally {
+    isLoading.value = false
+  }
+}
+
 function handleTopicChange() {
   if (selectedTopic.value === 'แนวโน้มการเข้า-ออกผู้ป่วย') {
     inOutChart.value = { labels: [], datasets: [] }
@@ -313,6 +346,11 @@ function handleTopicChange() {
   } else if (selectedTopic.value === 'แนวโน้มการแจ้งเตือน') {
     alertHeatmapData.value = []
     void fetchAlertHeatmap()
+    void fetchAll()
+  } else if (selectedTopic.value === 'แนวโน้มระยะเวลาพักรักษาเฉลี่ย') {
+    avgStayTrendData.value = []
+    void fetchAvgStayTrend()
+    void fetchAll()
   } else {
     void fetchAll()
   }
@@ -325,6 +363,9 @@ function toggleSiteMode() {
     void fetchAll()
   } else if (selectedTopic.value === 'แนวโน้มการแจ้งเตือน') {
     void fetchAlertHeatmap()
+    void fetchAll()
+  } else if (selectedTopic.value === 'แนวโน้มระยะเวลาพักรักษาเฉลี่ย') {
+    void fetchAvgStayTrend()
     void fetchAll()
   } else {
     void fetchAll()
