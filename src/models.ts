@@ -54,10 +54,14 @@ export interface SiteType {
 export interface Building {
   id: number
   build_name: string
+  building_name?: string
+  building_name_en?: string
   lat: number
   lng: number
   site_id: number | null
   global_id: number
+  floor_count?: number
+  remark?: string
 }
 export interface Profile {
   id: number
@@ -255,6 +259,7 @@ export interface DepartmentBuildingDTO {
   id: number
   building: { id: number; build_name: string }
   floor: { id: number; floor_name: string }
+  floor_number?: number | null // ✅ New floor system
 }
 
 export interface DepartmentBuildingMappingResponse {
@@ -271,7 +276,8 @@ export interface DepartmentBuildingMappingResponse {
 
 export interface DepartmentDTO {
   id: number
-  department_name: string
+  name: string // ✅ Property from backend entity
+  department_name: string // Legacy support
   departmentBuildings: DepartmentBuildingDTO[]
 }
 
@@ -280,7 +286,7 @@ export interface DepartmentFormPayload {
   department_name: string
   building_ids?: number[]
   floor_ids?: number[]
-  mappings?: { building_id: number; floor_id: number }[]
+  mappings?: { building_id: number; floor_id?: number; floor_number?: number }[]
 }
 
 export interface DepartmentMappingResponse {
@@ -289,6 +295,7 @@ export interface DepartmentMappingResponse {
   department: { id: number; name: string }
   building?: { id?: number; build_name?: string }
   floor?: { id?: number; floor_name?: string }
+  floor_number?: number | null // ✅ New floor system
 }
 
 export interface Bed {
@@ -304,7 +311,8 @@ export interface Bed {
     id: number
     department?: { id: number; name: string }
     building?: { id: number; build_name: string }
-    floor?: { id: number; floor_name: string }
+    floor?: { id: number; floor_name: string } // deprecated, for backward compatibility
+    floor_number?: number | null // ✅ New floor system
   }
 }
 

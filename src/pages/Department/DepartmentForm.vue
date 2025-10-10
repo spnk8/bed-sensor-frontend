@@ -44,7 +44,7 @@
             <div class="col-9">
               <q-select
                 v-model="selectedBuildings"
-                :options="buildingStore.buildings"
+                :options="availableBuildings"
                 option-label="build_name"
                 option-value="id"
                 filled
@@ -54,6 +54,7 @@
                 map-options
                 @update:model-value="onBuildingSelected"
                 :rules="[(val) => val?.length > 0 || 'กรุณาเลือกตึก']"
+                hint="หลังจากเลือกตึกแรก จะแสดงเฉพาะตึกใน site เดียวกัน"
               />
             </div>
           </div>
@@ -66,15 +67,13 @@
             <div class="col-9">
               <q-select
                 v-model="buildingFloorMap[bId]"
-                :options="floorStore.floors"
-                option-label="floor_name"
-                option-value="id"
+                :options="getFloorOptions(bId)"
                 filled
                 dense
                 multiple
                 emit-value
-                map-options
                 :rules="[(val) => val?.length > 0 || 'กรุณาเลือกชั้น']"
+                hint="เลือกหมายเลขชั้น (1, 2, 3, ...)"
               />
             </div>
           </div>
@@ -91,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, onMounted, watch, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
 import { useFloorStore } from 'src/stores/locationStore/floorStore'
@@ -108,6 +107,24 @@ const selectedBuildings = ref<number[]>([])
 const buildingFloorMap = reactive<Record<number, number[]>>({})
 const editingId = ref<number | null>(null)
 
+// กรองตึกให้เหลือแค่ site เดียวกัน
+const availableBuildings = computed(() => {
+  // ถ้ายังไม่เลือกตึกไหน ให้แสดงทั้งหมด
+  if (selectedBuildings.value.length === 0) {
+    return buildingStore.buildings
+  }
+  
+  // หา site_id ของตึกแรกที่เลือก
+  const firstBuildingId = selectedBuildings.value[0]
+  const firstBuilding = buildingStore.buildings.find(b => b.id === firstBuildingId)
+  const siteId = firstBuilding?.site_id
+  
+  if (!siteId) return buildingStore.buildings
+  
+  // กรองให้เหลือแค่ตึกที่มี site_id เดียวกัน
+  return buildingStore.buildings.filter(b => b.site_id === siteId)
+})
+
 // เมื่อเลือกตึก → โหลดชั้นที่สัมพันธ์กับตึก
 const onBuildingSelected = (bIds: number[]) => {
   // ลบตึกที่ไม่ได้เลือกออก
@@ -119,6 +136,21 @@ const onBuildingSelected = (bIds: number[]) => {
   bIds.forEach((bId) => {
     if (!buildingFloorMap[bId]) buildingFloorMap[bId] = []
   })
+}
+
+// สร้าง floor options ตามจำนวนชั้นของแต่ละตึก
+const getFloorOptions = (buildingId: number) => {
+  const building = buildingStore.buildings.find((b) => b.id === buildingId)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const floorCount = (building as any)?.floor_count || 1
+  const options = []
+  for (let i = 1; i <= floorCount; i++) {
+    options.push({
+      label: `ชั้น ${i}`,
+      value: i
+    })
+  }
+  return options
 }
 
 const cancelForm = () => router.go(-1)
@@ -152,7 +184,10 @@ const submitForm = async () => {
   }
 
   const mappings = selectedBuildings.value.flatMap((bId) =>
-    (buildingFloorMap[bId] ?? []).map((fId) => ({ building_id: bId, floor_id: fId })),
+    (buildingFloorMap[bId] ?? []).map((floorNum) => ({ 
+      building_id: bId, 
+      floor_number: floorNum  // ✅ ใช้ floor_number แทน floor_id
+    })),
   )
 
   const payload: DepartmentFormPayload = { department_name: form.department_name, mappings }
@@ -180,22 +215,32 @@ onMounted(async () => {
   if (id) {
     editingId.value = id
     const dept = await departmentStore.fetchDepartmentById(id)
+    console.log('🔍 Fetched department:', dept)
     if (dept) {
-      form.department_name = dept.department_name
+      // ✅ API returns 'name' property, not 'department_name'
+      form.department_name = dept.name
+      console.log('📝 Set department_name to:', dept.name)
 
       // clear ก่อน
       selectedBuildings.value = []
       Object.keys(buildingFloorMap).forEach((k) => delete buildingFloorMap[Number(k)])
 
-      // ✅ preload ทุก mapping
+      // ✅ preload ทุก mapping - ใช้ floor_number แทน floor.id
       dept.departmentBuildings.forEach((db) => {
+        console.log('🏢 Processing building:', db.building.build_name, 'floor:', db.floor_number)
         const bId = db.building.id
-        const fId = db.floor.id
+        const floorNum = db.floor_number
 
         if (!selectedBuildings.value.includes(bId)) selectedBuildings.value.push(bId)
         if (!buildingFloorMap[bId]) buildingFloorMap[bId] = []
-        if (!buildingFloorMap[bId].includes(fId)) buildingFloorMap[bId].push(fId)
+        if (floorNum != null && !buildingFloorMap[bId].includes(floorNum)) {
+          buildingFloorMap[bId].push(floorNum)
+        }
       })
+      console.log('✅ selectedBuildings:', selectedBuildings.value)
+      console.log('✅ buildingFloorMap:', buildingFloorMap)
+    } else {
+      console.log('❌ Department not found')
     }
   }
 })

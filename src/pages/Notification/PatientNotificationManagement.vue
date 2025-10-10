@@ -8,7 +8,31 @@
           :size="size"
           name="notifications"
           class="text-h5 q-mr-sm"
-          style="display: inline-block; vertical-align: middle"
+          style="display: inline-block; verticacons// Fetc// Fetch   try {
+    loading.value = true
+
+    console.log('🔄 [Notification] Starting fetchPatients (v2)...')
+    console.log('👤 [Frontend] Current user:', authStore.currentUser)
+    console.log('🏥 [Frontend] User department_id:', authStore.currentUser?.department_id)ts
+const fetchPatients = async () => {
+  try {
+    loading.value = true
+
+    console.log('🔄 [Notification] Starting fetchPatients...')
+    console.log('👤 [Frontend] Current user:', authStore.currentUser)
+    console.log('🏥 [Frontend] User department_id:', authStore.currentUser?.department_id)ts
+const fetchPatients = async () => {
+  try {
+    loading.value = true
+
+    console.log('🔄 [Frontend NotificationManagement] Starting fetchPatients...')
+    console.log('👤 [Frontend] Current user:', authStore.currentUser)
+    console.log('🏥 [Frontend] User department_id:', authStore.currentUser?.department_id)atients = async () => {
+  try {
+    loading.value = true
+
+    console.log('🔄 [Frontend NotificationManagement] Starting fetchPatients...')
+    console.log('👤 [Frontend] Current user:', authStore.currentUser)n: middle"
         />
       </div>
       <q-toolbar-title class="form-title">
@@ -388,12 +412,35 @@ const fetchPatients = async () => {
     const userRole = authStore.currentUser?.roles_code
     const userDeptId = authStore.currentUser?.department_id
 
-    if (userRole === 'nurse' && userDeptId) {
+    console.log('🔍 [Frontend] Filtering logic:', {
+      userRole,
+      userDeptId,
+      isNurse: userRole === 'US', // 'US' = User/Nurse role
+      hasDeptId: !!userDeptId
+    })
+
+    // Check if user is nurse (roles_code = 'US')
+    if (userRole === 'US' && userDeptId) {
       // Nurse: เห็นเฉพาะ department ตัวเอง (status = 1)
+      console.log('👨‍⚕️ [Frontend] Nurse mode - filtering by department_id:', userDeptId)
+      
+      // แสดงข้อมูลผู้ป่วยทั้งหมดก่อนกรอง
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      patients.value = response.data.filter((p: any) =>
-        p.department_id === userDeptId && p.status === 1
-      )
+      console.log('📋 [Frontend] All patients before filter:', response.data.map((p: any) => ({
+        id: p.patient_id,
+        name: p.name,
+        department_id: p.department_id,
+        status: p.status
+      })))
+      
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      patients.value = response.data.filter((p: any) => {
+        const match = p.department_id === userDeptId && p.status === 1
+        if (!match) {
+          console.log(`❌ Filtered out patient ${p.patient_id} (dept: ${p.department_id}, status: ${p.status})`)
+        }
+        return match
+      })
       console.log(`✅ [Frontend] Nurse - Filtered to ${patients.value.length} patients for department ${userDeptId}`)
     } else {
       // Admin หรือ role อื่น: เห็นทั้งหมด (status = 1)

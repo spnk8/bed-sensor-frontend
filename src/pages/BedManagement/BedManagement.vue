@@ -650,30 +650,41 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 }
 
 onMounted(async () => {
+  console.log('🏥 BedManagement onMounted started')
+  console.log('🛒 bedStore:', bedStore)
+  console.log('🛒 bedStore.fetchBeds:', typeof bedStore.fetchBeds)
   try {
     const userDepartmentId = authStore.currentUser?.department_id
     const userRoleId = authStore.currentUser?.role_id
+    console.log('👤 User info:', { userDepartmentId, userRoleId })
 
     // ถ้าเป็น Admin (role_id 2 หรือ 3) ให้ดึงข้อมูลทั้งหมด
     if (userRoleId === 2 || userRoleId === 3) {
-      await Promise.all([
-        bedStore.fetchBeds(),
-        patientStore.fetchAllPatients()
-      ])
+      console.log('🔑 Loading all data for admin')
+      console.log('📞 Calling bedStore.fetchBeds()...')
+      const bedsPromise = bedStore.fetchBeds()
+      console.log('📞 Calling patientStore.fetchAllPatients()...')
+      const patientsPromise = patientStore.fetchAllPatients()
+      console.log('⏳ Waiting for both promises...')
+      await Promise.all([bedsPromise, patientsPromise])
+      console.log('✅ Both promises completed')
     } else if (userDepartmentId) {
       // ดึงข้อมูลเฉพาะ department ของ user ที่ login
+      console.log('🏢 Loading data for department:', userDepartmentId)
       await Promise.all([
         bedStore.fetchBedsByDepartment(userDepartmentId),
         patientStore.fetchPatientsByDepartment(userDepartmentId)
       ])
     } else {
       // ถ้าไม่มี department_id และไม่ใช่ Admin ให้ดึงข้อมูลทั้งหมด
+      console.log('📊 Loading all data (fallback)')
       await Promise.all([
         bedStore.fetchBeds(),
         patientStore.fetchAllPatients()
       ])
     }
 
+    console.log('🛏️ Beds from store:', bedStore.beds.length)
     beds.value = bedStore.beds.map((b: typeof bedStore.beds[0]) => ({
       bed_id: b.bed_id,
       department_building_id: b.department_building_id,
@@ -681,11 +692,17 @@ onMounted(async () => {
       department_id: (b as any).departmentBuilding?.department_id ?? (b as any).department_id,
       department_name: b.departmentBuilding?.department?.name ?? '-',
       building_name: b.departmentBuilding?.building?.build_name ?? '-',
-      floor_name: b.departmentBuilding?.floor?.floor_name ?? '-',
+      // ✅ แสดง floor_number แทน floor_name
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      floor_name: (b as any).departmentBuilding?.floor_number 
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? `ชั้น ${(b as any).departmentBuilding.floor_number}`
+        : '-',
       ...(b.patient_id && { patient: { name: `ผู้ป่วย ID: ${b.patient_id}` } }),
     }))
+    console.log('✅ Mapped beds.value:', beds.value.length)
   } catch (error) {
-    console.error('Error loading data:', error)
+    console.error('❌ Error loading data:', error)
   }
 })
 

@@ -95,14 +95,6 @@
                   <q-item
                     clickable
                     v-close-popup
-                    @click="router.push('/floor-form?build_id=' + building.id)"
-                  >
-                    <q-item-section>เพิ่มชั้น</q-item-section>
-                  </q-item>
-
-                  <q-item
-                    clickable
-                    v-close-popup
                     @click="router.push(`/building-form/${building.id}`)"
                   >
                     <q-item-section>แก้ไขตึก</q-item-section>
@@ -118,66 +110,65 @@
         </div>
       </div>
 
-      <!-- Right: Table Floor -->
+      <!-- Right: Building Details -->
       <div class="col-12 col-md-9" style="height: 100%">
-        <div class="table-wrapper" style="height: 100%">
-          <div
-            class="table-section-header row q-py-xs"
-            style="border-radius: 8px 8px 0 0; border: 1px solid #bbb; border-bottom: none"
-          >
-            <div class="col text-center">ID</div>
-            <div class="col text-center">Name</div>
-            <div class="col text-center">Name EN</div>
-            <div class="col text-center">Remark</div>
-            <div class="col text-center">Action</div>
-          </div>
-          <div
-            class="table-body"
-            style="
-              background: #fff;
-              border-radius: 0 0 8px 8px;
-              border: 1px solid #bbb;
-              border-top: none;
-              height: calc(100% - 48px);
-              overflow-y: auto;
-            "
-          >
-            <div
-              v-for="floor in selectedFloors"
-              :key="floor.id"
-              class="row items-center q-py-sm table-row"
-              style="border-bottom: 1px solid #eee"
-            >
-              <div class="col text-center">{{ floor.id }}</div>
-              <div class="col text-center">{{ floor.floor_name }}</div>
-              <div class="col text-center">{{ floor.floor_name_en }}</div>
-              <div class="col text-center">{{ floor.remark }}</div>
-              <div class="col text-center">
-                <q-btn
-                  flat
-                  dense
-                  color="primary"
-                  icon="create"
-                  size="sm"
-                  @click="editFloor(floor.id)"
-                >
-                  <q-tooltip>แก้ไขชั้น</q-tooltip>
-                </q-btn>
-                <q-btn
-                  flat
-                  dense
-                  color="negative"
-                  icon="delete"
-                  size="sm"
-                  @click="handleDeleteFloor(floor.id)"
-                >
-                  <q-tooltip>ลบชั้น</q-tooltip>
-                </q-btn>
+        <div class="building-details-card">
+          <div v-if="selectedBuilding" class="q-gutter-lg">
+            <div class="text-h5 text-weight-medium text-primary q-mb-md">
+              <q-icon name="apartment" class="q-mr-sm" />
+              ข้อมูลอาคาร
+            </div>
+            
+            <!-- Building Name Card -->
+            <q-card flat bordered class="detail-card">
+              <q-card-section>
+                <div class="text-caption text-grey-7 q-mb-xs">
+                  <q-icon name="business" size="xs" class="q-mr-xs" />
+                  ชื่อออาคาร
+                </div>
+                <div class="text-h6 text-weight-medium">{{ selectedBuilding.build_name }}</div>
+              </q-card-section>
+            </q-card>
+
+            <!-- Floor Count and Remark Cards -->
+            <div class="row q-col-gutter-md">
+              <div class="col-12 col-md-6">
+                <q-card flat bordered class="detail-card floor-card">
+                  <q-card-section>
+                    <div class="text-caption text-grey-7 q-mb-sm">
+                      <q-icon name="layers" size="xs" class="q-mr-xs" />
+                      จำนวนชั้น
+                    </div>
+                    <div class="text-h4 text-primary text-weight-bold q-mb-xs">
+                      {{ selectedBuilding.floor_count || 1 }} ชั้น
+                    </div>
+                    <div class="text-caption text-grey-6">
+                      <q-icon name="arrow_upward" size="xs" class="q-mr-xs" />
+                      ชั้น 1 ถึงชั้น {{ selectedBuilding.floor_count || 1 }}
+                    </div>
+                  </q-card-section>
+                </q-card>
+              </div>
+              
+              <div class="col-12 col-md-6">
+                <q-card flat bordered class="detail-card">
+                  <q-card-section>
+                    <div class="text-caption text-grey-7 q-mb-xs">
+                      <q-icon name="comment" size="xs" class="q-mr-xs" />
+                      หมายเหตุ
+                    </div>
+                    <div class="text-body1">
+                      {{ selectedBuilding.remark || '-' }}
+                    </div>
+                  </q-card-section>
+                </q-card>
               </div>
             </div>
-            <div v-if="!selectedFloors.length" class="q-pa-md text-grey-5 text-center">
-              ไม่มีข้อมูลชั้นอาคาร
-            </div>
+          </div>
+          
+          <div v-else class="empty-state">
+            <q-icon name="apartment" size="80px" color="grey-4" />
+            <div class="text-h6 text-grey-5 q-mt-md">กรุณาเลือกอาคารเพื่อดูรายละเอียด</div>
           </div>
         </div>
       </div>
@@ -186,20 +177,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, type Ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useBuildingStore } from 'src/stores/locationStore/buildingStore'
-import { useFloorStore } from 'src/stores/locationStore/floorStore'
 import { storeToRefs } from 'pinia'
-import type { Floor } from 'src/models'
 import { useDialogStore } from 'stores/dialogStore/dialogStore'
 
 const route = useRoute()
 const router = useRouter()
 const dialogStore = useDialogStore()
 const buildingStore = useBuildingStore()
-const floorStore = useFloorStore()
-const floors = storeToRefs(floorStore).floors as Ref<Floor[]>
+const { buildings } = storeToRefs(buildingStore)
 const siteId = ref<number | null>(null)
 const currentBuildingId = ref<number | null>(null)
 const search = ref('')
@@ -208,12 +196,9 @@ onMounted(async () => {
   siteId.value = Number(route.query.site_id)
 
   await buildingStore.fetchBuildings()
-  await floorStore.fetchFloors()
-
-  console.log('🧱 floors:', floors.value)
 
   // เลือก building แรกของ site เป็น default
-  const buildingsForSite = buildingStore.buildings.filter((b) => b.site_id === siteId.value)
+  const buildingsForSite = buildings.value.filter((b) => b.site_id === siteId.value)
   if (buildingsForSite.length > 0) {
     currentBuildingId.value = buildingsForSite[0]?.id ?? null
   }
@@ -221,37 +206,24 @@ onMounted(async () => {
 
 // Buildings ที่กรองด้วย siteId และ search
 const filteredBuildings = computed(() => {
-  const buildings = buildingStore.buildings.filter((b) => b.site_id === siteId.value)
-  if (!search.value) return buildings
+  const buildingsList = buildings.value.filter((b) => b.site_id === siteId.value)
+  if (!search.value) return buildingsList
   const term = search.value.toLowerCase()
-  return buildings.filter((b) => b.build_name.toLowerCase().includes(term))
+  return buildingsList.filter((b) => b.build_name.toLowerCase().includes(term))
 })
 
-// Floors ของ building ที่ถูกเลือก
-const selectedFloors = computed(() => {
-  return floors.value.filter((f) => f.building?.id === currentBuildingId.value)
+// Building ที่ถูกเลือก
+const selectedBuilding = computed(() => {
+  return buildings.value.find((b) => b.id === currentBuildingId.value)
 })
 
 function selectBuilding(id: number) {
   currentBuildingId.value = id
-  console.log('🔁 Changed building to:', id)
-  console.log('📦 Floors for this building:', selectedFloors.value)
-}
-
-async function editFloor(floorId: number) {
-  await router.push(`/floor-form/${floorId}`)
-}
-
-const handleDeleteFloor = async (id: number) => {
-  const confirmed = await dialogStore.openDialog('คุณต้องการลบ Floor นี้หรือไม่?', 'confirm-cancel')
-  if (confirmed) {
-    await floorStore.deleteFloor(id)
-  }
 }
 
 const handleDeleteBuilding = async (id: number) => {
   const confirmed = await dialogStore.openDialog(
-    'คุณต้องการลบตึกนี้หรือไม่?\n⚠️ หมายเหตุ: เมื่อคุณลบตึก ข้อมูลชั้น (Floor) ทั้งหมดภายในตึกนี้จะถูกลบไปด้วย',
+    'คุณต้องการลบตึกนี้หรือไม่?',
     'confirm-cancel',
   )
   if (confirmed) {
@@ -308,5 +280,40 @@ const handleDeleteBuilding = async (id: number) => {
 }
 .table-body .table-row:hover {
   background: #ececec;
+}
+
+/* Building Details Styling */
+.building-details-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e0e0e0;
+  padding: 24px;
+  height: 100%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.detail-card {
+  border-radius: 8px;
+  border: 1px solid #e8e8e8;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #fafafa 0%, #ffffff 100%);
+}
+
+.detail-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.floor-card {
+  background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%);
+  border: 1px solid #d0e4ff;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
 }
 </style>

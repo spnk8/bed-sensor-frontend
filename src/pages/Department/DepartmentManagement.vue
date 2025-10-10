@@ -124,8 +124,16 @@ const confirmDelete = async (id: number) => {
     'confirm-cancel',
   )
   if (isConfirmed) {
-    await departmentStore.deleteDepartment(id)
-    // ไม่ต้องเซ็ต rows เอง เพราะ rows อ่านจาก store โดยตรง
+    try {
+      await departmentStore.deleteDepartment(id)
+      // ไม่ต้องเซ็ต rows เอง เพราะ rows อ่านจาก store โดยตรง
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      // Show error message to user
+      const errorMessage =
+        error?.response?.data?.message || error?.message || 'เกิดข้อผิดพลาดในการลบแผนก'
+      await dialogStore.openDialog(errorMessage, 'confirm')
+    }
   }
 }
 
@@ -145,24 +153,41 @@ const columns = [
     sortable: true,
   },
   {
-    name: 'building',
-    label: 'ชื่อตึก',
-    field: (row: DepartmentDTO) =>
-      row.departmentBuildings && row.departmentBuildings.length
-        ? row.departmentBuildings.map((b) => b.building.build_name).join(', ')
-        : '-',
+    name: 'location',
+    label: 'ตำแหน่ง',
+    field: (row: DepartmentDTO) => {
+      if (row.departmentBuildings && row.departmentBuildings.length) {
+        // Group by building
+        const buildingMap = new Map<number, { name: string; floors: number[] }>()
+        
+        row.departmentBuildings.forEach((b) => {
+          const buildingId = b.building.id
+          const buildingName = b.building.build_name
+          const floorNum = b.floor_number
+          
+          if (!buildingMap.has(buildingId)) {
+            buildingMap.set(buildingId, { name: buildingName, floors: [] })
+          }
+          
+          if (floorNum != null) {
+            buildingMap.get(buildingId)!.floors.push(floorNum)
+          }
+        })
+        
+        // Format output: "ตึกอายุรกรรม ชั้น 2,4,6,7"
+        return Array.from(buildingMap.values())
+          .map((b) => {
+            if (b.floors.length === 0) return `${b.name} -`
+            // Sort floors numerically
+            const sortedFloors = b.floors.sort((a, b) => a - b)
+            return `${b.name} ชั้น ${sortedFloors.join(',')}`
+          })
+          .join(', ')
+      }
+      return '-'
+    },
     align: 'center' as const,
-    sortable: true,
-  },
-  {
-    name: 'floor',
-    label: 'ชั้น',
-    field: (row: DepartmentDTO) =>
-      row.departmentBuildings && row.departmentBuildings.length
-        ? row.departmentBuildings.map((b) => b.floor.floor_name).join(', ')
-        : '-',
-    align: 'center' as const,
-    sortable: true,
+    sortable: false,
   },
   {
     name: 'manage',
