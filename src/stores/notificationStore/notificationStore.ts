@@ -125,9 +125,18 @@ export const useNotification = defineStore('notificationStore', () => {
   // ยืนยัน notification เดี่ยว
   const confirmNotification = async (id: number) => {
     try {
-      const response = await axios.post(`${apiUrl}/${id}/confirm`, {
-        user_id: authStore.currentUser?.id || 0,
-      })
+      console.log('🔥🔥🔥 NEW CODE LOADED - USING API INSTANCE 🔥🔥🔥')
+      logger.log(`🔔 [Frontend] Confirming notification ${id}...`)
+
+      const url = `${apiUrl}/${id}/confirm`
+      const payload = { user_id: authStore.currentUser?.id || 0 }
+
+      logger.log(`📤 [Frontend] POST ${url}`, payload)
+
+      const response = await api.post(url, payload)
+
+      logger.log(`📥 [Frontend] Response status: ${response.status}`)
+      logger.log(`✅ [Frontend] Confirm response:`, response.data)
 
       if (response.data.success) {
         removeNotification(id)
@@ -144,10 +153,18 @@ export const useNotification = defineStore('notificationStore', () => {
 
         return { success: true, message: response.data.message }
       } else {
+        logger.error(`❌ [Frontend] Confirm failed:`, response.data.message)
         return { success: false, message: response.data.message }
       }
-    } catch {
-      return { success: false, message: 'เกิดข้อผิดพลาดในการเชื่อมต่อ' }
+    } catch (error: unknown) {
+      logger.error(`❌ [Frontend] Error confirming notification:`, error)
+      const err = error as { message?: string; response?: { data?: { message?: string }; status?: number } }
+      logger.error(`❌ [Frontend] Error details:`, {
+        message: err.message,
+        response: err.response?.data,
+        status: err.response?.status,
+      })
+      return { success: false, message: err.response?.data?.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ' }
     }
   }
 

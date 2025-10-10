@@ -16,12 +16,14 @@ export const useDepartmentStore = defineStore('department', () => {
   function normalizeDepartment(item: DepartmentMappingResponse): DepartmentDTO {
     return {
       id: item.department?.id ?? item.department_id ?? 0,
+      name: item.department?.name ?? '', // ✅ Property from backend entity
       department_name: item.department?.name ?? '', // ✅ ให้ตรง backend
       departmentBuildings: [
         {
           id: item.id,
           building: { id: item.building?.id ?? 0, build_name: item.building?.build_name ?? '' },
           floor: { id: item.floor?.id ?? 0, floor_name: item.floor?.floor_name ?? '' },
+          floor_number: item.floor_number ?? null, // ✅ Include floor_number
         },
       ],
     }
@@ -46,6 +48,7 @@ export const useDepartmentStore = defineStore('department', () => {
         if (!deptMap.has(deptId)) {
           deptMap.set(deptId, {
             id: deptId,
+            name: item.department?.name ?? '', // ✅ Property from backend entity
             department_name: item.department?.name ?? '',
             departmentBuildings: [],
           })
@@ -56,6 +59,7 @@ export const useDepartmentStore = defineStore('department', () => {
           id: item.id,
           building: { id: item.building?.id ?? 0, build_name: item.building?.build_name ?? '' },
           floor: { id: item.floor?.id ?? 0, floor_name: item.floor?.floor_name ?? '' },
+          floor_number: item.floor_number ?? null, // ✅ Include floor_number
         })
       })
 
@@ -71,29 +75,55 @@ export const useDepartmentStore = defineStore('department', () => {
     loading.value = true
     error.value = null
     try {
-      // ✅ ใช้ /departments/:id แทน /department-buildings/:id
-      const res = await axios.get<
-        DepartmentMappingResponse & {
-          departmentBuildings?: {
-            id: number
-            building: { id: number; build_name: string }
-            floor: { id: number; floor_name: string }
-          }[]
-        }
-      >(`${buildApiUrl(API_ENDPOINTS.DEPARTMENTS)}/${id}`)
+      // ✅ Use /department-buildings endpoint to get full relations
+      const res = await axios.get<DepartmentMappingResponse[]>(apiUrl)
 
-      const dept = res.data
+      console.log('🌐 All department buildings:', res.data)
+      console.log('🔍 Looking for department_id:', id)
+
+      // Filter by department_id
+      const filtered = res.data.filter((item) => {
+        const itemDeptId = item.department?.id ?? item.department_id
+        console.log('Checking item dept_id:', itemDeptId, 'vs', id)
+        return itemDeptId === id
+      })
+
+      console.log('✅ Filtered department buildings:', filtered)
+
+      if (!filtered || filtered.length === 0) {
+        console.log('❌ No department buildings found for id:', id)
+        return null
+      }
+
+      // Group by department and build DepartmentDTO
+      const firstItem = filtered[0]
+      if (!firstItem) {
+        console.log('❌ First item is undefined')
+        return null
+      }
+
+      const deptId = firstItem.department?.id ?? firstItem.department_id
+      const deptName = firstItem.department?.name ?? ''
 
       const normalized: DepartmentDTO = {
-        id: dept.department?.id ?? dept.department_id,
-        department_name: dept.department?.name ?? '',
-        departmentBuildings: (dept.departmentBuildings ?? []).map((db) => ({
+        id: deptId,
+        name: deptName,
+        department_name: deptName,
+        departmentBuildings: filtered.map((db) => ({
           id: db.id,
-          building: { id: db.building.id, build_name: db.building.build_name },
-          floor: { id: db.floor.id, floor_name: db.floor.floor_name },
+          building: {
+            id: db.building?.id ?? 0,
+            build_name: db.building?.build_name ?? '',
+          },
+          floor: {
+            id: db.floor?.id ?? 0,
+            floor_name: db.floor?.floor_name ?? '',
+          },
+          floor_number: db.floor_number ?? null,
         })),
       }
 
+      console.log('✨ Normalized department:', normalized)
       currentDepartment.value = normalized
       return normalized
     } catch (err) {

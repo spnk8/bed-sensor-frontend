@@ -21,11 +21,15 @@ export const useBedStore = defineStore('bed', () => {
     loading.value = true
     error.value = null
     try {
+      console.log('🔄 Fetching all beds from API...')
       const res = await axios.get(buildApiUrl(API_ENDPOINTS.BEDS))
+      console.log('📥 Beds API response:', res.data.length, 'beds')
       beds.value = res.data.map(flattenBed)
+      console.log('✅ Beds stored:', beds.value.length)
     } catch (err: unknown) {
       const axiosErr = err as AxiosError
       error.value = axiosErr.message || 'Failed to fetch beds'
+      console.error('❌ Error fetching beds:', error.value)
     } finally {
       loading.value = false
     }

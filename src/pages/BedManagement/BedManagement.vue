@@ -183,7 +183,7 @@
               <q-item v-bind="scope.itemProps">
                 <q-item-section>
                   <q-item-label>{{ scope.opt.patient.name }}</q-item-label>
-                  <q-item-label caption>{{ scope.opt.patient.hn }} | อายุ {{ scope.opt.patient.age }} ปี</q-item-label>
+                  <q-item-label caption>{{ scope.opt.patient.hn }} | {{ scope.opt.patient.department_name || '-' }}</q-item-label>
                 </q-item-section>
               </q-item>
             </template>
@@ -294,7 +294,7 @@ const filteredBeds = computed(() => {
   })
 })
 
-// Available patients (ผู้ป่วยที่ยังไม่ได้อยู่ในเตียงใด)
+// Available patients (ผู้ป่วยที่ยังไม่ได้อยู่ในเตียงใด และ department ตรงกับเตียง)
 const availablePatients = computed(() => {
   // ใช้ข้อมูลผู้ป่วยจาก patient store
   const allPatients = patientStore.patients
@@ -308,18 +308,36 @@ const availablePatients = computed(() => {
     })
     .filter(id => id !== null)
 
-  // Filter ผู้ป่วยที่ยังไม่ได้ใช้
+  // ✅ กรองผู้ป่วยที่ยังไม่ได้ใช้ และ department_id ตรงกับเตียงที่เลือก
   return allPatients
-    .filter(patient => patient.patient_id && !usedPatientIds.includes(patient.patient_id))
-    .map(patient => ({
-      label: `${patient.name} (ID: ${patient.patient_id})`,
-      value: patient.patient_id,
-      patient: {
-        id: patient.patient_id,
-        name: patient.name,
-        hn: `ID-${patient.patient_id}`
+    .filter(patient => {
+      if (!patient.patient_id || usedPatientIds.includes(patient.patient_id)) {
+        return false
       }
-    }))
+      // ✅ เช็คว่า department_id ของผู้ป่วยตรงกับเตียงหรือไม่
+      if (selectedBed.value) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const bedDeptId = (selectedBed.value as any).department_id
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return (patient as any).department_id === bedDeptId
+      }
+      return true
+    })
+    .map(patient => {
+      // ใช้ department_name จากเตียงที่เลือก
+      const deptName = selectedBed.value?.department_name || 'ไม่ระบุ'
+
+      return {
+        label: `${patient.name} (ID: ${patient.patient_id})`,
+        value: patient.patient_id,
+        patient: {
+          id: patient.patient_id,
+          name: patient.name,
+          hn: `ID-${patient.patient_id}`,
+          department_name: deptName
+        }
+      }
+    })
 })
 
 // Assign patient function
@@ -389,14 +407,19 @@ const removePatientFromTransferDialog = async () => {
   await removePatient(selectedBed.value)
 }
 
-// Computed สำหรับตัวเลือกเตียงที่ว่าง
+// Computed สำหรับตัวเลือกเตียงที่ว่าง (และ department ตรงกัน)
 const availableBedsOptions = computed(() => {
   const availableBeds = beds.value
     .filter(bed => {
       const isEmpty = !bed.patient?.name
       const isDifferentBed = bed.bed_id !== selectedBed.value?.bed_id
-      // console.log(`Bed ${bed.bed_id}: isEmpty=${isEmpty}, isDifferentBed=${isDifferentBed}, patient:`, bed.patient?.name)
-      return isEmpty && isDifferentBed
+      // ✅ เช็ค department_id ตรงกันด้วย
+      const sameDepartment = selectedBed.value
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? (bed as any).department_id === (selectedBed.value as any).department_id
+        : true
+      // console.log(`Bed ${bed.bed_id}: isEmpty=${isEmpty}, isDifferentBed=${isDifferentBed}, sameDepartment=${sameDepartment}, patient:`, bed.patient?.name)
+      return isEmpty && isDifferentBed && sameDepartment
     })
     .map(bed => ({
       label: `เตียง ${bed.bed_id} - ${bed.department_name}`,
@@ -419,6 +442,29 @@ const confirmTransferPatient = async () => {
     const targetId = typeof targetBedId.value === 'object' && targetBedId.value !== null
       ? (targetBedId.value as { value: number }).value
       : targetBedId.value
+
+    // ✅ หาข้อมูลเตียงปลายทาง
+    const targetBed = beds.value.find(b => b.bed_id === targetId)
+    if (!targetBed) {
+      Notify.create({
+        type: 'negative',
+        message: 'ไม่พบข้อมูลเตียงปลายทาง'
+      })
+      return
+    }
+
+    // ✅ เช็คว่า department_id ตรงกันหรือไม่
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const targetDeptId = (targetBed as any).department_id
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sourceDeptId = (selectedBed.value as any).department_id
+    if (targetDeptId !== sourceDeptId) {
+      Notify.create({
+        type: 'negative',
+        message: `ไม่สามารถย้ายได้: เตียงต้นทางอยู่แผนก ${sourceDeptId} ไม่ตรงกับเตียงปลายทางแผนก ${targetDeptId}`
+      })
+      return
+    }
 
     // console.log('Transfer - final targetId:', targetId)
 
@@ -478,6 +524,19 @@ const confirmAssignPatient = async () => {
     const selectedPatientData = patientStore.patients.find(p => p.patient_id === selectedPatient.value!.value)
     if (!selectedPatientData) {
       console.error('ไม่พบข้อมูลผู้ป่วย')
+      return
+    }
+
+    // ✅ เช็คว่า department_id ตรงกันหรือไม่
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const patientDeptId = (selectedPatientData as any).department_id
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bedDeptId = (selectedBed.value as any).department_id
+    if (patientDeptId !== bedDeptId) {
+      Notify.create({
+        type: 'negative',
+        message: `ไม่สามารถเชื่อมได้: ผู้ป่วยอยู่แผนก ${patientDeptId} ไม่ตรงกับเตียงแผนก ${bedDeptId}`
+      })
       return
     }
 
@@ -591,40 +650,59 @@ function getPaginationLabel(firstRowIndex: number, endRowIndex: number, totalRow
 }
 
 onMounted(async () => {
+  console.log('🏥 BedManagement onMounted started')
+  console.log('🛒 bedStore:', bedStore)
+  console.log('🛒 bedStore.fetchBeds:', typeof bedStore.fetchBeds)
   try {
     const userDepartmentId = authStore.currentUser?.department_id
     const userRoleId = authStore.currentUser?.role_id
+    console.log('👤 User info:', { userDepartmentId, userRoleId })
 
     // ถ้าเป็น Admin (role_id 2 หรือ 3) ให้ดึงข้อมูลทั้งหมด
     if (userRoleId === 2 || userRoleId === 3) {
-      await Promise.all([
-        bedStore.fetchBeds(),
-        patientStore.fetchAllPatients()
-      ])
+      console.log('🔑 Loading all data for admin')
+      console.log('📞 Calling bedStore.fetchBeds()...')
+      const bedsPromise = bedStore.fetchBeds()
+      console.log('📞 Calling patientStore.fetchAllPatients()...')
+      const patientsPromise = patientStore.fetchAllPatients()
+      console.log('⏳ Waiting for both promises...')
+      await Promise.all([bedsPromise, patientsPromise])
+      console.log('✅ Both promises completed')
     } else if (userDepartmentId) {
       // ดึงข้อมูลเฉพาะ department ของ user ที่ login
+      console.log('🏢 Loading data for department:', userDepartmentId)
       await Promise.all([
         bedStore.fetchBedsByDepartment(userDepartmentId),
         patientStore.fetchPatientsByDepartment(userDepartmentId)
       ])
     } else {
       // ถ้าไม่มี department_id และไม่ใช่ Admin ให้ดึงข้อมูลทั้งหมด
+      console.log('📊 Loading all data (fallback)')
       await Promise.all([
         bedStore.fetchBeds(),
         patientStore.fetchAllPatients()
       ])
     }
 
+    console.log('🛏️ Beds from store:', bedStore.beds.length)
     beds.value = bedStore.beds.map((b: typeof bedStore.beds[0]) => ({
       bed_id: b.bed_id,
       department_building_id: b.department_building_id,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      department_id: (b as any).departmentBuilding?.department_id ?? (b as any).department_id,
       department_name: b.departmentBuilding?.department?.name ?? '-',
       building_name: b.departmentBuilding?.building?.build_name ?? '-',
-      floor_name: b.departmentBuilding?.floor?.floor_name ?? '-',
+      // ✅ แสดง floor_number แทน floor_name
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      floor_name: (b as any).departmentBuilding?.floor_number
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ? `ชั้น ${(b as any).departmentBuilding.floor_number}`
+        : '-',
       ...(b.patient_id && { patient: { name: `ผู้ป่วย ID: ${b.patient_id}` } }),
     }))
+    console.log('✅ Mapped beds.value:', beds.value.length)
   } catch (error) {
-    console.error('Error loading data:', error)
+    console.error('❌ Error loading data:', error)
   }
 })
 

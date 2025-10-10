@@ -62,7 +62,7 @@
               </q-item-label>
 
               <q-separator />
-              
+
               <!-- Scrollable Content -->
               <div class="notification-scrollable-content">
                 <!-- แสดงข้อความสำหรับ Admin -->
@@ -95,7 +95,7 @@
                         ห้อง {{ noti.patientroom_id }}/เตียง {{ noti.patientbed_id }}
                       </div>
                     </div>
-                    
+
                     <!-- แถวที่สอง: ชื่อผู้ป่วย -->
                     <div class="row q-mb-sm">
                       <q-item-label caption class="notification-patient-large">
@@ -552,13 +552,21 @@ const notifications = computed(() => {
 })
 
 async function confirmNoti(id: number) {
-  const result = await notificationStore.confirmNotification(id)
+  console.log(`🔔 [Frontend MainLayout] confirmNoti called with ID: ${id}`)
 
-  if (result.success) {
-    // รีเฟรช patient data หลังจากยืนยัน
-    await patientStore.fetchAllPatients()
-  } else {
-    // Handle error silently or with proper error handling
+  try {
+    const result = await notificationStore.confirmNotification(id)
+
+    console.log(`✅ [Frontend MainLayout] Confirm result:`, result)
+
+    if (result.success) {
+      // รีเฟรช patient data หลังจากยืนยัน
+      await patientStore.fetchAllPatients()
+    } else {
+      console.error(`❌ [Frontend MainLayout] Confirm failed:`, result.message)
+    }
+  } catch (error) {
+    console.error(`❌ [Frontend MainLayout] Error in confirmNoti:`, error)
   }
 }
 

@@ -35,7 +35,6 @@
                 map-options
                 filled
                 dense
-                :disable="editingId !== null"
                 :rules="[(val) => !!val || 'กรุณาเลือกแผนก']"
               />
             </div>
@@ -56,7 +55,7 @@
                 dense
                 emit-value
                 map-options
-                :disable="editingId !== null || !form.departmentId"
+                :disable="!form.departmentId"
                 :rules="[(val) => !!val || 'กรุณาเลือกตึก']"
               />
             </div>
@@ -69,16 +68,16 @@
             </div>
             <div class="col-9">
               <q-select
-                v-model="form.floorId"
+                v-model="form.floorNumber"
                 :options="filteredFloors"
                 option-label="name"
-                option-value="id"
+                option-value="value"
                 emit-value
                 map-options
                 :disable="!form.buildingId"
                 filled
                 dense
-                :rules="[(val) => !!val || 'กรุณาเลือกชั้น']"
+                :rules="[(val) => val != null || 'กรุณาเลือกชั้น']"
               />
             </div>
           </div>
@@ -101,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useDepartmentStore } from 'src/stores/departmentStore/departmentStore'
 import { useBedStore } from 'src/stores/bedStore/bedStore'
@@ -118,26 +117,25 @@ const editingId = ref<number | null>(null)
 interface BedForm {
   departmentId: number | null
   buildingId: number | null
-  floorId: number | null
+  floorNumber: number | null
 }
 
 const form = ref<BedForm>({
   departmentId: null,
   buildingId: null,
-  floorId: null,
+  floorNumber: null,
 })
 
 // Load data
 const departments = ref<{ id: number; name: string }[]>([])
 const buildings = ref<{ id: number; name: string; departmentId: number }[]>([])
-const floors = ref<{ id: number; name: string; buildingId: number }[]>([])
 
 const departmentBuildings = ref<
   Array<{
     id: number
     department: { id: number; department_name: string }
     building: { id: number; build_name: string }
-    floor: { id: number; floor_name: string }
+    floor_number: number | null
   }>
 >([])
 
@@ -146,6 +144,7 @@ onMounted(async () => {
     // 1) load from backend
     await departmentStore.fetchDepartments()
     console.log('fetchDepartments done, count=', departmentStore.departments.length)
+    console.log('📋 All department IDs:', departmentStore.departments.map(d => d.id))
 
     // 2) build departments array for select
     departments.value = departmentStore.departments.map((d) => ({
@@ -154,20 +153,20 @@ onMounted(async () => {
     }))
     console.log('departments mapped:', departments.value)
 
-    // 3) build departmentBuildings safely
+    // 3) build departmentBuildings safely - now using floor_number
     departmentBuildings.value = departmentStore.departments.flatMap((d) =>
       (d.departmentBuildings || [])
-        .filter((db) => db.building && db.floor)
+        .filter((db) => db.building && db.floor_number != null) // floor_number can be 0
         .map((db) => ({
           id: db.id,
           department: { id: d.id, department_name: d.department_name },
           building: db.building,
-          floor: db.floor,
+          floor_number: db.floor_number as number, // TypeScript: after filter, it's guaranteed to be number
         })),
     )
     console.log('departmentBuildings:', departmentBuildings.value)
 
-    // 4) build unique buildings & floors
+    // 4) build unique buildings
     buildings.value = departmentBuildings.value
       .map((db) => ({
         id: db.building.id,
@@ -176,23 +175,83 @@ onMounted(async () => {
       }))
       .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
 
-    floors.value = departmentBuildings.value
-      .map((db) => ({
-        id: db.floor.id,
-        name: db.floor.floor_name,
-        buildingId: db.building.id,
-      }))
-      .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
-
     // edit mode: load bed
     if (route.params.id) {
       const bedId = Number(route.params.id)
+      console.log('📝 Edit mode: loading bed ID:', bedId)
       const bed = await bedStore.fetchBedById(bedId)
-      if (bed) {
+      console.log('🛏️ Loaded bed data:', bed)
+      console.log('🔗 departmentBuilding:', bed?.departmentBuilding)
+
+      if (bed && bed.departmentBuilding) {
+        const deptBuilding = bed.departmentBuilding
+        const deptBuildingId = deptBuilding.id
+
+        // Check if this department_building exists in our list
+        console.log('🔍 Looking for department_building_id:', deptBuildingId)
+        const matchingDeptBuilding = departmentBuildings.value.find(db => db.id === deptBuildingId)
+        console.log('📋 Found in departmentBuildings:', matchingDeptBuilding)
+
+        // If not found, add it to the list (data inconsistency case)
+        if (!matchingDeptBuilding && deptBuilding.department && deptBuilding.building) {
+          console.log('⚠️ Department building not in list, adding it...')
+
+          // Add department if not exists
+          const deptId = deptBuilding.department.id
+          if (!departments.value.find(d => d.id === deptId)) {
+            departments.value.push({
+              id: deptId,
+              name: deptBuilding.department.name
+            })
+          }
+
+          // Add to departmentBuildings
+          departmentBuildings.value.push({
+            id: deptBuilding.id,
+            department: {
+              id: deptBuilding.department.id,
+              department_name: deptBuilding.department.name
+            },
+            building: {
+              id: deptBuilding.building.id,
+              build_name: deptBuilding.building.build_name
+            },
+            floor_number: deptBuilding.floor_number ?? null
+          })
+
+          console.log('✅ Added missing department_building')
+        }
+
         editingId.value = bedId
-        form.value.departmentId = bed.departmentBuilding?.department?.id ?? null
-        form.value.buildingId = bed.departmentBuilding?.building?.id ?? null
-        form.value.floorId = bed.departmentBuilding?.floor?.id ?? null
+        form.value.departmentId = deptBuilding.department?.id ?? null
+        form.value.buildingId = deptBuilding.building?.id ?? null
+        form.value.floorNumber = deptBuilding.floor_number ?? null
+        console.log('✅ Form populated:', {
+          departmentId: form.value.departmentId,
+          buildingId: form.value.buildingId,
+          floorNumber: form.value.floorNumber
+        })
+
+        // Wait a bit for computed to update
+        await nextTick()
+        console.log('🔍 After nextTick:')
+        console.log('  - filteredBuildings:', filteredBuildings.value)
+        console.log('  - filteredFloors:', filteredFloors.value)
+        console.log('  - form values:', {
+          departmentId: form.value.departmentId,
+          buildingId: form.value.buildingId,
+          floorNumber: form.value.floorNumber
+        })
+
+        // Force trigger filteredFloors computed to see logs
+        if (filteredFloors.value.length === 0) {
+          console.log('❌ filteredFloors is empty, checking why...')
+          console.log('  - departmentBuildings.value length:', departmentBuildings.value.length)
+          console.log('  - Matching dept+building:', departmentBuildings.value.filter(db =>
+            db.department.id === form.value.departmentId &&
+            db.building.id === form.value.buildingId
+          ))
+        }
       }
     }
   } catch (err) {
@@ -209,38 +268,104 @@ const filteredBuildings = computed(() => {
 })
 
 const filteredFloors = computed(() => {
-  if (!form.value.buildingId) return []
-  return departmentBuildings.value
-    .filter((db) => db.building.id === form.value.buildingId)
-    .map((db) => ({ id: db.floor.id, name: db.floor.floor_name }))
-    .filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)
+  if (!form.value.buildingId || !form.value.departmentId) return []
+
+  console.log('🔍 Filtering floors for:', {
+    departmentId: form.value.departmentId,
+    buildingId: form.value.buildingId,
+    allDepartmentBuildings: departmentBuildings.value
+  })
+
+  // Get unique floor numbers for selected department AND building
+  const filtered = departmentBuildings.value.filter((db) => {
+    const match = db.department.id === form.value.departmentId &&
+                  db.building.id === form.value.buildingId &&
+                  db.floor_number != null
+    console.log('Checking db:', {
+      dbId: db.id,
+      deptId: db.department.id,
+      buildId: db.building.id,
+      floorNum: db.floor_number,
+      match
+    })
+    return match
+  })
+
+  console.log('✅ Filtered departmentBuildings:', filtered)
+
+  const floorNumbers = filtered
+    .map((db) => db.floor_number as number)
+    .filter((v, i, a) => a.indexOf(v) === i) // unique values
+    .sort((a, b) => a - b) // sort numerically
+
+  console.log('🏢 Found floor numbers:', floorNumbers)
+
+  return floorNumbers.map((num) => ({
+    value: num,
+    name: `ชั้น ${num}`,
+  }))
 })
 
 watch(
   () => form.value.departmentId,
-  (val) =>
-    console.log('selected departmentId=', val, 'filteredBuildings=', filteredBuildings.value),
+  (val, oldVal) => {
+    console.log('🔔 Watch departmentId:', { val, oldVal })
+    // Only reset if user actually changed it (not from null to value during load)
+    if (oldVal !== null && oldVal !== val) {
+      console.log('  → Resetting buildingId and floorNumber')
+      form.value.buildingId = null
+      form.value.floorNumber = null
+    }
+  }
 )
 watch(
   () => form.value.buildingId,
-  (val) => console.log('selected buildingId=', val, 'filteredFloors=', filteredFloors.value),
+  (val, oldVal) => {
+    console.log('🔔 Watch buildingId:', { val, oldVal })
+    // Only reset if user actually changed it (not from null to value during load)
+    if (oldVal !== null && oldVal !== val) {
+      console.log('  → Resetting floorNumber')
+      form.value.floorNumber = null
+    }
+  }
 )
 
 // Form submit
 const submitForm = async () => {
   try {
-    if (!form.value.departmentId || !form.value.buildingId || !form.value.floorId) {
+    if (
+      !form.value.departmentId ||
+      !form.value.buildingId ||
+      form.value.floorNumber == null
+    ) {
       alert('กรุณาเลือกข้อมูลให้ครบถ้วน')
       return
     }
 
-    // หา department_building_id ที่ตรงกับ Department + Building + Floor
+    console.log('🔍 Searching for department_building with:')
+    console.log('  - Department ID:', form.value.departmentId)
+    console.log('  - Building ID:', form.value.buildingId)
+    console.log('  - Floor Number:', form.value.floorNumber)
+    console.log('📋 Available departmentBuildings:', departmentBuildings.value)
+
+    // หา department_building_id ที่ตรงกับ Department + Building + Floor Number
     const selectedDepartmentBuilding = departmentBuildings.value.find(
-      (db) =>
-        db.department.id === form.value.departmentId &&
-        db.building.id === form.value.buildingId &&
-        db.floor.id === form.value.floorId,
+      (db) => {
+        console.log('Checking:', {
+          dbDeptId: db.department.id,
+          dbBuildId: db.building.id,
+          dbFloorNum: db.floor_number,
+          match: db.department.id === form.value.departmentId &&
+                 db.building.id === form.value.buildingId &&
+                 db.floor_number === form.value.floorNumber
+        })
+        return db.department.id === form.value.departmentId &&
+               db.building.id === form.value.buildingId &&
+               db.floor_number === form.value.floorNumber
+      }
     )
+
+    console.log('✅ Found:', selectedDepartmentBuilding)
 
     if (!selectedDepartmentBuilding) {
       alert('ไม่พบข้อมูล Department/Building/Floor ที่เลือก')
