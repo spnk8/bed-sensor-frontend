@@ -694,7 +694,7 @@ onMounted(async () => {
       building_name: b.departmentBuilding?.building?.build_name ?? '-',
       // ✅ แสดง floor_number แทน floor_name
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      floor_name: (b as any).departmentBuilding?.floor_number 
+      floor_name: (b as any).departmentBuilding?.floor_number
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ? `ชั้น ${(b as any).departmentBuilding.floor_number}`
         : '-',

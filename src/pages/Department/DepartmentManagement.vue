@@ -159,21 +159,21 @@ const columns = [
       if (row.departmentBuildings && row.departmentBuildings.length) {
         // Group by building
         const buildingMap = new Map<number, { name: string; floors: number[] }>()
-        
+
         row.departmentBuildings.forEach((b) => {
           const buildingId = b.building.id
           const buildingName = b.building.build_name
           const floorNum = b.floor_number
-          
+
           if (!buildingMap.has(buildingId)) {
             buildingMap.set(buildingId, { name: buildingName, floors: [] })
           }
-          
+
           if (floorNum != null) {
             buildingMap.get(buildingId)!.floors.push(floorNum)
           }
         })
-        
+
         // Format output: "ตึกอายุรกรรม ชั้น 2,4,6,7"
         return Array.from(buildingMap.values())
           .map((b) => {

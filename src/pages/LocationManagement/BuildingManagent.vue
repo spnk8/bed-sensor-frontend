@@ -118,7 +118,7 @@
               <q-icon name="apartment" class="q-mr-sm" />
               ข้อมูลอาคาร
             </div>
-            
+
             <!-- Building Name Card -->
             <q-card flat bordered class="detail-card">
               <q-card-section>
@@ -149,7 +149,7 @@
                   </q-card-section>
                 </q-card>
               </div>
-              
+
               <div class="col-12 col-md-6">
                 <q-card flat bordered class="detail-card">
                   <q-card-section>
@@ -165,7 +165,7 @@
               </div>
             </div>
           </div>
-          
+
           <div v-else class="empty-state">
             <q-icon name="apartment" size="80px" color="grey-4" />
             <div class="text-h6 text-grey-5 q-mt-md">กรุณาเลือกอาคารเพื่อดูรายละเอียด</div>

@@ -113,14 +113,14 @@ const availableBuildings = computed(() => {
   if (selectedBuildings.value.length === 0) {
     return buildingStore.buildings
   }
-  
+
   // หา site_id ของตึกแรกที่เลือก
   const firstBuildingId = selectedBuildings.value[0]
   const firstBuilding = buildingStore.buildings.find(b => b.id === firstBuildingId)
   const siteId = firstBuilding?.site_id
-  
+
   if (!siteId) return buildingStore.buildings
-  
+
   // กรองให้เหลือแค่ตึกที่มี site_id เดียวกัน
   return buildingStore.buildings.filter(b => b.site_id === siteId)
 })
@@ -184,8 +184,8 @@ const submitForm = async () => {
   }
 
   const mappings = selectedBuildings.value.flatMap((bId) =>
-    (buildingFloorMap[bId] ?? []).map((floorNum) => ({ 
-      building_id: bId, 
+    (buildingFloorMap[bId] ?? []).map((floorNum) => ({
+      building_id: bId,
       floor_number: floorNum  // ✅ ใช้ floor_number แทน floor_id
     })),
   )

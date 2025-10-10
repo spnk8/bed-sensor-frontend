@@ -182,20 +182,20 @@ onMounted(async () => {
       const bed = await bedStore.fetchBedById(bedId)
       console.log('🛏️ Loaded bed data:', bed)
       console.log('🔗 departmentBuilding:', bed?.departmentBuilding)
-      
+
       if (bed && bed.departmentBuilding) {
         const deptBuilding = bed.departmentBuilding
         const deptBuildingId = deptBuilding.id
-        
+
         // Check if this department_building exists in our list
         console.log('🔍 Looking for department_building_id:', deptBuildingId)
         const matchingDeptBuilding = departmentBuildings.value.find(db => db.id === deptBuildingId)
         console.log('📋 Found in departmentBuildings:', matchingDeptBuilding)
-        
+
         // If not found, add it to the list (data inconsistency case)
         if (!matchingDeptBuilding && deptBuilding.department && deptBuilding.building) {
           console.log('⚠️ Department building not in list, adding it...')
-          
+
           // Add department if not exists
           const deptId = deptBuilding.department.id
           if (!departments.value.find(d => d.id === deptId)) {
@@ -204,7 +204,7 @@ onMounted(async () => {
               name: deptBuilding.department.name
             })
           }
-          
+
           // Add to departmentBuildings
           departmentBuildings.value.push({
             id: deptBuilding.id,
@@ -218,10 +218,10 @@ onMounted(async () => {
             },
             floor_number: deptBuilding.floor_number ?? null
           })
-          
+
           console.log('✅ Added missing department_building')
         }
-        
+
         editingId.value = bedId
         form.value.departmentId = deptBuilding.department?.id ?? null
         form.value.buildingId = deptBuilding.building?.id ?? null
@@ -231,7 +231,7 @@ onMounted(async () => {
           buildingId: form.value.buildingId,
           floorNumber: form.value.floorNumber
         })
-        
+
         // Wait a bit for computed to update
         await nextTick()
         console.log('🔍 After nextTick:')
@@ -242,13 +242,13 @@ onMounted(async () => {
           buildingId: form.value.buildingId,
           floorNumber: form.value.floorNumber
         })
-        
+
         // Force trigger filteredFloors computed to see logs
         if (filteredFloors.value.length === 0) {
           console.log('❌ filteredFloors is empty, checking why...')
           console.log('  - departmentBuildings.value length:', departmentBuildings.value.length)
-          console.log('  - Matching dept+building:', departmentBuildings.value.filter(db => 
-            db.department.id === form.value.departmentId && 
+          console.log('  - Matching dept+building:', departmentBuildings.value.filter(db =>
+            db.department.id === form.value.departmentId &&
             db.building.id === form.value.buildingId
           ))
         }
@@ -269,17 +269,17 @@ const filteredBuildings = computed(() => {
 
 const filteredFloors = computed(() => {
   if (!form.value.buildingId || !form.value.departmentId) return []
-  
+
   console.log('🔍 Filtering floors for:', {
     departmentId: form.value.departmentId,
     buildingId: form.value.buildingId,
     allDepartmentBuildings: departmentBuildings.value
   })
-  
+
   // Get unique floor numbers for selected department AND building
   const filtered = departmentBuildings.value.filter((db) => {
     const match = db.department.id === form.value.departmentId &&
-                  db.building.id === form.value.buildingId && 
+                  db.building.id === form.value.buildingId &&
                   db.floor_number != null
     console.log('Checking db:', {
       dbId: db.id,
@@ -290,16 +290,16 @@ const filteredFloors = computed(() => {
     })
     return match
   })
-  
+
   console.log('✅ Filtered departmentBuildings:', filtered)
-  
+
   const floorNumbers = filtered
     .map((db) => db.floor_number as number)
     .filter((v, i, a) => a.indexOf(v) === i) // unique values
     .sort((a, b) => a - b) // sort numerically
-  
+
   console.log('🏢 Found floor numbers:', floorNumbers)
-  
+
   return floorNumbers.map((num) => ({
     value: num,
     name: `ชั้น ${num}`,

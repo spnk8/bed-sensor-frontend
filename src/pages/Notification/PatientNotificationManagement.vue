@@ -423,7 +423,7 @@ const fetchPatients = async () => {
     if (userRole === 'US' && userDeptId) {
       // Nurse: เห็นเฉพาะ department ตัวเอง (status = 1)
       console.log('👨‍⚕️ [Frontend] Nurse mode - filtering by department_id:', userDeptId)
-      
+
       // แสดงข้อมูลผู้ป่วยทั้งหมดก่อนกรอง
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       console.log('📋 [Frontend] All patients before filter:', response.data.map((p: any) => ({
@@ -432,7 +432,7 @@ const fetchPatients = async () => {
         department_id: p.department_id,
         status: p.status
       })))
-      
+
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       patients.value = response.data.filter((p: any) => {
         const match = p.department_id === userDeptId && p.status === 1

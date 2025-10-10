@@ -101,7 +101,7 @@ export const useDepartmentStore = defineStore('department', () => {
         console.log('❌ First item is undefined')
         return null
       }
-      
+
       const deptId = firstItem.department?.id ?? firstItem.department_id
       const deptName = firstItem.department?.name ?? ''
 
