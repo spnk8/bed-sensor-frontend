@@ -127,12 +127,12 @@ export const useNotification = defineStore('notificationStore', () => {
     try {
       console.log('🔥🔥🔥 NEW CODE LOADED - USING API INSTANCE 🔥🔥🔥')
       logger.log(`🔔 [Frontend] Confirming notification ${id}...`)
-      
+
       const url = `${apiUrl}/${id}/confirm`
       const payload = { user_id: authStore.currentUser?.id || 0 }
-      
+
       logger.log(`📤 [Frontend] POST ${url}`, payload)
-      
+
       const response = await api.post(url, payload)
 
       logger.log(`📥 [Frontend] Response status: ${response.status}`)

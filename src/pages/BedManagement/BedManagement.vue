@@ -326,7 +326,7 @@ const availablePatients = computed(() => {
     .map(patient => {
       // ใช้ department_name จากเตียงที่เลือก
       const deptName = selectedBed.value?.department_name || 'ไม่ระบุ'
-      
+
       return {
         label: `${patient.name} (ID: ${patient.patient_id})`,
         value: patient.patient_id,
@@ -414,9 +414,9 @@ const availableBedsOptions = computed(() => {
       const isEmpty = !bed.patient?.name
       const isDifferentBed = bed.bed_id !== selectedBed.value?.bed_id
       // ✅ เช็ค department_id ตรงกันด้วย
-      const sameDepartment = selectedBed.value 
+      const sameDepartment = selectedBed.value
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ? (bed as any).department_id === (selectedBed.value as any).department_id 
+        ? (bed as any).department_id === (selectedBed.value as any).department_id
         : true
       // console.log(`Bed ${bed.bed_id}: isEmpty=${isEmpty}, isDifferentBed=${isDifferentBed}, sameDepartment=${sameDepartment}, patient:`, bed.patient?.name)
       return isEmpty && isDifferentBed && sameDepartment

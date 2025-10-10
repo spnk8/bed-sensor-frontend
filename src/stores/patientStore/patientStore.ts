@@ -82,22 +82,28 @@ export const usePatientStore = defineStore('patient', () => {
       const response = await axios.get<Patient[]>(apiUrl)
 
       const userRole = authStore.currentUser?.roles_code
-      
+
       // กรองตาม department_id และ status = 1 เฉพาะ nurse
       if (userRole === 'nurse') {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const filteredPatients = response.data.filter((p: any) =>
-          p.department_id === department_id && p.status === 1
+        const filteredPatients = response.data.filter(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (p: any) => p.department_id === department_id && p.status === 1,
         )
         patients.value = filteredPatients
-        console.log(`✅ [PatientStore] Nurse - fetchPatientsByDepartment: ${filteredPatients.length} patients for dept ${department_id}`)
+        console.log(
+          `✅ [PatientStore] Nurse - fetchPatientsByDepartment: ${filteredPatients.length} patients for dept ${department_id}`,
+        )
         return filteredPatients
       } else {
         // Admin หรือ role อื่น: แสดงทั้งหมดที่ status = 1
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const filteredPatients = response.data.filter((p: any) => p.status === 1)
+        const filteredPatients = response.data.filter(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (p: any) => p.status === 1,
+        )
         patients.value = filteredPatients
-        console.log(`✅ [PatientStore] ${userRole || 'Admin'} - fetchPatientsByDepartment: ${filteredPatients.length} patients`)
+        console.log(
+          `✅ [PatientStore] ${userRole || 'Admin'} - fetchPatientsByDepartment: ${filteredPatients.length} patients`,
+        )
         return filteredPatients
       }
     } catch {
@@ -161,23 +167,29 @@ export const usePatientStore = defineStore('patient', () => {
       const url = `${apiUrl}${timestamp}`
 
       const response = await axios.get<Patient[]>(url)
-      
+
       // ✅ กรองตาม department_id เฉพาะ role = nurse และ status = 1
       const userRole = authStore.currentUser?.roles_code
       const userDeptId = authStore.currentUser?.department_id
-      
+
       if (userRole === 'nurse' && userDeptId) {
         // Nurse: แสดงเฉพาะคนไข้ใน department ตัวเองที่ status = 1
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        patients.value = response.data.filter((p: any) => 
-          p.department_id === userDeptId && p.status === 1
+        patients.value = response.data.filter(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (p: any) => p.department_id === userDeptId && p.status === 1,
         )
-        console.log(`✅ [PatientStore] Nurse - Filtered to ${patients.value.length} patients for department ${userDeptId}`)
+        console.log(
+          `✅ [PatientStore] Nurse - Filtered to ${patients.value.length} patients for department ${userDeptId}`,
+        )
       } else {
         // Admin หรือ role อื่นๆ: แสดงทั้งหมดที่ status = 1
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        patients.value = response.data.filter((p: any) => p.status === 1)
-        console.log(`✅ [PatientStore] ${userRole || 'Admin'} - Showing all ${patients.value.length} active patients`)
+        patients.value = response.data.filter(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (p: any) => p.status === 1,
+        )
+        console.log(
+          `✅ [PatientStore] ${userRole || 'Admin'} - Showing all ${patients.value.length} active patients`,
+        )
       }
     } catch (err) {
       console.error('Failed to fetch patients:', err)

@@ -62,7 +62,7 @@
               </q-item-label>
 
               <q-separator />
-              
+
               <!-- Scrollable Content -->
               <div class="notification-scrollable-content">
                 <!-- แสดงข้อความสำหรับ Admin -->
@@ -95,7 +95,7 @@
                         ห้อง {{ noti.patientroom_id }}/เตียง {{ noti.patientbed_id }}
                       </div>
                     </div>
-                    
+
                     <!-- แถวที่สอง: ชื่อผู้ป่วย -->
                     <div class="row q-mb-sm">
                       <q-item-label caption class="notification-patient-large">
@@ -553,10 +553,10 @@ const notifications = computed(() => {
 
 async function confirmNoti(id: number) {
   console.log(`🔔 [Frontend MainLayout] confirmNoti called with ID: ${id}`)
-  
+
   try {
     const result = await notificationStore.confirmNotification(id)
-    
+
     console.log(`✅ [Frontend MainLayout] Confirm result:`, result)
 
     if (result.success) {

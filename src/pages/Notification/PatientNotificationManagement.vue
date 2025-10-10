@@ -383,15 +383,15 @@ const fetchPatients = async () => {
     // ✅ ดึงผู้ป่วยทั้งหมดแล้วกรองที่ frontend
     const response = await api.get(API_ENDPOINTS.PATIENTS)
     console.log('✅ [Frontend] Response received:', response.data.length, 'patients')
-    
+
     // กรองเฉพาะ nurse ตาม department, admin เห็นทั้งหมด
     const userRole = authStore.currentUser?.roles_code
     const userDeptId = authStore.currentUser?.department_id
-    
+
     if (userRole === 'nurse' && userDeptId) {
       // Nurse: เห็นเฉพาะ department ตัวเอง (status = 1)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      patients.value = response.data.filter((p: any) => 
+      patients.value = response.data.filter((p: any) =>
         p.department_id === userDeptId && p.status === 1
       )
       console.log(`✅ [Frontend] Nurse - Filtered to ${patients.value.length} patients for department ${userDeptId}`)
@@ -401,7 +401,7 @@ const fetchPatients = async () => {
       patients.value = response.data.filter((p: any) => p.status === 1)
       console.log(`✅ [Frontend] ${userRole || 'Admin'} - Showing all ${patients.value.length} active patients`)
     }
-    
+
     // แสดง department_id ของแต่ละคน
     patients.value.forEach((p: Patient, index: number) => {
       const patient = p as Patient & { department_id?: number }
