@@ -376,22 +376,42 @@ const fetchPatients = async () => {
   try {
     loading.value = true
 
-    // console.log('🔍 authStore.currentUser:', authStore.currentUser)
-    // console.log('🔍 department_id:', authStore.currentUser?.department_id)
+    console.log('� [Frontend NotificationManagement] Starting fetchPatients...')
+    console.log('👤 [Frontend] Current user:', authStore.currentUser)
+    console.log('🏥 [Frontend] User department_id:', authStore.currentUser?.department_id)
 
-    if (authStore.currentUser?.department_id) {
-      // ดึงผู้ป่วยเฉพาะ department
-      // console.log('📍 Fetching patients for department:', authStore.currentUser.department_id)
-      const response = await api.get(`${API_ENDPOINTS.PATIENTS}/department/${authStore.currentUser.department_id}`)
-      // console.log('✅ Department patients response:', response.data.length, 'patients')
-      patients.value = response.data
+    // ✅ ดึงผู้ป่วยทั้งหมดแล้วกรองที่ frontend
+    const response = await api.get(API_ENDPOINTS.PATIENTS)
+    console.log('✅ [Frontend] Response received:', response.data.length, 'patients')
+    
+    // กรองเฉพาะ nurse ตาม department, admin เห็นทั้งหมด
+    const userRole = authStore.currentUser?.roles_code
+    const userDeptId = authStore.currentUser?.department_id
+    
+    if (userRole === 'nurse' && userDeptId) {
+      // Nurse: เห็นเฉพาะ department ตัวเอง (status = 1)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      patients.value = response.data.filter((p: any) => 
+        p.department_id === userDeptId && p.status === 1
+      )
+      console.log(`✅ [Frontend] Nurse - Filtered to ${patients.value.length} patients for department ${userDeptId}`)
     } else {
-      // ถ้าไม่มี department_id ให้ดึงทั้งหมด (fallback)
-      // console.log('⚠️ No department_id found, fetching all patients')
-      const response = await api.get(API_ENDPOINTS.PATIENTS)
-      // console.log('✅ All patients response:', response.data.length, 'patients')
-      patients.value = response.data
+      // Admin หรือ role อื่น: เห็นทั้งหมด (status = 1)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      patients.value = response.data.filter((p: any) => p.status === 1)
+      console.log(`✅ [Frontend] ${userRole || 'Admin'} - Showing all ${patients.value.length} active patients`)
     }
+    
+    // แสดง department_id ของแต่ละคน
+    patients.value.forEach((p: Patient, index: number) => {
+      const patient = p as Patient & { department_id?: number }
+      console.log(`👤 Patient ${index + 1}:`, {
+        patient_id: patient.patient_id,
+        name: patient.name,
+        department_id: patient.department_id,
+        bed_id: patient.bed_id
+      })
+    })
   } catch {
     // console.error('❌ Error fetching patients:', error)
     Notify.create({

@@ -311,6 +311,7 @@ export interface Bed {
 export interface BedRow {
   bed_id: number
   department_building_id?: number
+  department_id?: number  // ✅ เพิ่ม department_id
   department_name?: string
   building_name?: string
   floor_name?: string

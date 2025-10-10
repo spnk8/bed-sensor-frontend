@@ -77,39 +77,30 @@ export const usePatientStore = defineStore('patient', () => {
     try {
       loading.value = true
       error.value = null
-      // console.log('🚀 Fetching patients for department:', department_id)
-      // console.log('🌐 API URL:', `${apiUrl}/department/${department_id}`)
 
-      const response = await axios.get<Patient[]>(`${apiUrl}/department/${department_id}`)
+      // ✅ ดึงทั้งหมดแล้วกรองที่ frontend เฉพาะ role = nurse
+      const response = await axios.get<Patient[]>(apiUrl)
 
-      // console.log('📡 API Response status:', response.status)
-      // console.log('📡 API Response data:', response.data)
-      // console.log('✅ Fetched Patients by department:', response.data.length, 'patients')
-
-      if (response.data.length > 0) {
-        // console.log('📋 Patient data sample:', response.data.slice(0, 3)) // แสดงข้อมูลตัวอย่าง 3 คน
-        // response.data.forEach((patient, index) => {
-        //   console.log(`👤 Patient ${index + 1}:`, {
-        //     name: patient.name,
-        //     patient_id: patient.patient_id,
-        //     department_id: patient.department_id,
-        //     bed_id: patient.bed_id,
-        //     status: patient.status,
-        //   })
-        // })
+      const userRole = authStore.currentUser?.roles_code
+      
+      // กรองตาม department_id และ status = 1 เฉพาะ nurse
+      if (userRole === 'nurse') {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const filteredPatients = response.data.filter((p: any) =>
+          p.department_id === department_id && p.status === 1
+        )
+        patients.value = filteredPatients
+        console.log(`✅ [PatientStore] Nurse - fetchPatientsByDepartment: ${filteredPatients.length} patients for dept ${department_id}`)
+        return filteredPatients
       } else {
-        // console.log('⚠️ No patients found for department:', department_id)
+        // Admin หรือ role อื่น: แสดงทั้งหมดที่ status = 1
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const filteredPatients = response.data.filter((p: any) => p.status === 1)
+        patients.value = filteredPatients
+        console.log(`✅ [PatientStore] ${userRole || 'Admin'} - fetchPatientsByDepartment: ${filteredPatients.length} patients`)
+        return filteredPatients
       }
-
-      patients.value = response.data
-      return response.data
-    } catch (err) {
-      console.error('❌ Failed to fetch patients by department:', err)
-      // Proper type checking แทน any
-      if (err && typeof err === 'object') {
-        const axiosError = err as { response?: { data?: unknown }; message?: string }
-        console.error('❌ Error details:', axiosError.response?.data || axiosError.message)
-      }
+    } catch {
       error.value = 'Failed to fetch Patients by department'
       return []
     } finally {
@@ -170,7 +161,24 @@ export const usePatientStore = defineStore('patient', () => {
       const url = `${apiUrl}${timestamp}`
 
       const response = await axios.get<Patient[]>(url)
-      patients.value = response.data
+      
+      // ✅ กรองตาม department_id เฉพาะ role = nurse และ status = 1
+      const userRole = authStore.currentUser?.roles_code
+      const userDeptId = authStore.currentUser?.department_id
+      
+      if (userRole === 'nurse' && userDeptId) {
+        // Nurse: แสดงเฉพาะคนไข้ใน department ตัวเองที่ status = 1
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        patients.value = response.data.filter((p: any) => 
+          p.department_id === userDeptId && p.status === 1
+        )
+        console.log(`✅ [PatientStore] Nurse - Filtered to ${patients.value.length} patients for department ${userDeptId}`)
+      } else {
+        // Admin หรือ role อื่นๆ: แสดงทั้งหมดที่ status = 1
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        patients.value = response.data.filter((p: any) => p.status === 1)
+        console.log(`✅ [PatientStore] ${userRole || 'Admin'} - Showing all ${patients.value.length} active patients`)
+      }
     } catch (err) {
       console.error('Failed to fetch patients:', err)
       error.value = 'Failed to fetch patients'

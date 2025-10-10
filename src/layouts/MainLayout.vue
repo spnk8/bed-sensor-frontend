@@ -552,13 +552,21 @@ const notifications = computed(() => {
 })
 
 async function confirmNoti(id: number) {
-  const result = await notificationStore.confirmNotification(id)
+  console.log(`🔔 [Frontend MainLayout] confirmNoti called with ID: ${id}`)
+  
+  try {
+    const result = await notificationStore.confirmNotification(id)
+    
+    console.log(`✅ [Frontend MainLayout] Confirm result:`, result)
 
-  if (result.success) {
-    // รีเฟรช patient data หลังจากยืนยัน
-    await patientStore.fetchAllPatients()
-  } else {
-    // Handle error silently or with proper error handling
+    if (result.success) {
+      // รีเฟรช patient data หลังจากยืนยัน
+      await patientStore.fetchAllPatients()
+    } else {
+      console.error(`❌ [Frontend MainLayout] Confirm failed:`, result.message)
+    }
+  } catch (error) {
+    console.error(`❌ [Frontend MainLayout] Error in confirmNoti:`, error)
   }
 }
 
